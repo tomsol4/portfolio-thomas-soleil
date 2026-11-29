@@ -9,7 +9,7 @@ import { effets, EFFETS, PIXELS } from './effets.js';   // effets d'image : ombr
 
 const IMG = '../../images/optimized/';
 const EYE = 1.6;
-const WALK = 1.7, RUN = 3.2;   // vitesses de marche et de course (m/s, Maj enfoncée)
+const WALK = 2.4, RUN = 4.4;   // vitesses de marche et de course (m/s, Maj enfoncée) : plus vives qu'en vrai, comme dans un jeu
 const PHOTO_GAIN = 1;   // éclat des photos là où elles sont le plus éclairées (1 = leurs vraies valeurs)
 const $ = id => document.getElementById(id);
 const phone = matchMedia('(max-width: 800px)').matches;
@@ -17,14 +17,55 @@ const phone = matchMedia('(max-width: 800px)').matches;
 const touch = matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints > 0 && matchMedia('(max-width: 1024px)').matches);
 const SHARP = phone ? 960 : 1600;   // largeur des photos de la salle où l'on est
 
-// Un cadre par salle : baguette (largeur en m), couleur unie ou bois (texture), passe-partout (couleur, marge)
+// Profils des baguettes, lus du mur vers la photo : des points [s, z, teinte] en mètres. s : distance au bord
+// extérieur du cadre (vers l'intérieur) ; z : hauteur au-dessus du mur ; teinte (facultative, 1 par défaut) : plus
+// sombre dans les creux, où la patine fonce le bois ou la dorure. Le dernier point est le bord de la vue, au niveau
+// du passe-partout : sa largeur est celle de la baguette, sa hauteur celle du passe-partout (le reste de la baguette
+// le domine : c'est elle qui fait de l'ombre dessus).
+const arc = (cs, cz, r, from, to, steps = 6) => Array.from({ length: steps + 1 }, (_, i) => {
+  const a = THREE.MathUtils.degToRad(from + (to - from) * i / steps);
+  return [cs + r * Math.cos(a), cz + r * Math.sin(a)];
+});
+// une gorge : courbe creusée de a à b, tirée vers c ; plus sombre au fond (patine)
+const gorge = (a, c, b, steps = 6, patine = 0.25) => Array.from({ length: steps + 1 }, (_, i) => {
+  const t = i / steps, u = 1 - t;
+  return [u * u * a[0] + 2 * u * t * c[0] + t * t * b[0], u * u * a[1] + 2 * u * t * c[1] + t * t * b[1],
+          1 - patine * Math.sin(Math.PI * t)];
+}).slice(1);
+// baguette moderne, à arêtes à peine adoucies (rayon r) : largeur, épaisseur, hauteur du passe-partout
+const droite = (bar, depth, fond, r) => [[0, 0], ...arc(r, depth - r, r, 180, 90, 3), ...arc(bar - r, depth - r, r, 90, 0, 3), [bar, fond]];
+// baguette à gradin : dessus plat arrondi côté mur, puis une marche (« marche » m) et une lèvre arrondie contre la vue
+const gradin = (bar, depth, fond, marche = 0.003) => [[0, 0], ...arc(0.004, depth - 0.004, 0.004, 180, 90, 4),
+  ...arc(bar * 0.6, depth - 0.002, 0.002, 90, 0, 3), [bar * 0.6 + 0.002, depth - 0.002 - marche],
+  ...arc(bar - 0.002, depth - 0.004 - marche, 0.002, 90, 0, 3), [bar, fond]];
+
+// Un cadre par salle : profil de la baguette (largeur 1,6 à 5,5 cm), couleur unie ou bois (texture), passe-partout
+// (couleur, marge, épaisseur du carton, couleur de sa tranche)
 const FRAMES = {
-  hall: { bar: 0.024, couleur: [0.02, 0.019, 0.018], rugosite: 0.38, reflets: 0.35 },
-  couvent: { bar: 0.055, bois: 'wood_table_worn', teinte: [0.3, 0.25, 0.22], rugosite: 0.6, reflets: 0.3, passe: [0.86, 0.835, 0.78] },
-  toulouse: { bar: 0.016, couleur: [0.012, 0.012, 0.012], rugosite: 0.45, reflets: 0.3, marge: 0.1 },
-  garde: { bar: 0.04, bois: 'oak_wood_planks', teinte: [0.78, 0.7, 0.62], rugosite: 0.6, reflets: 0.3 },
-  messe: { bar: 0.05, couleur: [0.56, 0.38, 0.13], metal: 0.8, rugosite: 0.3, reflets: 1, passe: [0.88, 0.86, 0.8] },
-  montagne: { bar: 0.035, bois: 'hinoki_planks', teinte: [1.05, 1.0, 0.95], rugosite: 0.65, reflets: 0.25 },
+  // cadre de galerie en bois laqué noir, à gradin. Noir très profond : sous la forte lumière du hall, un noir
+  // ordinaire (2 %) paraissait gris-brun à côté des murs blancs
+  hall: { profil: gradin(0.034, 0.036, 0.02), couleur: [0.004, 0.004, 0.004], rugosite: 0.3, reflets: 0.5 },
+  // chêne sombre ciré, mouluré à l'ancienne : un tore, une gorge, une baguette contre la vue
+  couvent: {
+    profil: [[0, 0], ...arc(0.01, 0.026, 0.01, 180, 80), ...gorge([0.01174, 0.03585], [0.026, 0.0262], [0.044, 0.027], 7, 0.2),
+             ...arc(0.048, 0.027, 0.004, 180, 0).slice(1), [0.055, 0.027], [0.055, 0.019]],
+    bois: 'wood_table_worn', teinte: [0.3, 0.25, 0.22], rugosite: 0.6, reflets: 0.3, passe: [0.86, 0.835, 0.78],
+  },
+  // noir fin et profond, comme une boîte
+  toulouse: { profil: droite(0.016, 0.042, 0.028, 0.001), couleur: [0.012, 0.012, 0.012], rugosite: 0.45, reflets: 0.3, marge: 0.1 },
+  // chêne clair, bord extérieur arrondi, chanfrein contre la vue
+  garde: {
+    profil: [[0, 0], ...arc(0.006, 0.024, 0.006, 180, 90, 5), [0.035, 0.03], [0.04, 0.025], [0.04, 0.019]],
+    bois: 'oak_wood_planks', teinte: [0.78, 0.7, 0.62], rugosite: 0.6, reflets: 0.3,
+  },
+  // doré à moulures : gros tore, gorge patinée, filet, petite baguette perlée contre la vue
+  messe: {
+    profil: [[0, 0], ...arc(0.008, 0.026, 0.008, 180, 0, 8), ...gorge([0.016, 0.026], [0.019, 0.0205], [0.032, 0.021], 6, 0.3),
+             [0.037, 0.021, 0.85], [0.037, 0.0235], ...arc(0.041, 0.0235, 0.004, 180, 0).slice(1), [0.05, 0.0235], [0.05, 0.016]],
+    couleur: [0.56, 0.38, 0.13], metal: 0.8, rugosite: 0.3, reflets: 1, passe: [0.88, 0.86, 0.8],
+  },
+  // bois clair de montagne, simple, arêtes adoucies
+  montagne: { profil: droite(0.035, 0.028, 0.02, 0.002), bois: 'hinoki_planks', teinte: [1.05, 1.0, 0.95], rugosite: 0.65, reflets: 0.25 },
 };
 
 // ---------- Rendu ----------
@@ -400,12 +441,16 @@ function roomOfGroup(group) {
 // ---------- Cadres ----------
 // Les photos et leurs cadres sont posés par la page sur les emplacements (accrochage.json) : changer de photo ne
 // demande aucune nouvelle cuisson. Ils prennent la lumière du mur juste derrière eux (sa carte de lumière, au même
-// endroit : le halo du projecteur y est, sans l'ombre d'un cadre), plus une ombre douce qui les décolle du mur.
-// Chaque salle a son cadre (FRAMES) : chêne sombre au Couvent, noir fin à Toulouse, doré à la Messe…
+// endroit : le halo du projecteur y est, sans l'ombre d'un cadre).
+// Comme un vrai cadre : une baguette moulurée (FRAMES → profil) coupée en onglet aux quatre coins, un passe-partout
+// épais dont la fenêtre est coupée en biseau (la tranche blanche se voit autour de la photo), la photo centrée en
+// retrait derrière lui. Les ombres suivent le projecteur de l'emplacement : la baguette du haut fait une ombre sur le
+// passe-partout, le biseau du haut un filet d'ombre sur la photo, le cadre une ombre sur le mur en dessous, aussi
+// marquées que la lumière directe compte dans celle que reçoit le mur (fortes au Couvent, légères dans le hall clair).
 // Les baguettes prennent aussi la lumière des projecteurs (materiaux.js) : dessus éclairé, dessous dans l'ombre,
 // reflet sur le bois ciré ou la dorure ; le bois a son relief (veines, pores).
 function frameMaterial(style, lit, room, wallNormal) {
-  const options = { roughness: style.rugosite ?? 0.5, metalness: style.metal ?? 0, ...lit };
+  const options = { roughness: style.rugosite ?? 0.5, metalness: style.metal ?? 0, vertexColors: true, ...lit };
   if (style.bois && maps[style.bois]) {
     const tile = Object.values(PLAN.matieres).find(m => m.texture === style.bois)?.tuile ?? 1;
     const map = maps[style.bois].clone();
@@ -423,25 +468,113 @@ function frameMaterial(style, lit, room, wallNormal) {
   reflective.push(material);
   return material;
 }
-// Coordonnées de texture d'une baguette de bois en mètres, le fil du bois dans la longueur
-function grainUv(geometry, horizontal) {
-  const p = geometry.attributes.position, uv = geometry.attributes.uv;
-  for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
-    uv.setXY(i, horizontal ? x : y, (horizontal ? y : x) + z);
+
+// Un profil [s, z, teinte] tiré tout autour d'un rectangle de demi-côtés (hx, hy), dans le plan du mur (x à droite,
+// y en haut, z vers la salle) ; s se mesure vers l'intérieur depuis ce rectangle. Les quatre côtés se rejoignent en
+// onglet, sur les diagonales. Normales adoucies là où le profil tourne peu (arrondis), vives ailleurs (arêtes).
+// Coordonnées de texture en mètres : u le long du côté (le fil du bois), v le long du profil, décalées d'un côté à
+// l'autre (comme quatre baguettes coupées dans des morceaux de bois différents).
+function sweep(profile, hx, hy) {
+  const n = profile.length, seg = [], along = [0];
+  for (let k = 0; k < n - 1; k++) {
+    const [s0, z0] = profile[k], [s1, z1] = profile[k + 1], len = Math.hypot(s1 - s0, z1 - z0) || 1e-9;
+    seg.push([-(z1 - z0) / len, (s1 - s0) / len]);   // normale du segment, côté salle (s vers l'intérieur, z)
+    along.push(along[k] + len);
   }
-  uv.needsUpdate = true;
+  const SMOOTH = Math.cos(THREE.MathUtils.degToRad(40));
+  const normalAt = (k, j) => {   // au point k, pour le segment j
+    const a = seg[j], b = seg[j === k ? k - 1 : k];
+    if (!b || a[0] * b[0] + a[1] * b[1] < SMOOTH) return a;
+    const l = Math.hypot(a[0] + b[0], a[1] + b[1]);
+    return [(a[0] + b[0]) / l, (a[1] + b[1]) / l];
+  };
+  const pos = [], nor = [], uv = [], col = [];
+  // côtés : vers l'extérieur (o), le long du côté (t)
+  [[0, 1, 1, 0], [1, 0, 0, -1], [0, -1, -1, 0], [-1, 0, 0, 1]].forEach(([ox, oy, tx, ty], side) => {
+    const long = oy ? hx : hy, wide = oy ? hy : hx;
+    const vertex = (k, j, end) => {
+      const [s, z, shade = 1] = profile[k], [ns, nz] = normalAt(k, j), l = (long - s) * end, c = wide - s;
+      return { p: [ox * c + tx * l, oy * c + ty * l, z], n: [-ox * ns, -oy * ns, nz],
+               uv: [l + side * 0.53, along[k] + side * 0.31], shade };
+    };
+    for (let k = 0; k < n - 1; k++) {
+      let quad = [vertex(k, k, -1), vertex(k, k, 1), vertex(k + 1, k, 1), vertex(k + 1, k, -1)];
+      // les faces regardent du côté de leur normale
+      const [a, b, c] = quad.map(v => new THREE.Vector3(...v.p));
+      const face = b.sub(a).cross(c.sub(a)), want = new THREE.Vector3(...quad[0].n).add(new THREE.Vector3(...quad[2].n));
+      if (face.dot(want) < 0) quad = [quad[0], quad[3], quad[2], quad[1]];
+      for (const i of [0, 1, 2, 0, 2, 3]) {
+        const v = quad[i];
+        pos.push(...v.p); nor.push(...v.n); uv.push(...v.uv); col.push(v.shade, v.shade, v.shade);
+      }
+    }
+  });
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geometry.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  geometry.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  return geometry;
+}
+
+// Le projecteur d'un emplacement (celui qui vise le plus près de son centre), prêt pour les calculs ci-dessous
+function spotOf(art) {
+  const centre = new THREE.Vector3(...art.centre);
+  let best = null, bestDistance = Infinity;
+  for (const s of PLAN.projecteurs ?? []) {
+    if (s.salle !== art.salle) continue;
+    const d = centre.distanceTo(new THREE.Vector3(...s.cible));
+    if (d < bestDistance) { best = s; bestDistance = d; }
+  }
+  if (!best) return null;
+  const pos = new THREE.Vector3(...best.position), cos = Math.cos(best.angle);
+  const [r, g, b] = best.couleur;
+  return { pos, dir: new THREE.Vector3(...best.cible).sub(pos).normalize(), cos,
+           cone: 1 / Math.max((1 - cos) * (best.flou ?? 0.85), 1e-4),
+           I: (r * 0.2126 + g * 0.7152 + b * 0.0722) * best.puissance / (4 * Math.PI) };
+}
+// Lumière directe du projecteur sur un point du mur (même calcul que materiaux.js, en W/m²)
+function spotIrradiance(spot, point, normal) {
+  const d = spot.pos.clone().sub(point), d2 = Math.max(d.lengthSq(), 0.04), L = d.normalize();
+  const c = THREE.MathUtils.clamp((-spot.dir.dot(L) - spot.cos) * spot.cone, 0, 1);
+  return spot.I * c * c * (3 - 2 * c) * Math.max(normal.dot(L), 0) / d2;
+}
+
+// Ombre douce : un rectangle (demi-côtés « half », centré sur l'origine du plan) aux bords flous sur « blur » mètres
+// (un nombre, ou [en largeur, en hauteur]) ; « inside » : seulement le long de ses bords, à l'intérieur (l'ombre des
+// baguettes dans les angles du passe-partout)
+function softShadow(half, blur, opacity, inside = false) {
+  const [bx, by] = Array.isArray(blur) ? blur : [blur, blur];
+  const geometry = new THREE.PlaneGeometry(2 * (half[0] + (inside ? 0 : bx)), 2 * (half[1] + (inside ? 0 : by)));
+  const material = new THREE.ShaderMaterial({
+    uniforms: { halfSize: { value: new THREE.Vector2(...half) }, blur: { value: new THREE.Vector2(bx, by) }, opacity: { value: opacity } },
+    vertexShader: 'varying vec2 vP; void main() { vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }',
+    fragmentShader: `uniform vec2 halfSize; uniform vec2 blur; uniform float opacity; varying vec2 vP;
+      void main() {
+        vec2 q = abs( vP ) - halfSize;
+        ${inside ? `float d = length( max( q, 0.0 ) ) + min( max( q.x, q.y ), 0.0 );
+        float a = 1.0 - smoothstep( 0.0, blur.x, - d ); a *= a;` : `vec2 s = 1.0 - smoothstep( - blur, blur, q );
+        float a = s.x * s.y;`}
+        gl_FragColor = vec4( 0.0, 0.0, 0.0, opacity * a );
+      }`,
+    transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4,
+  });
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.raycast = () => {};   // les ombres ne gênent pas les clics
+  return mesh;
 }
 
 function hangArtworks(walls, photos, lmScale) {
-  const raycaster = new THREE.Raycaster(), shadow = contactShadow();
+  const raycaster = new THREE.Raycaster();
   ART.forEach((art, index) => {
-    const style = FRAMES[art.salle] ?? FRAMES.hall;
+    const style = FRAMES[art.salle] ?? FRAMES.hall, profile = style.profil;
+    // largeur de la baguette, hauteur du passe-partout au-dessus du mur (le dernier point du profil)
+    const [bar, fond] = profile[profile.length - 1];
     const tex = photos[art.id], ratio = tex.image.width / tex.image.height, size = art.taille;
     const [w, h] = ratio >= 1 ? [size, size / ratio] : [size * ratio, size];
-    const margin = Math.max(0.06, Math.min(w, h) * (style.marge ?? 0.15)), bar = style.bar, depth = 0.035;
-    const W = w + 2 * margin, H = h + 2 * margin;
-    art.cadre = [W + 2 * bar, H + 2 * bar];
+    const margin = Math.max(0.06, Math.min(w, h) * (style.marge ?? 0.15)), t = style.epaisseur ?? 0.004;
+    const W = w + 2 * margin, H = h + 2 * margin, FW = W + 2 * bar, FH = H + 2 * bar;
+    art.cadre = [FW, FH];
     const n = new THREE.Vector3(...art.normale), at = new THREE.Vector3(...art.centre);
     const up = new THREE.Vector3(0, 1, 0), right = up.clone().cross(n);
     // Où tombent, dans la carte de lumière du mur, le centre, un point 10 cm à droite et un point 10 cm au-dessus
@@ -459,7 +592,7 @@ function hangArtworks(walls, photos, lmScale) {
     const group = new THREE.Group();
     group.position.copy(at);
     group.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(right, up, n));
-    const add = (geometry, material, x, y, z) => {
+    const add = (geometry, material, x = 0, y = 0, z = 0) => {
       geometry.translate(x, y, z);
       const p = geometry.attributes.position, uv1 = new Float32Array(p.count * 2);
       for (let i = 0; i < p.count; i++) [uv1[2 * i], uv1[2 * i + 1]] = uvAt(p.getX(i), p.getY(i));
@@ -470,38 +603,104 @@ function hangArtworks(walls, photos, lmScale) {
       group.add(mesh);
       return geometry;
     };
-    // passe-partout autour de la photo, photo un peu en retrait, quatre baguettes de cadre
-    const mount = new THREE.MeshBasicMaterial({ color: linear(style.passe ?? PLAN.matieres['passe-partout'].couleur), ...lit });
-    for (const [cx, cy, sx, sy] of [[0, (h + margin) / 2, W, margin], [0, -(h + margin) / 2, W, margin],
-                                    [(w + margin) / 2, 0, margin, h], [-(w + margin) / 2, 0, margin, h]]) {
-      add(new THREE.PlaneGeometry(sx, sy), mount, cx, cy, depth - 0.006);
-    }
-    // Vraies couleurs : pas de courbe de tons, et la lumière reçue ramenée à 1 (et à du blanc) là où la photo est la
-    // plus éclairée ; seul reste le léger dégradé du projecteur
+    const shade = (mesh, z) => {
+      if (mesh.material.uniforms.opacity.value < 0.02) return;   // invisible : pas la peine de la dessiner
+      mesh.position.z = z;
+      group.add(mesh);
+    };
+
+    // La lumière du projecteur, vue du cadre : pente de ses rayons vers le bas (ky) et de côté (kx, > 0 : il est à
+    // droite), et part de la lumière directe dans ce que reçoit le mur à un endroit (ce qu'une ombre en retire)
+    const spot = spotOf(art), toSpot = spot ? spot.pos.clone().sub(at) : new THREE.Vector3(0, 2, 1);
+    const depthTo = Math.max(toSpot.dot(n), 0.2), ky = Math.max(toSpot.dot(up), 0) / depthTo, kx = toSpot.dot(right) / depthTo;
+    const direct = (x, y) => {
+      if (!spot || !lightMap) return 0.5;
+      const point = at.clone().addScaledVector(right, x).addScaledVector(up, y);
+      const received = luminance(lightAt(lightMap, uvAt(x, y))) * Math.PI;
+      return THREE.MathUtils.clamp(spotIrradiance(spot, point, n) / Math.max(received, 1e-3), 0, 0.92);
+    };
+
+    // La baguette, en onglet tout autour
+    add(sweep(profile, FW / 2, FH / 2), frameMaterial(style, lit, art.salle, n));
+
+    // Le passe-partout : carton épais (t), qui passe sous la baguette ; sa fenêtre, coupée en biseau à 45°, montre
+    // la tranche (blanche, plus claire que le dessus coloré). Mat, il prend aussi la lumière des projecteurs : le
+    // biseau du bas regarde le projecteur, celui du haut lui tourne le dos.
+    const board = (color) => {
+      const material = new THREE.MeshStandardMaterial({ color: linear(color), roughness: 0.95, metalness: 0, ...lit });
+      objectShading(material, art.salle, n);
+      return material;
+    };
+    const under = 0.006, inset = margin + under;
+    add(sweep([[0, fond], [inset - t, fond]], W / 2 + under, H / 2 + under),
+      board(style.passe ?? PLAN.matieres['passe-partout'].couleur));
+    const core = style.tranche ?? [0.95, 0.945, 0.93];
+    add(sweep([[inset - t, fond], [inset, fond - t]], W / 2 + under, H / 2 + under), board(core));
+    // le carton de fond derrière la photo (rien ne laisse voir le mur au ras de la fenêtre)
+    add(new THREE.PlaneGeometry(w + 0.01, h + 0.01), new THREE.MeshBasicMaterial({ color: linear(core), ...lit }), 0, 0, fond - t - 0.0008);
+
+    // La photo, au centre. Vraies couleurs : pas de courbe de tons, et la lumière reçue ramenée à 1 (et à du blanc)
+    // là où la photo est la plus éclairée ; seul reste le léger dégradé du projecteur.
     const [r, g, b] = lightMap ? wallLight(lightMap, uvAt, w, h) : [1, 1, 1];
     const photo = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, ...lit });
     if (post.actif) addPatch(photo, 'tel-quel', post.telQuel);   // ni courbe de tons ni effets d'image sur la photo
+    // le biseau du haut, plus haut que la photo de son épaisseur, lui fait un filet d'ombre quand le projecteur plonge
+    const bevel = Math.max(0, t * (ky - 1));
+    if (bevel > 0.0005) {
+      const uniform = { value: new THREE.Vector2(bevel / h, direct(0, h / 2 - bevel) * 0.9) };
+      addPatch(photo, 'biseau', shader => {
+        shader.uniforms.gBiseau = uniform;
+        shader.fragmentShader = shader.fragmentShader
+          .replace('#include <common>', '#include <common>\nuniform vec2 gBiseau;')
+          .replace('#include <map_fragment>', `#include <map_fragment>
+	diffuseColor.rgb *= 1.0 - gBiseau.y * smoothstep( 1.0 - gBiseau.x * 1.4, 1.0 - gBiseau.x * 0.6, vMapUv.y );`);
+      });
+    }
     photo.color.setRGB(PHOTO_GAIN / r, PHOTO_GAIN / g, PHOTO_GAIN / b);
     photoMaterials[art.id] = photo;
-    add(new THREE.PlaneGeometry(w, h), photo, 0, 0, depth - 0.009);
-    const frame = frameMaterial(style, lit, art.salle, n);
-    for (const [cx, cy, sx, sy] of [[0, (H + bar) / 2, W + 2 * bar, bar], [0, -(H + bar) / 2, W + 2 * bar, bar],
-                                    [(W + bar) / 2, 0, bar, H], [-(W + bar) / 2, 0, bar, H]]) {
-      const geometry = add(new THREE.BoxGeometry(sx, sy, depth), frame, cx, cy, depth / 2);
-      if (style.bois) grainUv(geometry, sx > sy);
+    add(new THREE.PlaneGeometry(w, h), photo, 0, 0, fond - t - 0.0003);
+
+    // Ombres sur le passe-partout : celle des baguettes dans les angles (la lumière de la salle y entre moins), et
+    // celle que la baguette du haut porte sous les rayons du projecteur (et celles des côtés s'il est de biais)
+    const matDirect = direct(0, H / 2 - 0.02);
+    shade(softShadow([W / 2, H / 2], 0.012, 0.3 * (1 - matDirect), true), fond + 0.0006);
+    const reach = k => Math.min(margin - t - 0.004, Math.max(0, ...profile.map(([s, z]) => (z - fond) * k - (bar - s))));
+    const top = reach(ky), sideways = reach(Math.abs(kx));
+    if (top > 0.002) {
+      const strip = softShadow([W / 2 + 0.01, (top + 0.01) / 2], 0.0025, matDirect);
+      strip.position.y = H / 2 - top / 2 + 0.005;
+      shade(strip, fond + 0.0008);
     }
-    // ombre douce sur le mur, un peu plus bas (la lumière vient d'en haut)
-    const halo = new THREE.Mesh(new THREE.PlaneGeometry(W + 2 * bar + 0.16, H + 2 * bar + 0.18).translate(0, -0.03, 0.002),
-      new THREE.MeshBasicMaterial({ color: 0x000000, alphaMap: shadow, transparent: true, opacity: 0.32, depthWrite: false }));
-    halo.raycast = () => {};
-    group.add(halo);
+    if (sideways > 0.002) {
+      const strip = softShadow([(sideways + 0.01) / 2, H / 2 + 0.01], 0.0025, matDirect);
+      strip.position.x = Math.sign(kx) * (W / 2 - sideways / 2 + 0.005);
+      shade(strip, fond + 0.0008);
+    }
+
+    // Ombres sur le mur : le cadre décollé du mur fait une ombre portée sous lui (vers le bas, et de côté si le
+    // projecteur est de biais), nette ; plus une ombre douce tout autour, là où la lumière de la salle entre moins
+    const drop = k => Math.max(0, ...profile.map(([s, z]) => z * k - s));
+    const below = drop(ky), aside = drop(Math.abs(kx)), wallDirect = direct(0, -FH / 2 - below / 2);
+    shade(softShadow([FW / 2, FH / 2], 0.03, 0.22 * (1 - wallDirect)), 0.0015);
+    const band = (x0, x1, y0, y1, bx, by) => {
+      const cast = softShadow([(x1 - x0) / 2, (y1 - y0) / 2], [bx, by], wallDirect);
+      cast.position.set((x0 + x1) / 2, (y0 + y1) / 2, 0);
+      shade(cast, 0.002);
+    };
+    const soft = 0.006 + 0.15 * below;   // pénombre : le projecteur n'est pas un point
+    if (below > 0.003) band(-FW / 2 + 0.004, FW / 2 - 0.004, -FH / 2 - below + soft / 2, -FH / 2 + 0.01, 0.006, soft);
+    if (aside > 0.003) {
+      const x = kx > 0 ? -FW / 2 - aside / 2 : FW / 2 + aside / 2;
+      band(x - aside / 2 - 0.01, x + aside / 2 + 0.01, -FH / 2 - below + soft / 2, FH / 2 - below, 0.006, 0.006);
+    }
     scene.add(group);
   });
 }
 
-// Lumière reçue (dans la carte du mur) par la partie la plus éclairée d'une photo : 64 points, le dixième le plus clair
+// Lumière de la carte d'un mur en un point (coordonnées de la carte), décodée comme dans le shader (× K)
 const lightPixels = new Map();
-function wallLight(texture, uvAt, w, h) {
+const luminance = p => p[0] * 0.2126 + p[1] * 0.7152 + p[2] * 0.0722;
+function lightAt(texture, [u, v]) {
   if (!lightPixels.has(texture)) {
     const image = texture.image, c = document.createElement('canvas');
     c.width = image.width;
@@ -512,31 +711,18 @@ function wallLight(texture, uvAt, w, h) {
   }
   const { data, W, H } = lightPixels.get(texture);
   const decode = v => { v /= 255; return (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4) * PLAN.K; };
+  const x = Math.min(W - 1, Math.max(0, Math.floor(u * W))), y = Math.min(H - 1, Math.max(0, Math.floor(v * H)));
+  const k = (y * W + x) * 4;
+  return [decode(data[k]), decode(data[k + 1]), decode(data[k + 2])];
+}
+// Lumière reçue (dans la carte du mur) par la partie la plus éclairée d'une photo : 64 points, le dixième le plus clair
+function wallLight(texture, uvAt, w, h) {
   const samples = [];
   for (let i = 0; i < 8; i++) {
-    for (let j = 0; j < 8; j++) {
-      const [u, v] = uvAt(-w / 2 + w * (i + 0.5) / 8, -h / 2 + h * (j + 0.5) / 8);
-      const x = Math.min(W - 1, Math.max(0, Math.floor(u * W))), y = Math.min(H - 1, Math.max(0, Math.floor(v * H)));
-      const k = (y * W + x) * 4;
-      samples.push([decode(data[k]), decode(data[k + 1]), decode(data[k + 2])]);
-    }
+    for (let j = 0; j < 8; j++) samples.push(lightAt(texture, uvAt(-w / 2 + w * (i + 0.5) / 8, -h / 2 + h * (j + 0.5) / 8)));
   }
-  const luminance = p => p[0] * 0.2126 + p[1] * 0.7152 + p[2] * 0.0722;
   const top = samples.sort((a, b) => luminance(b) - luminance(a)).slice(0, 7);
   return [0, 1, 2].map(c => Math.max(0.05, top.reduce((s, p) => s + p[c], 0) / top.length));
-}
-
-// Ombre douce d'un cadre : un rectangle flou, opaque au centre
-function contactShadow() {
-  const c = document.createElement('canvas');
-  c.width = c.height = 128;
-  const g = c.getContext('2d');
-  g.fillStyle = '#000';
-  g.fillRect(0, 0, 128, 128);
-  g.filter = 'blur(9px)';
-  g.fillStyle = '#fff';
-  g.fillRect(20, 20, 88, 88);
-  return new THREE.CanvasTexture(c);
 }
 
 // Reflets : une photo à 360° prise au centre de chaque salle, une fois, sert de miroir flou au sol et aux cadres
@@ -640,7 +826,7 @@ function travel(to, yaw = null, pitch = 0, then = null) {
   turn = ((turn + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
   vel.set(0, 0, 0);
   glide = { points, lengths, total: totalLength, yaw0: pose.yaw, turn, pitch0: pose.pitch, pitch1: pitch, then,
-            start: performance.now(), duration: THREE.MathUtils.clamp(totalLength / 1.9, 0.8, 6) * 1000 };
+            start: performance.now(), duration: THREE.MathUtils.clamp(totalLength / 2.6, 0.7, 5) * 1000 };
 }
 const ease = t => t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
 function stepGlide(now) {
@@ -705,13 +891,21 @@ function openViewer(index) {
   // Une étape dans l'historique : le bouton ou le geste « retour » du téléphone ferme la photo au lieu de quitter la galerie
   if (!history.state?.vue) history.pushState({ vue: true }, '');
 }
-function closeViewer(fromHistory = false) {
+// clicked : fermée d'un clic (bouton ×, ou à côté de la photo). Si on l'avait ouverte en la visant, on reprend la
+// visite souris prise, comme en sortant d'un menu de jeu (un clic le permet, pas la touche Échap)
+function closeViewer(fromHistory = false, clicked = false) {
   if (viewing < 0) return;
+  const play = clicked && resume;
   viewer.classList.remove('open');
-  setTimeout(() => { if (viewing < 0) viewer.hidden = true; }, 300);
+  // en reprenant la visite, la photo disparaît tout de suite : la page ne change plus sous la souris une fois prise
+  if (play) viewer.hidden = true;
+  else setTimeout(() => { if (viewing < 0) viewer.hidden = true; }, 300);
   viewing = -1;
   canvas.focus();
   if (!fromHistory && history.state?.vue) history.back();
+  if (play) lockPointer(() => showHint(HINT_RESUME));
+  else if (!touch) showHint(HINT_RESUME);
+  resume = false;
 }
 addEventListener('popstate', () => closeViewer(true));
 // Adresse changée sur la page ouverte (« #couvent ») : on y va
@@ -729,7 +923,7 @@ function viewerStep(delta) {
   const v = viewOf(next);   // la visite suit, derrière
   pose.pos.copy(v.p); pose.yaw = v.yaw; pose.pitch = v.pitch; syncLook(); vel.set(0, 0, 0); dirty = true;
 }
-$('viewer-close').addEventListener('click', () => closeViewer());
+$('viewer-close').addEventListener('click', () => closeViewer(false, true));
 $('viewer-prev').addEventListener('click', () => viewerStep(-1));
 $('viewer-next').addEventListener('click', () => viewerStep(1));
 // Sur téléphone : glisser le doigt vers la gauche ou la droite passe à la photo suivante ou précédente
@@ -743,7 +937,7 @@ viewer.addEventListener('pointerup', e => {
 });
 viewer.addEventListener('click', e => {
   if (swiped) { swiped = false; return; }
-  if (e.target === viewer || e.target.tagName === 'FIGURE') closeViewer();
+  if (e.target === viewer || e.target.tagName === 'FIGURE') closeViewer(false, true);
 });
 
 // ---------- Salles ----------
@@ -770,11 +964,14 @@ $('prev').addEventListener('click', () => nextArt(-1));
 $('next').addEventListener('click', () => nextArt(1));
 
 // L'aide, selon l'appareil : souris et clavier, ou doigt et manette
+// Sur ordinateur, comme un jeu : elle invite à cliquer pour prendre la souris, et revient quand on la lâche (Échap).
+const HINT_RESUME = 'Cliquez pour reprendre la visite';
 $('hint').textContent = touch
   ? 'Pouce gauche pour marcher · glissez à droite pour regarder · touchez une photo pour la voir en grand'
-  : 'Cliquez pour prendre la main · la souris regarde · ZQSD pour marcher (Maj : courir) · Échap pour lâcher';
-let hintTimer = setTimeout(hideHint, 12000);
+  : 'Cliquez pour visiter · la souris regarde · ZQSD ou flèches pour marcher · Maj pour courir';
+let hintTimer = touch ? setTimeout(hideHint, 12000) : 0;
 function hideHint() { $('hint').classList.add('gone'); clearTimeout(hintTimer); }
+function showHint(text) { $('hint').textContent = text; $('hint').classList.remove('gone'); }
 
 // ---------- Commandes ----------
 const raycaster = new THREE.Raycaster(), pointer = new THREE.Vector2();
@@ -783,9 +980,10 @@ function pick(x, y) {
   raycaster.setFromCamera(pointer, camera);
   return raycaster.intersectObjects(scene.children, true).find(h => h.object.visible);
 }
-// Comme dans Minecraft (ordinateur) : un clic « prend la main » (la souris disparaît et tourne la vue directement,
+// Comme dans un jeu (ordinateur) : le premier clic « prend la main » (la souris disparaît et tourne la vue directement,
 // sans glisser), un viseur au centre ; clic sur une photo visée : elle s'ouvre en grand ; Échap rend la souris.
-let locked = false, aimAt = 0;
+let locked = false, lockedAt = 0, aimAt = 0, resume = false;
+const canLock = !touch && 'requestPointerLock' in Element.prototype;
 const crosshair = $('crosshair');
 // Si le navigateur refuse (page dans un cadre, appareil sans souris…), `refused` prend le relais : on marche jusqu'au
 // point cliqué, comme avant
@@ -806,14 +1004,17 @@ function lockPointer(refused) {
 }
 document.addEventListener('pointerlockchange', () => {
   locked = document.pointerLockElement === canvas;
+  lockedAt = performance.now();
   document.body.classList.toggle('playing', locked);
   if (locked) { hideHint(); closeMenu(); }
+  else if (!touch && !resume && viewing < 0) showHint(HINT_RESUME);   // Échap : on peut reprendre d'un clic
+  keys.clear();   // une touche lâchée pendant le changement ne fait pas marcher tout seul
   syncLook();
 });
 function aimed() { return ART ? pick(innerWidth / 2, innerHeight / 2) : null; }
 function shoot() {
   const hit = aimed();
-  if (hit?.object.userData.art !== undefined) { document.exitPointerLock(); goToArt(hit.object.userData.art, true); }
+  if (hit?.object.userData.art !== undefined) { resume = true; document.exitPointerLock(); goToArt(hit.object.userData.art, true); }
   else if (hit?.object.userData.goto) goToRoom(hit.object.userData.goto);
 }
 
@@ -840,10 +1041,13 @@ function tapAt(x, y) {
     for (let i = 0; i < 20 && !free(p.x, p.z); i++) p.lerp(pose.pos, 0.15);
     if (free(p.x, p.z)) { currentArt = -1; travel(p, null, -0.02); hideHint(); }
   };
-  if (hit?.object.userData.art !== undefined) goToArt(hit.object.userData.art, true);
-  else if (hit?.object.userData.goto) goToRoom(hit.object.userData.goto);
-  else if (!touch) lockPointer(walk);   // ordinateur : le clic prend la main, comme dans un jeu
-  else walk();
+  const act = () => {
+    if (hit?.object.userData.art !== undefined) goToArt(hit.object.userData.art, true);
+    else if (hit?.object.userData.goto) goToRoom(hit.object.userData.goto);
+    else walk();
+  };
+  if (canLock) lockPointer(act);   // ordinateur : le clic prend la main, comme dans un jeu
+  else act();
 }
 
 let drag = null, hoverAt = 0;
@@ -863,11 +1067,13 @@ canvas.addEventListener('pointerdown', e => {
 });
 canvas.addEventListener('pointermove', e => {
   if (locked) {
-    const clamp = v => THREE.MathUtils.clamp(v, -250, 250);   // certains navigateurs envoient des sauts énormes
+    // certains navigateurs envoient un saut énorme juste après la prise de la souris, ou quand la page change sous
+    // elle : on l'ignore (une vraie main ne fait pas 300 pixels d'un coup)
+    if (e.timeStamp - lockedAt < 200 || Math.abs(e.movementX) > 300 || Math.abs(e.movementY) > 300) return;
     const k = 0.0022 * camera.fov / 70;
     if (Math.abs(e.movementX) + Math.abs(e.movementY) > 2) stopGlide();
-    look.yaw -= clamp(e.movementX) * k;
-    look.pitch = THREE.MathUtils.clamp(look.pitch - clamp(e.movementY) * k, -1.35, 1.35);
+    look.yaw -= e.movementX * k;
+    look.pitch = THREE.MathUtils.clamp(look.pitch - e.movementY * k, -1.35, 1.35);
     return;
   }
   if (e.pointerId === joy.id) {
@@ -887,7 +1093,7 @@ canvas.addEventListener('pointermove', e => {
   }
   if (!drag) {
     // la main sur les photos et les noms de salle (au plus 20 fois par seconde : chercher sous la souris coûte)
-    if (e.pointerType === 'mouse' && ART && e.timeStamp - hoverAt > 50) {
+    if (e.pointerType === 'mouse' && !canLock && ART && e.timeStamp - hoverAt > 50) {
       hoverAt = e.timeStamp;
       const hit = pick(e.clientX, e.clientY);
       canvas.classList.toggle('pointing', !!hit && (hit.object.userData.art !== undefined || !!hit.object.userData.goto));
@@ -899,7 +1105,8 @@ canvas.addEventListener('pointermove', e => {
   if (drag.moved < 6) return;
   stopGlide(); hideHint();
   canvas.classList.add('dragging');
-  const k = (e.pointerType === 'mouse' ? 0.0032 : 0.005) * camera.fov / 60;
+  // la souris : le regard va du côté où elle va, comme dans un jeu ; le doigt « tire » la vue, comme une photo à 360°
+  const mouse = e.pointerType === 'mouse', k = (mouse ? 0.0032 : 0.005) * camera.fov / 60 * (mouse ? -1 : 1);
   look.yaw += dx * k;
   look.pitch = THREE.MathUtils.clamp(look.pitch + dy * k, -0.7, 0.6);
 });
@@ -996,7 +1203,7 @@ function frame(now) {
   }
   const speed = glide ? 0 : Math.hypot(vel.x, vel.z);
   bobAmount += (Math.min(1, speed / WALK) - bobAmount) * (1 - Math.exp(-dt * 6));
-  if (bobAmount > 0.003) { bob += dt * speed * 3.9; moving = true; }   // un pas tous les 80 cm environ
+  if (bobAmount > 0.003) { bob += dt * speed * Math.PI / (0.8 + 0.12 * Math.max(0, speed - WALK)); moving = true; }   // pas de 80 cm, plus longs en courant
   if (moving || dirty) {
     place();
     post.render();

@@ -16,7 +16,9 @@ export const REGLAGES = {
   ombre: 2.5,        // force des ombres de contact (0 : aucune)
   rayon: 0.5,        // portée des ombres de contact (m)
   halo: 0.05,        // force du halo
-  seuil: 3.5,        // lumière à partir de laquelle le halo apparaît (valeur HDR ; murs ≈ 0,1 à 5, blanc pur ≈ 9)
+  // lumière à partir de laquelle le halo apparaît (valeur HDR ; murs ≈ 0,1 à 5, blanc pur ≈ 9) : au-dessus des murs
+  // et des passe-partout éclairés par les projecteurs (≈ 5), sinon leur halo grise les cadres noirs posés au milieu
+  seuil: 6,
   cielHalo: 6,       // le ciel des fenêtres compte comme une lumière de cette force dans le halo
   nettete: 0.3,      // netteté (0 : aucune, 1 : forte)
   vignette: 0.06,    // assombrissement des coins de l'image
