@@ -56,7 +56,9 @@ body.touch .back{width:44px;height:44px;padding:0;justify-content:center;font-si
 body.touch .back::before{content:"←";font-size:18px}
 body.touch .bar{top:max(14px,env(safe-area-inset-top));bottom:auto;left:auto;right:12px;transform:none}
 body.touch .menu{top:calc(max(14px,env(safe-area-inset-top)) + 70px);bottom:auto;left:auto;right:12px;transform:none}
-body.touch .hint{top:calc(max(14px,env(safe-area-inset-top)) + 72px);bottom:auto}
+body.touch .hint{top:calc(max(14px,env(safe-area-inset-top)) + 116px);bottom:auto}
+.mode{position:absolute;top:calc(max(16px,env(safe-area-inset-top)) + 56px);left:16px;padding:7px 13px;font-size:.72rem}
+.mode[hidden]{display:none}
 .stick{position:absolute;left:50%;top:calc(100% - max(18px,env(safe-area-inset-bottom)) - 110px);width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:50%;background:rgba(250,249,246,.14);border:1px solid rgba(255,255,255,.45);pointer-events:none;opacity:.6;transition:opacity .2s}
 .stick.on{opacity:1;background:rgba(250,249,246,.24)}
 .stick[hidden]{display:none}
@@ -78,6 +80,7 @@ body.playing .bar,body.playing .back{opacity:.4}
 <div class="loading" id="loading"><div><p id="loading-text">Galerie</p><i><b id="progress"></b></i></div></div>
 <div class="ui">
   <a class="chip back" href="../index.html">← Projets personnels</a>
+  <button type="button" class="chip mode" id="mode" hidden aria-label="Changer la façon de bouger">Mode 1</button>
   <p class="hint" id="hint">Glissez pour regarder · touchez le sol pour marcher · touchez une photo pour la voir en grand</p>
   <div class="menu" id="menu" hidden></div>
   <div class="stick" id="stick" hidden aria-hidden="true"><i></i></div>
@@ -103,6 +106,6 @@ if (location.protocol === 'file:') document.addEventListener('DOMContentLoaded',
     + 'Lancez apercu.bat, puis <a href="http://localhost:8765/regards/galerie/index.html" style="color:inherit">ouvrez la galerie ici</a>.</span>';
 });
 </script>
-<script type="module" src="galerie.js?v=19"></script>
+<script type="module" src="galerie.js?v=20"></script>
 </body>
 </html>

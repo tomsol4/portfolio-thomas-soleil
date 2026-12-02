@@ -967,7 +967,7 @@ $('next').addEventListener('click', () => nextArt(1));
 // Sur ordinateur, comme un jeu : elle invite à cliquer pour prendre la souris, et revient quand on la lâche (Échap).
 const HINT_RESUME = 'Cliquez pour reprendre la visite';
 $('hint').textContent = touch
-  ? 'Pouce en bas : marcher et tourner · glissez en haut : regarder · touchez une photo'
+  ? 'Bouton « Mode » en haut : 3 façons de bouger à essayer · touchez une photo pour la voir'
   : 'Cliquez pour visiter · la souris regarde · ZQSD ou flèches pour marcher · Maj pour courir';
 document.body.classList.toggle('touch', touch);   // téléphone : barre en haut, rien sous le pouce (voir index.html)
 // Sur téléphone, l'aide ne s'affiche qu'à la première visite (gardé dans le navigateur)
@@ -1029,7 +1029,34 @@ function shoot() {
 // Un simple toucher (sans glisser), où que ce soit, ouvre la photo touchée ou mène au point du sol touché.
 const stick = $('stick'), knob = stick.firstElementChild;
 const joy = { x: 0, y: 0, id: null, ox: 0, oy: 0, t: 0, moved: 0 };
+const hold = { id: null, x: 0, y: 0, t: 0, moved: 0 };   // mode 3 : doigt posé
 if (touch) stick.hidden = false;
+// Trois façons de bouger sur téléphone, à essayer (bouton « Mode », choix gardé dans le navigateur) :
+// 1 : deux pouces — manette en bas à gauche (avancer, reculer, aller de côté), glisser ailleurs pour regarder ;
+// 2 : un pouce — manette n'importe où en bas (avancer, reculer, tourner), glisser en haut pour regarder ;
+// 3 : doigt posé — garder le doigt sur l'écran fait avancer, le faire glisser en même temps fait tourner.
+const MODES = {
+  1: 'Mode 1 · pouce gauche en bas : marcher · glissez ailleurs : regarder',
+  2: 'Mode 2 · pouce en bas : avancer et tourner · glissez en haut : regarder',
+  3: 'Mode 3 · doigt posé : avancer · glissez sans lever le doigt : tourner',
+};
+const TOUCH_WALK = 2.5;   // sur téléphone on marche plus vite ; manette poussée à fond : on court (RUN)
+let MODE = 1;
+try { MODE = Number(localStorage.getItem('galerie-mode')) || 1; } catch { /* navigation privée */ }
+if (!MODES[MODE]) MODE = 1;
+const modeButton = $('mode');
+if (touch) {
+  modeButton.hidden = false;
+  modeButton.textContent = `Mode ${MODE}`;
+  modeButton.addEventListener('click', () => {
+    MODE = MODE % 3 + 1;
+    modeButton.textContent = `Mode ${MODE}`;
+    try { localStorage.setItem('galerie-mode', String(MODE)); } catch { /* navigation privée */ }
+    showHint(MODES[MODE]);
+    clearTimeout(hintTimer);
+    hintTimer = setTimeout(hideHint, 4000);
+  });
+}
 const placeStick = (x, y) => { stick.style.left = `${x}px`; stick.style.top = `${y}px`; };
 function restStick() {   // la manette revient au repos, en bas à gauche
   joy.id = null; joy.x = joy.y = 0;
@@ -1059,13 +1086,22 @@ function tapAt(x, y) {
 let drag = null, hoverAt = 0;
 canvas.addEventListener('pointerdown', e => {
   if (locked) { if (e.button === 0) shoot(); return; }
-  if (touch && e.pointerType === 'touch' && joy.id === null && e.clientY > innerHeight * 0.55) {
-    Object.assign(joy, { id: e.pointerId, ox: e.clientX, oy: e.clientY, t: e.timeStamp, moved: 0 });
-    try { canvas.setPointerCapture(e.pointerId); } catch { /* doigt déjà levé */ }
-    placeStick(e.clientX, e.clientY);
-    stick.classList.add('on');
-    closeMenu();
-    return;
+  if (touch && e.pointerType === 'touch') {
+    const low = e.clientY > innerHeight * 0.55;
+    if (joy.id === null && (MODE === 2 ? low : MODE === 1 && low && e.clientX < innerWidth * 0.5)) {
+      Object.assign(joy, { id: e.pointerId, ox: e.clientX, oy: e.clientY, t: e.timeStamp, moved: 0 });
+      try { canvas.setPointerCapture(e.pointerId); } catch { /* doigt déjà levé */ }
+      placeStick(e.clientX, e.clientY);
+      stick.classList.add('on');
+      closeMenu();
+      return;
+    }
+    if (MODE === 3 && hold.id === null) {
+      Object.assign(hold, { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, moved: 0 });
+      try { canvas.setPointerCapture(e.pointerId); } catch { /* doigt déjà levé */ }
+      closeMenu();
+      return;
+    }
   }
   drag = { x: e.clientX, y: e.clientY, moved: 0 };
   try { canvas.setPointerCapture(e.pointerId); } catch { /* doigt déjà levé */ }
@@ -1097,6 +1133,14 @@ canvas.addEventListener('pointermove', e => {
     if (joy.moved > 8) { stopGlide(); hideHint(); }
     return;
   }
+  if (e.pointerId === hold.id) {   // mode 3 : le doigt posé glisse : la vue tourne
+    const dx = e.clientX - hold.x, dy = e.clientY - hold.y, k = -0.007 * camera.fov / 60;
+    hold.x = e.clientX; hold.y = e.clientY; hold.moved += Math.abs(dx) + Math.abs(dy);
+    look.yaw += dx * k;
+    look.pitch = THREE.MathUtils.clamp(look.pitch + dy * k, -0.7, 0.6);
+    if (hold.moved > 8) { stopGlide(); hideHint(); }
+    return;
+  }
   if (!drag) {
     // la main sur les photos et les noms de salle (au plus 20 fois par seconde : chercher sous la souris coûte)
     if (e.pointerType === 'mouse' && !canLock && ART && e.timeStamp - hoverAt > 50) {
@@ -1123,12 +1167,19 @@ canvas.addEventListener('pointerup', e => {
     if (tap) tapAt(e.clientX, e.clientY);
     return;
   }
+  if (e.pointerId === hold.id) {
+    const tap = hold.moved < 8 && e.timeStamp - hold.t < 220;   // toucher bref : photo ou point du sol
+    hold.id = null;
+    if (tap) tapAt(e.clientX, e.clientY);
+    return;
+  }
   canvas.classList.remove('dragging');
   if (drag && drag.moved < 6) tapAt(e.clientX, e.clientY);
   drag = null;
 });
 canvas.addEventListener('pointercancel', e => {
   if (e.pointerId === joy.id) return restStick();
+  if (e.pointerId === hold.id) { hold.id = null; return; }
   drag = null; canvas.classList.remove('dragging');
 });
 // La molette avance ou recule, avec élan
@@ -1192,16 +1243,20 @@ function frame(now) {
   else {
     if (keys.has('ArrowLeft')) look.yaw += 1.7 * dt;
     if (keys.has('ArrowRight')) look.yaw -= 1.7 * dt;
-    // manette du téléphone : avancer / reculer, et tourner (courbe douce : un petit écart tourne lentement)
-    look.yaw -= joy.x * Math.abs(joy.x) * 2.2 * dt;
-    const ahead = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0) - joy.y;
-    const side = (keys.has('KeyD') ? 1 : 0) - (keys.has('KeyA') ? 1 : 0);
+    // téléphone : mode 2, la manette tourne (courbe douce : un petit écart tourne lentement) ; mode 1, elle va de côté ;
+    // mode 3, le doigt gardé posé (plus de 0,15 s) fait avancer
+    if (MODE === 2) look.yaw -= joy.x * Math.abs(joy.x) * 3.2 * dt;
+    const holding = hold.id !== null && now - hold.t > 150;
+    if (holding) stopGlide();
+    const ahead = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0) - joy.y + (holding ? 1 : 0);
+    const side = (keys.has('KeyD') ? 1 : 0) - (keys.has('KeyA') ? 1 : 0) + (MODE === 1 ? joy.x : 0);
     const want = forward(pose.yaw).multiplyScalar(ahead).addScaledVector(right(pose.yaw), side);
     const amount = want.length();
     if (amount > 1) want.divideScalar(amount);
-    want.multiplyScalar(keys.has('ShiftLeft') || keys.has('ShiftRight') ? RUN : WALK);
+    const pushed = Math.hypot(joy.x, joy.y) > 0.92;   // manette poussée à fond : on court
+    want.multiplyScalar(keys.has('ShiftLeft') || keys.has('ShiftRight') || pushed ? RUN : touch ? TOUCH_WALK : WALK);
     // accélère en 0,2 s, s'arrête en 0,15 s quand on a la main (plus doux sinon) : ni à-coups ni glissade
-    vel.lerp(want, 1 - Math.exp(-dt * (amount > 0.01 ? (locked ? 14 : 8) : (locked ? 18 : 11))));
+    vel.lerp(want, 1 - Math.exp(-dt * (amount > 0.01 ? (locked || touch ? 14 : 8) : (locked || touch ? 18 : 11))));
     if (vel.lengthSq() > 1e-5) { moveBy(vel.x * dt, vel.z * dt); moving = true; }
     else vel.set(0, 0, 0);
     // le regard suit la souris tout de suite quand on a la main ; en glissant, il la rejoint en douceur
