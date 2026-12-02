@@ -28,7 +28,7 @@ canvas.pointing{cursor:pointer}
 .menu[hidden]{display:none}
 .menu button{padding:10px 14px;border:0;border-radius:12px;background:transparent;font:500 1.12rem/1.2 'Cormorant Garamond',Georgia,serif;text-align:left;cursor:pointer;color:#1e1e1e}
 .menu button:hover,.menu button[aria-current]{background:rgba(0,0,0,.06)}
-.hint{position:absolute;left:50%;top:62%;transform:translate(-50%,-50%);margin:0;padding:12px 18px;border-radius:999px;background:rgba(18,18,18,.55);color:#fff;font-size:.8rem;white-space:nowrap;transition:opacity .8s}
+.hint{position:absolute;left:50%;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 70px);transform:translateX(-50%);margin:0;padding:7px 14px;border-radius:999px;background:rgba(18,18,18,.42);color:#fff;font-size:.72rem;letter-spacing:.02em;white-space:nowrap;transition:opacity .6s}
 .hint.gone{opacity:0}
 .loading{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:#f3f1ec url(accueil.jpg) center/cover no-repeat;transition:opacity 1s ease}
 .loading::before{content:"";position:absolute;inset:0;background:rgba(243,241,236,.58);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
@@ -51,7 +51,13 @@ canvas.pointing{cursor:pointer}
 .viewer .prev{left:clamp(6px,2vw,28px)}.viewer .next{right:clamp(6px,2vw,28px)}
 .viewer .close{position:absolute;top:max(14px,env(safe-area-inset-top));right:16px;width:46px;height:46px;border:0;border-radius:50%;background:rgba(255,255,255,.08);color:#fff;font:300 26px/1 Montserrat,system-ui,sans-serif;cursor:pointer}
 .viewer figure{touch-action:pan-y pinch-zoom}
-.stick{position:absolute;left:calc(max(22px,env(safe-area-inset-left)) + 56px);top:calc(100% - max(18px,env(safe-area-inset-bottom)) - 150px);width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:50%;background:rgba(250,249,246,.14);border:1px solid rgba(255,255,255,.45);pointer-events:none;opacity:.6;transition:opacity .2s}
+/* Téléphone (body.touch) : la barre des salles et le retour passent en haut, l'aide dessous ; le bas est au pouce */
+body.touch .back{width:44px;height:44px;padding:0;justify-content:center;font-size:0}
+body.touch .back::before{content:"←";font-size:18px}
+body.touch .bar{top:max(14px,env(safe-area-inset-top));bottom:auto;left:auto;right:12px;transform:none}
+body.touch .menu{top:calc(max(14px,env(safe-area-inset-top)) + 70px);bottom:auto;left:auto;right:12px;transform:none}
+body.touch .hint{top:calc(max(14px,env(safe-area-inset-top)) + 72px);bottom:auto}
+.stick{position:absolute;left:50%;top:calc(100% - max(18px,env(safe-area-inset-bottom)) - 110px);width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:50%;background:rgba(250,249,246,.14);border:1px solid rgba(255,255,255,.45);pointer-events:none;opacity:.6;transition:opacity .2s}
 .stick.on{opacity:1;background:rgba(250,249,246,.24)}
 .stick[hidden]{display:none}
 .stick i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(250,249,246,.9);box-shadow:0 4px 14px rgba(0,0,0,.22)}
@@ -97,6 +103,6 @@ if (location.protocol === 'file:') document.addEventListener('DOMContentLoaded',
     + 'Lancez apercu.bat, puis <a href="http://localhost:8765/regards/galerie/index.html" style="color:inherit">ouvrez la galerie ici</a>.</span>';
 });
 </script>
-<script type="module" src="galerie.js?v=18"></script>
+<script type="module" src="galerie.js?v=19"></script>
 </body>
 </html>

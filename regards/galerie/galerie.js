@@ -967,9 +967,14 @@ $('next').addEventListener('click', () => nextArt(1));
 // Sur ordinateur, comme un jeu : elle invite à cliquer pour prendre la souris, et revient quand on la lâche (Échap).
 const HINT_RESUME = 'Cliquez pour reprendre la visite';
 $('hint').textContent = touch
-  ? 'Pouce gauche pour marcher · glissez à droite pour regarder · touchez une photo pour la voir en grand'
+  ? 'Pouce en bas : marcher et tourner · glissez en haut : regarder · touchez une photo'
   : 'Cliquez pour visiter · la souris regarde · ZQSD ou flèches pour marcher · Maj pour courir';
-let hintTimer = touch ? setTimeout(hideHint, 12000) : 0;
+document.body.classList.toggle('touch', touch);   // téléphone : barre en haut, rien sous le pouce (voir index.html)
+// Sur téléphone, l'aide ne s'affiche qu'à la première visite (gardé dans le navigateur)
+let hintSeen = false;
+try { hintSeen = touch && localStorage.getItem('galerie-aide') === 'vue'; localStorage.setItem('galerie-aide', 'vue'); } catch { /* navigation privée */ }
+if (hintSeen) $('hint').classList.add('gone');
+let hintTimer = touch ? setTimeout(hideHint, 10000) : 0;
 function hideHint() { $('hint').classList.add('gone'); clearTimeout(hintTimer); }
 function showHint(text) { $('hint').textContent = text; $('hint').classList.remove('gone'); }
 
@@ -1018,8 +1023,9 @@ function shoot() {
   else if (hit?.object.userData.goto) goToRoom(hit.object.userData.goto);
 }
 
-// Téléphone, comme dans les jeux : le pouce gauche pose une manette là où il touche (moitié gauche de l'écran) et fait
-// marcher, la manette suit le pouce s'il va trop loin ; l'autre pouce glisse sur la moitié droite pour regarder.
+// Téléphone, comme dans les jeux verticaux (une main suffit) : le pouce posé dans le bas de l'écran fait apparaître une
+// manette dessous ; vers le haut on avance, vers le bas on recule, sur les côtés on tourne ; la manette suit le pouce
+// s'il va trop loin. Glisser dans le haut de l'écran fait regarder (la vue suit le doigt tout de suite).
 // Un simple toucher (sans glisser), où que ce soit, ouvre la photo touchée ou mène au point du sol touché.
 const stick = $('stick'), knob = stick.firstElementChild;
 const joy = { x: 0, y: 0, id: null, ox: 0, oy: 0, t: 0, moved: 0 };
@@ -1053,7 +1059,7 @@ function tapAt(x, y) {
 let drag = null, hoverAt = 0;
 canvas.addEventListener('pointerdown', e => {
   if (locked) { if (e.button === 0) shoot(); return; }
-  if (touch && e.pointerType === 'touch' && joy.id === null && e.clientX < innerWidth * 0.45) {
+  if (touch && e.pointerType === 'touch' && joy.id === null && e.clientY > innerHeight * 0.55) {
     Object.assign(joy, { id: e.pointerId, ox: e.clientX, oy: e.clientY, t: e.timeStamp, moved: 0 });
     try { canvas.setPointerCapture(e.pointerId); } catch { /* doigt déjà levé */ }
     placeStick(e.clientX, e.clientY);
@@ -1062,7 +1068,7 @@ canvas.addEventListener('pointerdown', e => {
     return;
   }
   drag = { x: e.clientX, y: e.clientY, moved: 0 };
-  canvas.setPointerCapture(e.pointerId);
+  try { canvas.setPointerCapture(e.pointerId); } catch { /* doigt déjà levé */ }
   closeMenu();
 });
 canvas.addEventListener('pointermove', e => {
@@ -1105,8 +1111,8 @@ canvas.addEventListener('pointermove', e => {
   if (drag.moved < 6) return;
   stopGlide(); hideHint();
   canvas.classList.add('dragging');
-  // la souris : le regard va du côté où elle va, comme dans un jeu ; le doigt « tire » la vue, comme une photo à 360°
-  const mouse = e.pointerType === 'mouse', k = (mouse ? 0.0032 : 0.005) * camera.fov / 60 * (mouse ? -1 : 1);
+  // comme dans un jeu : la vue va du côté où va la souris ou le doigt (glisser à droite = regarder à droite)
+  const mouse = e.pointerType === 'mouse', k = -(mouse ? 0.0032 : 0.006) * camera.fov / 60;
   look.yaw += dx * k;
   look.pitch = THREE.MathUtils.clamp(look.pitch + dy * k, -0.7, 0.6);
 });
@@ -1186,8 +1192,10 @@ function frame(now) {
   else {
     if (keys.has('ArrowLeft')) look.yaw += 1.7 * dt;
     if (keys.has('ArrowRight')) look.yaw -= 1.7 * dt;
+    // manette du téléphone : avancer / reculer, et tourner (courbe douce : un petit écart tourne lentement)
+    look.yaw -= joy.x * Math.abs(joy.x) * 2.2 * dt;
     const ahead = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0) - joy.y;
-    const side = (keys.has('KeyD') ? 1 : 0) - (keys.has('KeyA') ? 1 : 0) + joy.x;
+    const side = (keys.has('KeyD') ? 1 : 0) - (keys.has('KeyA') ? 1 : 0);
     const want = forward(pose.yaw).multiplyScalar(ahead).addScaledVector(right(pose.yaw), side);
     const amount = want.length();
     if (amount > 1) want.divideScalar(amount);
@@ -1197,7 +1205,7 @@ function frame(now) {
     if (vel.lengthSq() > 1e-5) { moveBy(vel.x * dt, vel.z * dt); moving = true; }
     else vel.set(0, 0, 0);
     // le regard suit la souris tout de suite quand on a la main ; en glissant, il la rejoint en douceur
-    const k = locked ? 1 : 1 - Math.exp(-dt * 16), dyaw = look.yaw - pose.yaw, dpitch = look.pitch - pose.pitch;
+    const k = locked || touch ? 1 : 1 - Math.exp(-dt * 16), dyaw = look.yaw - pose.yaw, dpitch = look.pitch - pose.pitch;
     if (Math.abs(dyaw) > 1e-5 || Math.abs(dpitch) > 1e-5) { pose.yaw += dyaw * k; pose.pitch += dpitch * k; moving = true; }
     else { pose.yaw = look.yaw; pose.pitch = look.pitch; }
   }
