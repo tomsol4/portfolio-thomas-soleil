@@ -68,7 +68,7 @@ class Concerts(unittest.TestCase):
         context.close()
 
     def test_contact_without_javascript(self):
-        """Le contact Concerts n'a pas de formule de mariage ; celui de l'accueil la garde."""
+        """Le contact Concerts n'a pas de formule de mariage ; celui de l'accueil n'a ni projet ni formule."""
         fallback = offline(self.browser.new_context(java_script_enabled=False))
         page = fallback.new_page()
         page.goto(self.base + 'concerts/contact.html')
@@ -76,7 +76,9 @@ class Concerts(unittest.TestCase):
         expect(page.locator('#project')).to_have_value('concert')
         expect(page.locator('form')).to_have_attribute('method', 'POST')
         page.goto(self.base + 'index.html')
-        expect(page.locator('#wedding-offer-group')).to_have_count(1)
+        expect(page.locator('#wedding-offer-group')).to_have_count(0)
+        expect(page.locator('#project')).to_have_count(0)
+        expect(page.locator('form')).to_have_attribute('method', 'POST')
         fallback.close()
 
     def test_blocked_session_storage(self):

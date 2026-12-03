@@ -1,7 +1,8 @@
 """Le formulaire de contact de l'accueil et de chaque univers.
 
-Le formulaire lui-même est dans templates/contact-form.html. Chaque page ne règle que ce qui change chez elle :
+Le formulaire des univers est dans templates/contact-form.html. Chaque page ne règle que ce qui change chez elle :
 le titre, la phrase d'accueil, le projet déjà choisi, l'exemple de message, avec ou sans formule de mariage.
+L'accueil a un formulaire plus simple (templates/contact-form-accueil.html) : nom, email et message.
 """
 from html import escape
 from pathlib import Path
@@ -10,6 +11,8 @@ from prices import WEDDING_FORMULAS, euros
 from site_metadata import INSTAGRAM
 
 ROOT = Path(__file__).resolve().parents[1]
+# Adresse Formspree où partent les messages de tous les formulaires.
+FORM_ACTION = 'https://formspree.io/f/xblwgnop'
 
 # Types de projet de la liste « Votre projet » (valeur envoyée, nom affiché).
 PROJECTS = [('mariage', 'Mariage'), ('evenement', 'Événement'), ('portrait', 'Portrait'), ('sport', 'Sport'),
@@ -39,7 +42,8 @@ def contact_form(prefix='', project='', projects=PROJECTS, wedding_formula=False
     if project_row:
         fields = f'<div class="form-row life-project-row">{fields}</div>'
     form = (ROOT / 'templates/contact-form.html').read_text(encoding='utf-8').rstrip('\n')
-    return form.replace('{{CHAMPS_PROJET}}', fields).replace('{{EXEMPLE_MESSAGE}}', escape(message_hint)).replace('{{RACINE}}', prefix)
+    return (form.replace('{{ADRESSE_ENVOI}}', FORM_ACTION).replace('{{CHAMPS_PROJET}}', fields)
+            .replace('{{EXEMPLE_MESSAGE}}', escape(message_hint)).replace('{{RACINE}}', prefix))
 
 
 def contact_aside(intro=INTRO, heading='h2', css='contact-aside'):
@@ -57,7 +61,9 @@ def contact_page(title, side, form, main_class='container', header_class='page-h
 
 
 def home_contact():
-    """Section Contact de l'accueil, sous « À propos »."""
+    """Section Contact de l'accueil, sous « À propos » : titre, une ligne, puis nom, email et message."""
+    form = (ROOT / 'templates/contact-form-accueil.html').read_text(encoding='utf-8').rstrip('\n')
     return ('<section class="portal-contact" id="contact" aria-labelledby="contact-title"><div class="frame">'
-            '<header class="page-header"><p class="portal-eyebrow">Contact</p><h2 id="contact-title">Me contacter.</h2></header>\n'
-            f'<div class="contact-layout">{contact_aside(heading="h3")}\n{contact_form(wedding_formula=True)}</div></div></section>\n')
+            '<header class="page-header"><p class="portal-eyebrow">Contact</p><h2 id="contact-title">Me contacter.</h2>'
+            '<p>Toulouse, Castres, et partout en France.</p></header>\n'
+            f'{form.replace("{{ADRESSE_ENVOI}}", FORM_ACTION)}</div></section>\n')

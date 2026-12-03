@@ -422,9 +422,10 @@ class BrowserTests(unittest.TestCase):
         self.page.locator('#message').fill(message)
 
     def test_contact_form(self):
-        """Projet prérempli, échec puis réussite simulés, message gardé en cas d'échec, pas de double envoi."""
-        page = self.open('index.html?projet=mariage#contact', 390, 844)
-        expect(page.locator('#project')).to_have_value('mariage')
+        """Contact de l'accueil (nom, email, message) : échec puis réussite simulés, message gardé en cas d'échec,
+        pas de double envoi."""
+        page = self.open('index.html#contact', 390, 844)
+        expect(page.locator('#contact-form input:not([name="_gotcha"]), #contact-form select, #contact-form textarea')).to_have_count(3)
         assert page.locator('#message').evaluate('(el) => el.dispatchEvent(new MouseEvent("contextmenu", {bubbles:true, cancelable:true}))')
         self.fill_form('Test local', 'Message de test intercepté, sans envoi réel.')
         page.route(ENDPOINT, lambda route: route.fulfill(status=422, headers=CORS, content_type='application/json', body='{"errors":[]}'))
@@ -442,7 +443,6 @@ class BrowserTests(unittest.TestCase):
         held[0].fulfill(status=200, headers=CORS, content_type='application/json', body='{"ok":true}')
         expect(page.locator('#form-status')).to_contain_text('bien été envoyé')
         expect(page.locator('#message')).to_have_value('')
-        expect(page.locator('#project')).to_have_value('mariage')
 
     def test_contact_form_keeps_recent_edits(self):
         """Un texte modifié pendant l'envoi reste dans le formulaire, et le curseur aussi."""
