@@ -163,6 +163,30 @@ class BrowserTests(unittest.TestCase):
     def test_home_on_computer(self):
         """Accueil sur ordinateur : liens du bandeau, porte qui s'ouvre au survol et au clavier, chaque porte ouvre son univers."""
         page = self.open('index.html', 1440)
+        # Quatre portes côte à côte sur tout l'écran ; la porte ouverte est la plus large.
+        # (La souris n'a pas encore bougé : aucune porte n'est survolée.)
+        doors = page.locator('.home-door')
+        expect(doors).to_have_count(4)
+        sport_is_widest = ('() => { const d = [...document.querySelectorAll(".home-door")].map(e => e.getBoundingClientRect().width);'
+                           ' return d.indexOf(Math.max(...d)) === 1; }')
+        boxes = [door.bounding_box() for door in doors.all()]
+        assert [box['x'] for box in boxes] == sorted(box['x'] for box in boxes), 'Les portes sont rangées de gauche à droite'
+        assert all(box['height'] >= 899 for box in boxes), 'Chaque porte prend toute la hauteur'
+        widths = [box['width'] for box in boxes]
+        assert widths.index(max(widths)) == 0, 'Sans survol, la porte du mariage est ouverte'
+        # Au clavier, la porte choisie s'ouvre ; au survol aussi.
+        page.locator('#navigation .portal-link').last.focus()
+        page.keyboard.press('Tab')
+        page.keyboard.press('Tab')
+        expect(page.locator('.home-door-life')).to_be_focused()
+        page.keyboard.press('Tab')
+        expect(page.locator('.home-door-sport')).to_be_focused()
+        page.wait_for_function(sport_is_widest)
+        page.evaluate('document.activeElement.blur()')
+        page.locator('.home-door-art .home-door-name').hover()
+        page.locator('.home-door-sport .home-door-name').hover()
+        page.wait_for_function(sport_is_widest)
+        # Liens du bandeau : Instagram, « À propos » puis « Me contacter ».
         instagram = page.locator('#navigation .portal-instagram')
         expect(instagram).to_have_accessible_name(re.compile('Instagram'))
         assert min(instagram.bounding_box()[side] for side in ('width', 'height')) >= 44, 'L’icône Instagram est facile à toucher'
@@ -170,33 +194,8 @@ class BrowserTests(unittest.TestCase):
         page.wait_for_function('Math.abs(document.getElementById("a-propos").getBoundingClientRect().top) <= 2')
         page.locator('#a-propos .button').click()
         page.wait_for_function('Math.abs(document.getElementById("contact").getBoundingClientRect().top) <= 2')
-        page.evaluate('scrollTo({top: 0, behavior: "instant"})')
         expect(page.locator('#contact form')).to_have_attribute('method', 'POST')
         page.evaluate('scrollTo({top: 0, behavior: "instant"})')
-        # Quatre portes côte à côte sur tout l'écran ; la porte ouverte est la plus large.
-        doors = page.locator('.home-door')
-        expect(doors).to_have_count(4)
-
-        def widest():
-            widths = [door.bounding_box()['width'] for door in doors.all()]
-            return widths.index(max(widths))
-        boxes = [door.bounding_box() for door in doors.all()]
-        assert [box['x'] for box in boxes] == sorted(box['x'] for box in boxes), 'Les portes sont rangées de gauche à droite'
-        assert all(box['height'] >= 899 for box in boxes), 'Chaque porte prend toute la hauteur'
-        assert widest() == 0, 'Sans survol, la porte du mariage est ouverte'
-        # Survol : la porte survolée s'ouvre, les autres se ferment ; au clavier, la porte choisie s'ouvre aussi.
-        sport = page.locator('.home-door-sport .home-door-name')
-        sport.hover()
-        page.wait_for_function('() => { const d = [...document.querySelectorAll(".home-door")].map(e => e.getBoundingClientRect().width); return d[1] === Math.max(...d); }')
-        page.mouse.move(700, 5)
-        page.locator('#navigation .portal-link').last.focus()
-        page.keyboard.press('Tab')
-        page.keyboard.press('Tab')
-        expect(page.locator('.home-door-life')).to_be_focused()
-        page.keyboard.press('Tab')
-        expect(page.locator('.home-door-sport')).to_be_focused()
-        page.wait_for_function('() => { const d = [...document.querySelectorAll(".home-door")].map(e => e.getBoundingClientRect().width); return d[1] === Math.max(...d); }')
-        page.evaluate('document.activeElement.blur()')
         # Les quatre photos sont chargées ; chaque porte mène à une page qui existe.
         for photo in page.locator('.home-door img').all():
             wait_until_loaded(page, photo)
@@ -534,7 +533,9 @@ class BrowserTests(unittest.TestCase):
 
     def test_contrast_and_readability(self):
         """Icône Instagram bien contrastée, petits textes d'au moins 12 px, retour en haut au clavier."""
-        page = self.open('index.html', 390, 844, wait_until='networkidle')
+        # Sur un téléphone étroit, l'icône laisse sa place aux liens : on la regarde sur une tablette debout.
+        page = self.open('index.html', 768, 1024, wait_until='networkidle')
+        expect(page.locator('#navigation .portal-instagram')).to_be_visible()
         link = page.locator('#navigation .portal-instagram')
         link_box = link.bounding_box()
         link_color = tuple(map(int, re.findall(r'\d+', link.evaluate('(el)=>getComputedStyle(el).color'))[:3]))
