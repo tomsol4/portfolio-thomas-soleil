@@ -55,11 +55,10 @@ def standard_navigation(universe, path, prefix):
 
 
 def portal_navigation():
-    """Bandeau de l'accueil, posé sur le diaporama : logo, nom du photographe, « À propos », « Contact » et Instagram.
-    Sur tablette et téléphone, seule l'icône Instagram reste ; les deux sections se trouvent en défilant."""
+    """Bandeau de l'accueil, posé sur les quatre portes : le nom du photographe à gauche ; « À propos », « Contact »
+    et Instagram à droite."""
     return f'''<header class="site-nav" id="haut">
-<a class="logo" href="index.html#haut" aria-label="Thomas Soleil — Accueil"><img src="{LOGO}" width="56" height="56" alt=""></a>
-<div class="portal-title"><h1 id="home-title">Thomas Soleil</h1><p>Photographe à Toulouse et Castres</p></div>
+<h1 class="portal-name" id="home-title">Thomas Soleil<span class="sr-only">, photographe à Toulouse et Castres</span></h1>
 <div class="nav-links" id="navigation"><a class="portal-link" href="#a-propos">À propos</a><a class="portal-link" href="#contact">Contact</a><a class="portal-instagram" href="{INSTAGRAM}" target="_blank" rel="noopener noreferrer" aria-label="Instagram de Thomas Soleil (nouvel onglet)">{INSTAGRAM_ICON}</a></div></header>'''
 
 
@@ -307,26 +306,26 @@ def build_concert_contact(write):
           'concerts/contact.html', 'concerts', '../', 'images/optimized/og-concertsinfonia.jpg', ('contact.js',)))
 
 
-def home_picture(asset, wide, tall, alt, first=False):
-    """Photo plein écran d'un univers de l'accueil : horizontale sur un écran large, verticale sur un écran en hauteur."""
+def home_picture(asset, wide, tall, alt):
+    """Photo d'une porte de l'accueil. Écran large : quatre portes debout côte à côte, avec la photo verticale.
+    Écran en hauteur (téléphone) : quatre bandes couchées l'une sous l'autre, avec la photo horizontale."""
     def candidates(source):
         return ', '.join(f'{quote(path, safe="/")} {width}w' for path, width in source['variants'])
     landscape, portrait = asset(wide, large=True), asset(tall, large=True)
-    # La photo couvre tout l'écran (object-fit: cover) : la largeur utile dépend aussi de la hauteur d'écran.
-    wide_ratio = 100 * landscape['width'] / landscape['height']
+    # Porte debout : elle prend toute la hauteur et, ouverte, près de la moitié de la largeur (object-fit: cover).
+    # Sur un écran bas (téléphone tourné), 320 px annoncés suffisent.
     tall_ratio = 100 * portrait['width'] / portrait['height']
-    # Seule la première photo se charge avec la page ; les autres attendent d'être montrées (data-src, js/portal.js),
-    # pour que le premier écran reste léger sur téléphone.
-    lazy = '' if first else 'data-'
-    # Écran en hauteur : 530 px annoncés, l'export de 1600 px suffit même aux écrans très denses (×3) ; jamais 2560 px sur un téléphone.
-    return (f'<picture><source media="(orientation: portrait)" {lazy}srcset="{candidates(portrait)}" '
-            f'sizes="min(max(100vw, {tall_ratio:.0f}vh), 530px)" width="{portrait["width"]}" height="{portrait["height"]}">'
-            f'<img {lazy}src="{quote(landscape["variants"][0][0], safe="/")}" {lazy}srcset="{candidates(landscape)}" '
-            f'sizes="max(100vw, {wide_ratio:.0f}vh)" width="{landscape["width"]}" height="{landscape["height"]}" '
-            f'alt="{escape(alt, quote=True)}" decoding="async"' + (' fetchpriority="high"' if first else '') + '></picture>')
+    tall_sizes = f'(max-height: 560px) 320px, min(max(47vw, {tall_ratio:.0f}vh), 800px)'
+    # Bande couchée : toute la largeur du téléphone ; 320 px annoncés, pour s'en tenir à l'export de 960 px
+    # même sur un écran très dense (×3) : les quatre photos arrivent ensemble.
+    return (f'<picture><source media="(orientation: landscape)" srcset="{candidates(portrait)}" '
+            f'sizes="{tall_sizes}" width="{portrait["width"]}" height="{portrait["height"]}">'
+            f'<img src="{quote(landscape["variants"][0][0], safe="/")}" srcset="{candidates(landscape)}" '
+            f'sizes="min(100vw, 320px)" width="{landscape["width"]}" height="{landscape["height"]}" '
+            f'alt="{escape(alt, quote=True)}" decoding="async"></picture>')
 
 
-# Diaporama de l'accueil : jeton du modèle et rubrique de data/photos-des-pages.json, dans l'ordre des univers.
+# Portes de l'accueil : jeton du modèle et rubrique de data/photos-des-pages.json, dans l'ordre des univers.
 HOME_SLIDES = [('LIFE_IMAGE', 'mariage'), ('SPORT_IMAGE', 'rugby'), ('CONCERT_IMAGE', 'concerts'), ('ART_IMAGE', 'projets')]
 
 
@@ -335,17 +334,16 @@ def build_universes(albums, picture, write, home_cover, asset):
     portal = (ROOT / 'templates/portal.html').read_text(encoding='utf-8')
     # Chaque univers a deux cadrages : une photo horizontale pour les écrans larges (ordinateur)
     # et une photo verticale pour les écrans en hauteur (téléphone).
-    for index, (token, universe) in enumerate(HOME_SLIDES):
+    for token, universe in HOME_SLIDES:
         slide = PAGE_PHOTOS['accueil'][universe]
-        portal = portal.replace('{{' + token + '}}', home_picture(asset, slide['horizontale'], slide['verticale'], slide['texte'],
-                                                                   first=index == 0))
-    # « À propos » et « Contact » sont deux sections sous le diaporama.
+        portal = portal.replace('{{' + token + '}}', home_picture(asset, slide['horizontale'], slide['verticale'], slide['texte']))
+    # « À propos » et « Contact » sont deux sections sous les portes.
     portal = portal.replace('{{PORTRAIT}}', picture('images/portrait.jpg', 'Thomas Soleil, photographe à Toulouse et Castres',
                             loading='lazy', sizes='(max-width: 760px) calc(100vw - 40px), 40vw'))
     portal = portal.replace('{{CONTACT}}', home_contact())
     write('index.html', shell(portal, 'Thomas Soleil | Photographe à Toulouse et Castres',
           'Thomas Soleil, photographe à Toulouse et Castres : mariages et événements, rugby, concerts et projets personnels.',
-          'index.html', 'portal', cover=home_cover, scripts=('contact.js', 'portal.js')))
+          'index.html', 'portal', cover=home_cover, scripts=('contact.js',)))
 
     cards = []
     for album in rugby:

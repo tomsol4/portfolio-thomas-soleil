@@ -28,7 +28,7 @@ PAGES = ['index.html', 'rugby/index.html', 'rugby/contact.html', 'rugby/tarifs.h
 WIDTHS = [320, 390, 768, 1440]
 ENDPOINT = 'https://formspree.io/f/xblwgnop'
 CORS = {'Access-Control-Allow-Origin': '*'}
-PHOTOS_TO_LOAD = '.home-slide.is-active img, .life-hero-image img, .life-stories img, #presentation img, .concert-reportages img'
+PHOTOS_TO_LOAD = '.home-door img,.life-hero-image img, .life-stories img, #presentation img, .concert-reportages img'
 
 
 def wait_until_loaded(page, photo):
@@ -119,45 +119,27 @@ class BrowserTests(unittest.TestCase):
     # Accueil et menus
 
     def test_phone_home_and_menus(self):
-        """Accueil sur téléphone : glissements et touchers entre les univers ; menu des univers au clavier."""
+        """Accueil sur téléphone : quatre portes couchées qui tiennent dans l'écran, un toucher ouvre l'univers ;
+        menu des univers au clavier."""
         page = self.open('index.html', 390, 844)
         assert not page.locator('#navigation').evaluate('(el) => el.inert')
-        # Glisser le doigt : vers la gauche l'univers suivant, vers la droite le précédent ; un geste vertical fait défiler la page.
         touch = offline(self.browser.new_context(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True))
         phone = touch.new_page()
-        phone.goto(self.base + '/index.html')
-        cdp = touch.new_cdp_session(phone)
-
-        def swipe(x0, y0, x1, y1):
-            cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': x0, 'y': y0}]})
-            for step in range(1, 7):
-                cdp.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': [{'x': x0 + (x1 - x0) * step / 6, 'y': y0 + (y1 - y0) * step / 6}]})
-            cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
-        shown = phone.locator('.home-chapter.is-active')
-        for gesture, universe in [((320, 420, 80, 430), 'sport'), ((80, 420, 320, 425), 'life'), ((80, 420, 320, 425), 'art')]:
-            swipe(*gesture)
-            expect(shown).to_have_class(re.compile(r'\bhome-chapter-' + universe + r'\b'))
-            expect(phone.locator('.home-slide.is-active')).to_have_class(re.compile(r'\bhome-slide-' + universe + r'\b'))
-        expect(phone.locator('.home-stage')).not_to_have_class(re.compile(r'\bis-playing\b'))
-        swipe(200, 600, 210, 250)
-        phone.wait_for_timeout(300)
-        expect(shown).to_have_class(re.compile(r'\bhome-chapter-art\b'))
-        phone.evaluate('scrollTo(0, 0)')
-        swipe(300, 780, 60, 780)
-        expect(shown).to_have_class(re.compile(r'\bhome-chapter-life\b'))
-        assert phone.url.endswith('/index.html'), 'Glisser entre les univers change la photo sans ouvrir un univers'
-        # Toucher la photo passe à l'univers suivant ; toucher le titre ouvre la page de l'univers.
-        # On attend d'abord que la page ait fini de glisser : un toucher pendant l'élan ne fait que l'arrêter.
-        phone.evaluate('''() => new Promise(resolve => {
-            let last = scrollY, still = 0;
-            const check = () => { still = scrollY === last ? still + 1 : 0; last = scrollY; if (still >= 12) resolve(); else requestAnimationFrame(check); };
-            requestAnimationFrame(check);
-        })''')
-        phone.touchscreen.tap(195, 300)
-        expect(shown).to_have_class(re.compile(r'\bhome-chapter-sport\b'))
-        expect(phone.locator('.home-slide.is-active')).to_have_class(re.compile(r'\bhome-slide-sport\b'))
-        assert phone.url.endswith('/index.html'), 'Toucher la photo change d’univers sans quitter la page'
-        phone.locator('.home-copy.is-active h2 a').tap()
+        phone.goto(self.base + '/index.html', wait_until='networkidle')
+        doors = phone.locator('.home-door')
+        expect(doors).to_have_count(4)
+        boxes = [door.bounding_box() for door in doors.all()]
+        assert all(box['width'] >= 389 for box in boxes), 'Sur téléphone, chaque porte prend toute la largeur'
+        assert [box['y'] for box in boxes] == sorted(box['y'] for box in boxes), 'Les portes sont empilées dans l’ordre'
+        assert boxes[-1]['y'] < 844 and boxes[0]['y'] + boxes[0]['height'] > 0, 'Les quatre portes tiennent dans le premier écran'
+        for door in doors.all():
+            name = door.locator('.home-door-name')
+            box = name.bounding_box()
+            assert 0 <= box['y'] and box['y'] + box['height'] <= 844, 'Chaque nom d’univers se voit sans défiler'
+        expect(phone.locator('.home-door.is-open')).to_have_class(re.compile(r'\bhome-door-life\b'))
+        # Toucher le nom d'une porte ouvre son univers.
+        sport = phone.locator('.home-door-sport .home-door-name').bounding_box()
+        phone.touchscreen.tap(sport['x'] + sport['width'] / 2, sport['y'] + sport['height'] / 2)
         phone.wait_for_url('**/rugby/index.html')
         touch.close()
         page.goto(self.base + '/rugby/index.html')
@@ -179,7 +161,7 @@ class BrowserTests(unittest.TestCase):
         expect(page.locator('#navigation a').first).to_be_focused()
 
     def test_home_on_computer(self):
-        """Accueil sur ordinateur : liens du bandeau, survol et flèches du clavier, titres qui ouvrent chaque univers."""
+        """Accueil sur ordinateur : liens du bandeau, porte qui s'ouvre au survol et au clavier, chaque porte ouvre son univers."""
         page = self.open('index.html', 1440)
         instagram = page.locator('#navigation .portal-instagram')
         expect(instagram).to_have_accessible_name(re.compile('Instagram'))
@@ -190,35 +172,45 @@ class BrowserTests(unittest.TestCase):
         page.wait_for_function('Math.abs(document.getElementById("contact").getBoundingClientRect().top) <= 2')
         page.evaluate('scrollTo({top: 0, behavior: "instant"})')
         expect(page.locator('#contact form')).to_have_attribute('method', 'POST')
-        expect(page.locator('.home-slide.is-active')).to_have_count(1)
-        assert page.locator('.home-slide-art img').get_attribute('src') is None, 'Les photos suivantes attendent d’être montrées'
-        page.locator('.home-chapter-sport').hover()
-        expect(page.locator('.home-slide.is-active')).to_have_class(re.compile(r'\bhome-slide-sport\b'))
-        expect(page.locator('.home-copy.is-active')).to_have_class(re.compile(r'\bhome-copy-sport\b'))
-        page.mouse.move(700, 300)
-        # Flèches du clavier : univers suivant, précédent, et retour au dernier après le premier.
-        for key, universe in [('ArrowRight', 'concert'), ('ArrowLeft', 'sport'), ('ArrowLeft', 'life'), ('ArrowLeft', 'art'), ('ArrowRight', 'life')]:
-            page.keyboard.press(key)
-            expect(page.locator('.home-slide.is-active')).to_have_class(re.compile(r'\bhome-slide-' + universe + r'\b'))
-            expect(page.locator('.home-chapter.is-active')).to_have_class(re.compile(r'\bhome-chapter-' + universe + r'\b'))
-        page.locator('#contact input').first.focus()
-        page.keyboard.press('ArrowRight')
-        page.wait_for_timeout(300)
-        expect(page.locator('.home-slide.is-active')).to_have_class(re.compile(r'\bhome-slide-life\b'))
-        page.evaluate('document.activeElement.blur(); scrollTo({top: 0, behavior: "instant"})')
-        # Chaque univers a la même adresse sur sa vignette, son titre et son bouton ; le titre affiché ouvre son univers.
-        destinations = [chapter.get_attribute('href') for chapter in page.locator('.home-chapter').all()]
-        assert [link.get_attribute('href') for link in page.locator('.home-go').all()] == destinations
-        assert [title.get_attribute('href') for title in page.locator('.home-copy h2 a').all()] == destinations
+        page.evaluate('scrollTo({top: 0, behavior: "instant"})')
+        # Quatre portes côte à côte sur tout l'écran ; la porte ouverte est la plus large.
+        doors = page.locator('.home-door')
+        expect(doors).to_have_count(4)
+
+        def widest():
+            widths = [door.bounding_box()['width'] for door in doors.all()]
+            return widths.index(max(widths))
+        boxes = [door.bounding_box() for door in doors.all()]
+        assert [box['x'] for box in boxes] == sorted(box['x'] for box in boxes), 'Les portes sont rangées de gauche à droite'
+        assert all(box['height'] >= 899 for box in boxes), 'Chaque porte prend toute la hauteur'
+        assert widest() == 0, 'Sans survol, la porte du mariage est ouverte'
+        # Survol : la porte survolée s'ouvre, les autres se ferment ; au clavier, la porte choisie s'ouvre aussi.
+        sport = page.locator('.home-door-sport .home-door-name')
+        sport.hover()
+        page.wait_for_function('() => { const d = [...document.querySelectorAll(".home-door")].map(e => e.getBoundingClientRect().width); return d[1] === Math.max(...d); }')
+        page.mouse.move(700, 5)
+        page.locator('#navigation .portal-link').last.focus()
+        page.keyboard.press('Tab')
+        page.keyboard.press('Tab')
+        expect(page.locator('.home-door-life')).to_be_focused()
+        page.keyboard.press('Tab')
+        expect(page.locator('.home-door-sport')).to_be_focused()
+        page.wait_for_function('() => { const d = [...document.querySelectorAll(".home-door")].map(e => e.getBoundingClientRect().width); return d[1] === Math.max(...d); }')
+        page.evaluate('document.activeElement.blur()')
+        # Les quatre photos sont chargées ; chaque porte mène à une page qui existe.
+        for photo in page.locator('.home-door img').all():
+            wait_until_loaded(page, photo)
+        destinations = [door.get_attribute('href') for door in doors.all()]
+        assert destinations == ['instants-de-vie/index.html', 'rugby/index.html', 'concerts/index.html', 'regards/index.html']
         for href in destinations:
             assert page.request.get(self.base + '/' + href).ok, href
-        page.locator('.home-copy.is-active h2 a').click()
-        page.wait_for_url('**/' + destinations[0])
+        page.locator('.home-door-concert .home-door-name').click()
+        page.wait_for_url('**/concerts/index.html')
 
     def test_rugby_journey(self):
         """De l'accueil au rugby, puis un album, le contact préréglé et le retour à l'accueil."""
         page = self.open('index.html', 1440)
-        page.locator('.home-chapter-sport').click()
+        page.locator('.home-door-sport .home-door-name').click()
         page.wait_for_url('**/rugby/index.html')
         expect(page.locator('body')).to_have_class('rugby-page')
         hero_photo = page.locator('.rugby-hero>img')
@@ -241,10 +233,10 @@ class BrowserTests(unittest.TestCase):
     def test_wedding_and_concert_doors(self):
         """Mariage et Concerts : la porte de l'accueil, un reportage, la visionneuse et le retour à l'accueil."""
         page = self.page
-        for door, destination, category in [('home-chapter-life', 'instants-de-vie', 'Mariage'), ('home-chapter-concert', 'concerts', 'Concerts')]:
+        for door, destination, category in [('home-door-life', 'instants-de-vie', 'Mariage'), ('home-door-concert', 'concerts', 'Concerts')]:
             with self.subTest(universe=destination):
                 self.open('index.html', 390, 844)
-                page.locator('.' + door).click()
+                page.locator(f'.{door} .home-door-name').click()
                 page.wait_for_url('**/' + destination + '/index.html')
                 expected = [a for a in self.albums if a['category'] == category]
                 expect(page.locator('.collection-link')).to_have_count(len(expected))
@@ -498,7 +490,7 @@ class BrowserTests(unittest.TestCase):
                     page.evaluate('document.documentElement.style.fontSize="200%"')
                     page.evaluate('document.fonts.ready')
                     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'), (path, width, 'le texte à 200 % déborde')
-                    selector = '.home-copy.is-active, .home-chapter' if path == 'index.html' else '.life-hero-heading'
+                    selector = '.home-door-label, .site-nav' if path == 'index.html' else '.life-hero-heading'
                     for element in page.locator(selector).all():
                         assert element.evaluate('''el => {
                             const bounds = el.getBoundingClientRect();
@@ -514,10 +506,11 @@ class BrowserTests(unittest.TestCase):
                             return true;
                         }'''), (path, width, 'Le texte agrandi reste dans son cadre')
                     if path == 'index.html':
-                        boxes = [el.bounding_box() for el in page.locator('.home-chapter').all()]
+                        boxes = [el.bounding_box() for el in page.locator('.home-door-label').all()]
                         assert all(a['x'] + a['width'] <= b['x'] + 1 or b['x'] + b['width'] <= a['x'] + 1 or
                                    a['y'] + a['height'] <= b['y'] + 1 or b['y'] + b['height'] <= a['y'] + 1
                                    for k, a in enumerate(boxes) for b in boxes[k + 1:]), 'Les noms agrandis des univers ne se chevauchent pas'
+                        assert all(box['x'] + box['width'] <= width + 1 for box in boxes), 'Les noms agrandis tiennent dans la largeur'
 
     def test_without_javascript(self):
         """Sans JavaScript : les liens des albums, le menu et le formulaire marchent encore."""

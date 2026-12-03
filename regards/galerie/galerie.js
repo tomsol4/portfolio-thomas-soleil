@@ -1058,10 +1058,17 @@ if (touch) {
   });
 }
 const placeStick = (x, y) => { stick.style.left = `${x}px`; stick.style.top = `${y}px`; };
-function restStick() {   // la manette revient au repos, en bas à gauche
-  joy.id = null; joy.x = joy.y = 0;
+let autoRun = false;   // marche verrouillée : on avance sans tenir la manette, jusqu'au prochain toucher
+function restStick() {   // la manette revient au repos, en bas
+  if (joy.lock) {
+    autoRun = true;
+    showHint('Marche automatique · touchez l’écran pour arrêter');
+    clearTimeout(hintTimer);
+    hintTimer = setTimeout(hideHint, 2500);
+  }
+  joy.id = null; joy.x = joy.y = 0; joy.lock = false;
   knob.style.transform = '';
-  stick.classList.remove('on');
+  stick.classList.remove('on', 'lock');
   stick.style.left = stick.style.top = '';
 }
 function tapAt(x, y) {
@@ -1087,6 +1094,7 @@ let drag = null, hoverAt = 0;
 canvas.addEventListener('pointerdown', e => {
   if (locked) { if (e.button === 0) shoot(); return; }
   if (touch && e.pointerType === 'touch') {
+    if (autoRun) { autoRun = false; hideHint(); }   // un toucher arrête la marche automatique
     const low = e.clientY > innerHeight * 0.55;
     if (joy.id === null && (MODE === 2 ? low : MODE === 1 && low && e.clientX < innerWidth * 0.5)) {
       Object.assign(joy, { id: e.pointerId, ox: e.clientX, oy: e.clientY, t: e.timeStamp, moved: 0 });
@@ -1119,15 +1127,16 @@ canvas.addEventListener('pointermove', e => {
     return;
   }
   if (e.pointerId === joy.id) {
-    const R = 50;
+    // Comme la plupart des jeux mobiles (manette « flottante ») : la manette reste là où le pouce s'est posé, elle ne le
+    // suit pas ; inutile d'aller loin, dès le bord du cercle c'est la vitesse maximale. Tirer franchement vers le haut
+    // verrouille la marche (comme Call of Duty Mobile) : on peut lever le pouce, on continue d'avancer.
+    const R = 45;
     let dx = e.clientX - joy.ox, dy = e.clientY - joy.oy;
-    joy.moved = Math.max(joy.moved, Math.hypot(dx, dy));
     const d = Math.hypot(dx, dy);
-    if (d > R) {   // trop loin : la manette suit le pouce
-      joy.ox += dx * (1 - R / d); joy.oy += dy * (1 - R / d);
-      dx *= R / d; dy *= R / d;
-      placeStick(joy.ox, joy.oy);
-    }
+    joy.moved = Math.max(joy.moved, d);
+    joy.lock = -dy > R * 2.2 && Math.abs(dx) < -dy;
+    stick.classList.toggle('lock', joy.lock);
+    if (d > R) { dx *= R / d; dy *= R / d; }
     knob.style.transform = `translate(${dx}px, ${dy}px)`;
     joy.x = dx / R; joy.y = dy / R;
     if (joy.moved > 8) { stopGlide(); hideHint(); }
@@ -1248,7 +1257,8 @@ function frame(now) {
     if (MODE === 2) look.yaw -= joy.x * Math.abs(joy.x) * 3.2 * dt;
     const holding = hold.id !== null && now - hold.t > 150;
     if (holding) stopGlide();
-    const ahead = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0) - joy.y + (holding ? 1 : 0);
+    if (viewing >= 0) autoRun = false;
+    const ahead = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0) - joy.y + (holding || autoRun ? 1 : 0);
     const side = (keys.has('KeyD') ? 1 : 0) - (keys.has('KeyA') ? 1 : 0) + (MODE === 1 ? joy.x : 0);
     const want = forward(pose.yaw).multiplyScalar(ahead).addScaledVector(right(pose.yaw), side);
     const amount = want.length();

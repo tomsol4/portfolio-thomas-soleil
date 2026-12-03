@@ -1,73 +1,54 @@
-/* Accueil : un diaporama plein écran, un univers à la fois. Les quatre univers restent en bas de l'écran. */
-.portal-page{--bg:#000;--ink:#f3f0e9;--muted:#bcb8b1;--line:#ffffff26;--accent:#e8dfcf;--nav-height:88px;--stage-side:clamp(20px,3.4vw,48px)}
+/* Accueil : quatre portes penchées, une par univers. Debout côte à côte sur un écran large, couchées l'une sous l'autre
+   sur un écran en hauteur (téléphone). La porte survolée s'ouvre en grand ; sans survol, celle du mariage est ouverte. */
+.portal-page{--bg:#000;--ink:#f3f0e9;--muted:#bcb8b1;--line:#ffffff26;--accent:#e8dfcf;--stage-side:clamp(20px,3.4vw,48px);
+ --slant:clamp(48px,6.25vw,90px);--seam:6px;--grow-open:1.7;--name-small:clamp(1.75rem,3.2vw,2.875rem);--name-big:clamp(2.5rem,5vw,4.5rem)}
 html:has(.portal-page){scroll-padding-top:0}
 
-/* Bandeau posé sur la photo : logo, nom, liens. */
-.portal-page .site-nav{position:absolute;top:0;left:0;right:0;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px 24px;min-height:var(--nav-height);padding:14px var(--stage-side);border:0;background:transparent;color:#fff}
-.portal-page .logo{justify-self:start}.portal-page .logo img{height:50px;width:auto;filter:invert(1)}
-.portal-title{text-align:center;min-width:0;text-shadow:0 2px 16px #0009}
-.portal-title h1{font:400 clamp(1.3rem,2vw,1.8rem)/1.1 "Cormorant Garamond",Georgia,serif;letter-spacing:.3em;text-transform:uppercase;margin-right:-.3em}
-.portal-title p{margin-top:6px;font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;line-height:1.3;color:#e6e1d8}
-.portal-page .nav-links{justify-self:end;gap:26px;padding:0;width:auto}
-.portal-page .nav-links a{font-size:.8125rem;letter-spacing:.02em;font-weight:400;text-decoration:none;text-shadow:0 1px 10px #000a}
-.portal-page .nav-links .portal-link:hover{text-decoration:underline}
+/* Bandeau posé sur les portes : le nom à gauche, les liens à droite. Il laisse passer la souris vers les portes. */
+.portal-page .site-nav{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 24px;min-height:0;padding:22px var(--stage-side) 64px;border:0;background:linear-gradient(#0000009e,#0000);color:#fff;pointer-events:none}
+.portal-page .site-nav>*{pointer-events:auto}
+.portal-name{font:600 clamp(1.25rem,1.8vw,1.625rem)/1.1 "Cormorant Garamond",Georgia,serif;letter-spacing:.08em;margin:0;text-shadow:0 2px 14px #0008}
+.portal-page .nav-links{gap:26px;padding:0;width:auto;flex-wrap:wrap;justify-content:flex-end}
+.portal-page .nav-links .portal-link{font-size:.75rem;font-weight:500;letter-spacing:.18em;text-transform:uppercase;text-decoration:none;text-shadow:0 1px 10px #000a}
+.portal-page .nav-links .portal-link:hover{text-decoration:underline;text-underline-offset:.4em}
 .portal-instagram{justify-content:center;width:44px;height:44px;border-radius:50%;transition:background .2s,color .2s}
 .portal-instagram svg{width:24px;height:24px}
 .portal-instagram:hover,.portal-instagram:focus-visible{background:var(--ink);color:var(--bg)}
 
-/* La scène : la photo couvre tout le premier écran, le titre et les quatre univers s'y posent. */
-.home-stage{position:relative;isolation:isolate;display:grid;grid-template-rows:1fr auto;min-height:100vh;min-height:100svh;padding-top:var(--nav-height);overflow:hidden;background:#0b0b0b;color:#fff;touch-action:pan-y pinch-zoom}
-.home-stage::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,#000000b3 0%,#0000 20%,#0000 46%,#000000e0 100%),linear-gradient(90deg,#00000099 0%,#0000 58%)}
-.home-slides{position:absolute;inset:0;z-index:-2}
-.home-slide{position:absolute;inset:0;margin:0;opacity:0;visibility:hidden;transition:opacity 1.2s ease,visibility 0s 1.2s}
-.home-slide.is-active{opacity:1;visibility:visible;transition:opacity 1.2s ease,visibility 0s}
-.home-slide picture{display:block;height:100%}
-.home-slide img{width:100%;height:100%;max-width:none;object-fit:cover;transform:scale(1.06);transition:transform 7.5s cubic-bezier(.2,.6,.3,1)}
-.home-slide.is-active img{transform:none}
-.home-slide-life img{object-position:50% 62%}.home-slide-sport img{object-position:50% 40%}.home-slide-concert img{object-position:50% 70%}.home-slide-art img{object-position:50% 50%}
+/* Les portes. Chacune est coupée en biais (clip-path) et mord sur sa voisine ; il reste entre elles un joint noir.
+   La première et la dernière dépassent de l'écran pour que leurs bords penchés ne laissent pas de vide. */
+.home-doors{position:relative;display:flex;height:100vh;height:100svh;min-height:360px;overflow:hidden;background:#0c0c0c}
+.home-door{position:relative;flex:var(--grow) 1 0;min-width:0;margin-right:calc(var(--seam) - var(--slant));clip-path:polygon(var(--slant) 0,100% 0,calc(100% - var(--slant)) 100%,0 100%);overflow:hidden;color:#fff;text-decoration:none;transition:flex-grow .7s cubic-bezier(.2,.7,.2,1)}
+.home-door:first-child{margin-left:calc(-1 * var(--slant))}
+.home-door:last-child{margin-right:calc(-1 * var(--slant))}
 
-/* Le titre de l'univers affiché, dans la typographie de son sous-site. Les quatre titres partagent la même place. */
-.home-copies{display:grid;align-items:end;padding:28px var(--stage-side) clamp(28px,5vh,56px)}
-.home-copy{grid-area:1/1;max-width:860px;opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity .7s ease,transform .9s cubic-bezier(.2,.7,.2,1),visibility 0s .9s}
-.home-copy.is-active{opacity:1;visibility:visible;transform:none;transition:opacity .9s ease .25s,transform 1s cubic-bezier(.2,.7,.2,1) .25s,visibility 0s}
-.home-copy h2{font-weight:400;line-height:1;text-shadow:0 4px 30px #0009}
-.home-copy h2 a{color:inherit;text-decoration:none}
-.home-copy p{margin-top:16px;font-size:.9375rem;line-height:1.5;letter-spacing:.03em;color:#ece6dc;text-shadow:0 1px 10px #000}
-.home-go{display:inline-flex;align-items:center;gap:12px;margin-top:28px;min-height:48px;font-size:.75rem;font-weight:500;letter-spacing:.16em;text-transform:uppercase;text-decoration:none;color:#fff}
-.home-go .nav-arrow{transition:transform .3s}
-.home-go:hover .nav-arrow,.home-go:focus-visible .nav-arrow{transform:translate(3px,-3px)}
+/* Porte fermée : photo assombrie, petit nom. Porte ouverte (survolée, choisie au clavier, sinon celle du mariage) :
+   plus large, en couleur, grand nom en italique. */
+.home-door,
+.home-doors:has(.home-door:focus-visible) .home-door{--grow:1;--shade:brightness(.45) saturate(.6);--name:var(--name-small);--slope:normal}
+.home-door.is-open,
+.home-doors:has(.home-door:focus-visible) .home-door:focus-visible{--grow:var(--grow-open);--shade:none;--name:var(--name-big);--slope:italic}
+@media(hover:hover){
+ .home-doors:has(.home-door:hover) .home-door{--grow:1;--shade:brightness(.45) saturate(.6);--name:var(--name-small);--slope:normal}
+ .home-doors:has(.home-door:hover) .home-door:hover{--grow:var(--grow-open);--shade:none;--name:var(--name-big);--slope:italic}
+}
+.home-door picture{position:absolute;inset:0}
+.home-door img{width:100%;height:100%;max-width:none;object-fit:cover;filter:var(--shade);transition:filter .7s ease}
+.home-door::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(0deg,#000000b3,#0000 42%)}
+.home-door:focus-visible{outline:none}
+.home-door:focus-visible::before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;box-shadow:inset 0 0 0 3px #fff}
 
-.home-copy-life h2{font:400 clamp(3.4rem,6.6vw,6.8rem)/1 "Cormorant Garamond",Georgia,serif}.home-copy-life h2 em{font-style:italic}
-.home-copy-life .home-go{padding:0 24px;border:1px solid #e9dfcfb3;color:#f6f1e9}
-.home-copy-sport h2{font:900 clamp(3rem,6.2vw,6.4rem)/.92 Arial,Helvetica,sans-serif;text-transform:uppercase;letter-spacing:-.015em}.home-copy-sport h2 span{display:block;color:#55abe0}
-.home-copy-sport .home-go{padding:0 24px;background:#55abe0;color:#06121d}
-.home-copy-concert h2{font:italic 400 clamp(3.8rem,7.6vw,7.8rem)/.95 "Cormorant Garamond",Georgia,serif}
-.home-copy-concert .home-go{--notch:7px;gap:0;padding:0;color:#3b1820;filter:drop-shadow(0 10px 22px #0009)}
-.home-copy-concert .home-go>span{display:flex;align-items:center;align-self:stretch;background:#ecdfc5}
-.home-ticket-main{padding:0 20px 0 24px;mask:radial-gradient(circle at 0 50%,#0000 var(--notch),#000 calc(var(--notch) + .5px))}
-.home-ticket-stub{padding:0 16px;border-left:1px dashed #78333d99;color:#78333d;mask:radial-gradient(circle at 100% 50%,#0000 var(--notch),#000 calc(var(--notch) + .5px))}
-.home-copy-art h2{font:400 clamp(3rem,5.8vw,6rem)/1.02 "Cormorant Garamond",Georgia,serif;letter-spacing:.02em}
-.home-copy-art .home-go{padding:0;min-height:40px;border-bottom:1px solid #f5f4f1;letter-spacing:.12em}
+/* Le numéro et le nom de l'univers, en bas de la porte, à l'abri du bord penché. */
+.home-door-label{position:absolute;z-index:2;left:calc(var(--slant) * .78);bottom:clamp(28px,5.2vh,48px);display:flex;flex-direction:column;gap:6px}
+.home-door:first-child .home-door-label{left:calc(var(--slant) + var(--stage-side))}
+.home-door-num{font-size:.75rem;letter-spacing:.2em;color:#ffffffb3}
+.home-door-name{font:600 var(--name)/1 "Cormorant Garamond",Georgia,serif;font-style:var(--slope);text-shadow:0 2px 18px #0009;transition:font-size .5s cubic-bezier(.2,.7,.2,1)}
+.home-door:focus-visible .home-door-name{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.15em}
 
-/* Les quatre univers : la barre de l'univers affiché se remplit pendant qu'il reste à l'écran. */
-.home-chapters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;padding:0 var(--stage-side) clamp(22px,4vh,40px)}
-.home-chapter{--chapter-accent:#fff;display:block;min-width:0;padding-top:16px;color:#ffffffa6;text-decoration:none;transition:color .3s}
-.home-chapter-life{--chapter-accent:#e9dfcf}.home-chapter-sport{--chapter-accent:#55abe0}.home-chapter-concert{--chapter-accent:#d3bc92}.home-chapter-art{--chapter-accent:#f5f4f1}
-.home-chapter:hover,.home-chapter.is-active{color:#fff}
-.home-chapter-bar{display:block;height:2px;background:#ffffff38;overflow:hidden}
-.home-chapter-bar>span{display:block;height:100%;background:var(--chapter-accent);transform:scaleX(0);transform-origin:left}
-.home-chapter.is-done .home-chapter-bar>span{transform:none;background:#ffffff8c}
-.home-chapter.is-active .home-chapter-bar>span{transform:none}
-.home-stage.is-playing .home-chapter.is-active .home-chapter-bar>span{animation:home-progress var(--home-delay,4s) linear forwards}
-.home-stage.is-paused .home-chapter.is-active .home-chapter-bar>span{animation-play-state:paused}
-@keyframes home-progress{from{transform:scaleX(0)}to{transform:none}}
-.home-chapter-row{display:flex;align-items:baseline;gap:12px;margin-top:14px}
-.home-chapter-num{font-size:.75rem;letter-spacing:.16em;color:var(--chapter-accent)}
-.home-chapter-name{font-size:.75rem;font-weight:500;line-height:1.4;letter-spacing:.15em;text-transform:uppercase}
-.home-chapter-short{display:none}
-.home-chapter-sub{display:block;margin-top:4px;font-size:.75rem;line-height:1.5;letter-spacing:.02em;color:#ffffff8c}
+/* Cadrage des photos dans les portes debout (photos verticales). */
+.home-door-sport img{object-position:50% 30%}.home-door-art img{object-position:42% 50%}
 
-/* Sous le diaporama, en défilant : qui je suis (fond clair), puis comment me joindre (fond noir). */
+/* Sous les portes, en défilant : qui je suis (fond clair), puis comment me joindre (fond noir). */
 .portal-eyebrow{font-size:.75rem;text-transform:uppercase;letter-spacing:.17em;line-height:1.7;color:var(--muted)}
 .portal-about{--bg:#f3f0e9;--ink:#171717;--muted:#5a544d;--accent:#171717;--line:#0000001f;background:var(--bg);color:var(--ink);padding-block:clamp(56px,8vw,112px)}
 .portal-about-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr);gap:clamp(36px,7vw,100px);align-items:center}
@@ -92,51 +73,37 @@ html:has(.portal-page){scroll-padding-top:0}
 .portal-page .form-status[data-state=error]{color:#ffc8bc}.portal-page .form-status[data-state=success]{color:var(--accent)}
 .portal-page .form-note a{color:var(--ink)}
 
-/* Écran en hauteur (téléphone, tablette debout) : photo verticale, voile plus sombre en bas. */
+/* Écran en hauteur (téléphone, tablette debout) : les portes se couchent et s'empilent, bords penchés en haut et en bas,
+   avec la photo horizontale de chaque univers. */
 @media(orientation:portrait){
- .home-stage::after{background:linear-gradient(180deg,#000000b3 0%,#0000 18%,#0000 40%,#000000eb 100%)}
- .home-slide-life img{object-position:50% 50%}.home-slide-sport img{object-position:50% 30%}.home-slide-concert img{object-position:50% 50%}.home-slide-art img{object-position:42% 50%}
+ .portal-page{--tilt:clamp(24px,4.6vh,40px);--grow-open:1.5;--name-small:clamp(1.75rem,8.2vw,2.5rem);--name-big:clamp(2.25rem,11.2vw,3.25rem)}
+ .home-doors{flex-direction:column;min-height:480px}
+ .home-door,.home-door:first-child,.home-door:last-child{margin:0 0 calc(var(--seam) - var(--tilt));clip-path:polygon(0 var(--tilt),100% 0,100% calc(100% - var(--tilt)),0 100%)}
+ .home-door:first-child{margin-top:calc(-1 * var(--tilt))}
+ .home-door:last-child{margin-bottom:calc(-1 * var(--tilt))}
+ .home-door-label,.home-door:first-child .home-door-label{left:var(--stage-side);bottom:calc(var(--tilt) * .6 + 6px);gap:4px}
+ /* La dernière porte dépasse en bas de l'écran : son nom remonte d'autant. */
+ .home-door:last-child .home-door-label{bottom:calc(var(--tilt) * 1.6 + 6px)}
+ .home-door-life img{object-position:50% 62%}.home-door-sport img{object-position:50% 40%}.home-door-concert img{object-position:50% 70%}.home-door-art img{object-position:50% 50%}
 }
-/* Tablette : le nom au centre ne laisse de place qu'à l'icône Instagram. */
-@media(max-width:1100px){.portal-page .nav-links .portal-link{display:none}}
-/* Téléphone : bandeau compact, quatre onglets courts en bas. */
+/* Téléphone : bandeau compact. */
 @media(max-width:760px){
- .portal-page{--nav-height:64px;--stage-side:20px}
- .portal-page .site-nav{display:flex;flex-wrap:nowrap;justify-content:flex-start;gap:12px;padding:10px var(--stage-side)}
- .portal-page .logo{height:auto}.portal-page .logo img{height:38px}
- .portal-title{text-align:left;flex:1 1 0}
- .portal-title h1{font-size:1.0625rem;letter-spacing:.16em;margin-right:0;overflow-wrap:normal}
- .portal-title p{margin-top:3px;font-size:.6875rem;letter-spacing:.04em;text-transform:none}
- .portal-page .nav-links{margin-left:auto;gap:4px}
- .home-copies{padding-top:20px;padding-bottom:22px}
- .home-copy-life h2{font-size:clamp(2.4rem,12.4vw,3.4rem)}
- .home-copy-sport h2{font-size:clamp(2.2rem,11.6vw,3.2rem)}
- .home-copy-concert h2{font-size:clamp(3rem,16vw,4.2rem)}
- .home-copy-art h2{font-size:clamp(2.2rem,11.4vw,3.1rem)}
- .home-copy p{margin-top:10px;font-size:.8125rem}
- .home-go{margin-top:20px}
- .home-chapters{display:flex;flex-wrap:wrap;gap:10px;padding-bottom:22px}
- .home-chapter{flex:1 1 0;min-width:max-content;padding-top:10px}
- .home-chapter-row{margin-top:10px}
- .home-chapter-num,.home-chapter-name,.home-chapter-sub{display:none}
- .home-chapter-short{display:block;font-size:.75rem;font-weight:500;line-height:1.4;letter-spacing:.08em;text-transform:uppercase}
+ .portal-page .site-nav{padding:14px var(--stage-side) 40px;gap:4px 12px}
+ .portal-name{font-size:1.125rem;letter-spacing:.06em}
+ .portal-page .nav-links{gap:4px 14px}
+ .portal-page .nav-links .portal-link{letter-spacing:.1em}
  .portal-about-grid{grid-template-columns:1fr;gap:32px}
  .portal-portrait img{aspect-ratio:1/1;max-height:420px}
  .portal-about-copy h2,.portal-contact h2{font-size:clamp(1.4rem,9vw,3rem);margin:14px 0 22px;overflow-wrap:anywhere}
  .portal-actions .button{white-space:normal;text-align:center}
 }
-@media(max-width:360px){.home-chapters{gap:8px}.home-chapter-short{letter-spacing:.03em}}
-/* Téléphone tenu à l'horizontale : tout tient dans un écran bas. */
+/* Téléphone : l'icône Instagram laisse la place au nom et aux deux liens, sur une seule ligne
+   (Instagram reste dans le pied de page). */
+@media(max-width:419px){.portal-page .nav-links .portal-instagram{display:none}}
+@media(max-width:359px){.portal-page .nav-links{gap:4px 10px}.portal-page .nav-links .portal-link{letter-spacing:.06em}}
+/* Téléphone tenu à l'horizontale : bandeau plus bas, noms plus petits. */
 @media(orientation:landscape) and (max-height:560px){
- .portal-page{--nav-height:62px}
- .portal-page .site-nav{padding-block:8px}
- .portal-page .logo img{height:40px}
- .home-copies{padding-top:12px;padding-bottom:18px}
- .home-copy h2{font-size:clamp(2.2rem,9vh,3.2rem)}
- .home-copy p{margin-top:8px}
- .home-go{margin-top:14px;min-height:44px}
- .home-chapters{padding-bottom:16px}
- .home-chapter{padding-top:10px}
- .home-chapter-row{margin-top:8px}
- .home-chapter-sub{display:none}
+ .portal-page{--name-small:clamp(1.5rem,7vh,2rem);--name-big:clamp(2rem,11vh,3rem)}
+ .portal-page .site-nav{padding-block:10px 36px}
+ .home-door-label{bottom:20px}
 }
