@@ -41,7 +41,6 @@ html:has(.portal-page){scroll-padding-top:0}
 /* Le numéro et le nom de l'univers, en bas de la porte, à l'abri du bord penché. */
 .home-door-label{position:absolute;z-index:2;left:calc(var(--slant) * .78);bottom:clamp(28px,5.2vh,48px);display:flex;flex-direction:column;gap:6px}
 .home-door:first-child .home-door-label{left:calc(var(--slant) + var(--stage-side))}
-.home-door-num{font-size:.75rem;letter-spacing:.2em;color:#ffffffb3}
 .home-door-name{font:600 var(--name)/1 "Cormorant Garamond",Georgia,serif;font-style:var(--slope);text-shadow:0 2px 18px #0009;transition:font-size .5s cubic-bezier(.2,.7,.2,1)}
 .home-door:focus-visible .home-door-name{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.15em}
 
