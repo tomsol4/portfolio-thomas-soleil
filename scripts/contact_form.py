@@ -61,9 +61,8 @@ def contact_page(title, side, form, main_class='container', header_class='page-h
 
 
 def home_contact():
-    """Section Contact de l'accueil, sous « À propos » : titre, une ligne, puis nom, email et message."""
+    """Section Contact de l'accueil, sous « À propos » : titre, puis nom, email et message."""
     form = (ROOT / 'templates/contact-form-accueil.html').read_text(encoding='utf-8').rstrip('\n')
     return ('<section class="portal-contact" id="contact" aria-labelledby="contact-title"><div class="frame">'
-            '<header class="page-header"><p class="portal-eyebrow">Contact</p><h2 id="contact-title">Me contacter.</h2>'
-            '<p>Toulouse, Castres, et partout en France.</p></header>\n'
+            '<header class="page-header"><p class="portal-eyebrow">Contact</p><h2 id="contact-title">Me contacter.</h2></header>\n'
             f'{form.replace("{{ADRESSE_ENVOI}}", FORM_ACTION)}</div></section>\n')
