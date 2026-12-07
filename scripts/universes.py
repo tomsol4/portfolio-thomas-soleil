@@ -342,7 +342,7 @@ def build_universes(albums, picture, write, home_cover, asset):
     portal = portal.replace('{{CONTACT}}', home_contact())
     write('index.html', shell(portal, 'Thomas Soleil | Photographe à Toulouse et Castres',
           'Thomas Soleil, photographe à Toulouse et Castres : mariages et événements, rugby, concerts et projets personnels.',
-          'index.html', 'portal', cover=home_cover, scripts=('contact.js',)))
+          'index.html', 'portal', cover=home_cover, scripts=('contact.js', 'portal.js')))
 
     cards = []
     for album in rugby:

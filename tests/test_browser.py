@@ -137,6 +137,8 @@ class BrowserTests(unittest.TestCase):
             box = name.bounding_box()
             assert 0 <= box['y'] and box['y'] + box['height'] <= 844, 'Chaque nom d’univers se voit sans défiler'
         expect(phone.locator('.home-door.is-open')).to_have_class(re.compile(r'\bhome-door-life\b'))
+        # Sur un écran tactile, la porte ouverte passe toute seule à la suivante.
+        expect(phone.locator('.home-door.is-open')).to_have_class(re.compile(r'\bhome-door-sport\b'), timeout=6000)
         # Toucher le nom d'une porte ouvre son univers.
         sport = phone.locator('.home-door-sport .home-door-name').bounding_box()
         phone.touchscreen.tap(sport['x'] + sport['width'] / 2, sport['y'] + sport['height'] / 2)
@@ -186,6 +188,10 @@ class BrowserTests(unittest.TestCase):
         page.locator('.home-door-art .home-door-name').hover()
         page.locator('.home-door-sport .home-door-name').hover()
         page.wait_for_function(sport_is_widest)
+        # La souris quitte les portes (pour le bandeau) : la dernière porte survolée reste ouverte.
+        page.locator('#navigation .portal-link').first.hover()
+        page.wait_for_timeout(700)
+        assert page.evaluate(sport_is_widest), 'La porte survolée reste ouverte quand la souris s’en va'
         # Liens du bandeau : Instagram, « À propos » puis « Me contacter ».
         instagram = page.locator('#navigation .portal-instagram')
         expect(instagram).to_have_accessible_name(re.compile('Instagram'))

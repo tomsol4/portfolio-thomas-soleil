@@ -1,7 +1,9 @@
 /* Accueil : quatre portes penchées, une par univers. Debout côte à côte sur un écran large, couchées l'une sous l'autre
-   sur un écran en hauteur (téléphone). La porte survolée s'ouvre en grand ; sans survol, celle du mariage est ouverte. */
+   sur un écran en hauteur (téléphone). La porte survolée s'ouvre en grand et le reste quand la souris s'en va ; au départ,
+   celle du mariage est ouverte. Sur un écran tactile, la porte ouverte passe toute seule à la suivante (js/portal.js). */
 .portal-page{--bg:#000;--ink:#f3f0e9;--muted:#bcb8b1;--line:#ffffff26;--accent:#e8dfcf;--stage-side:clamp(20px,3.4vw,48px);
- --slant:clamp(48px,6.25vw,90px);--seam:6px;--grow-open:1.7;--name-small:clamp(1.75rem,3.2vw,2.875rem);--name-big:clamp(2.5rem,5vw,4.5rem)}
+ --slant:clamp(48px,6.25vw,90px);--seam:6px;--grow-open:1.7;--name-big:clamp(2.5rem,5vw,4.5rem);--name-ratio:.64;
+ --speed:.42s;--ease:cubic-bezier(.25,.8,.25,1)}
 html:has(.portal-page){scroll-padding-top:0}
 
 /* Bandeau posé sur les portes : le nom à gauche, les liens à droite. Il laisse passer la souris vers les portes. */
@@ -17,31 +19,43 @@ html:has(.portal-page){scroll-padding-top:0}
 
 /* Les portes. Chacune est coupée en biais (clip-path) et mord sur sa voisine ; il reste entre elles un joint noir.
    La première et la dernière dépassent de l'écran pour que leurs bords penchés ne laissent pas de vide. */
-.home-doors{position:relative;display:flex;height:100vh;height:100svh;min-height:360px;overflow:hidden;background:#0c0c0c}
-.home-door{position:relative;flex:var(--grow) 1 0;min-width:0;margin-right:calc(var(--seam) - var(--slant));clip-path:polygon(var(--slant) 0,100% 0,calc(100% - var(--slant)) 100%,0 100%);overflow:hidden;color:#fff;text-decoration:none;transition:flex-grow .7s cubic-bezier(.2,.7,.2,1)}
+.home-doors{position:relative;display:flex;height:100vh;height:100svh;min-height:360px;overflow:hidden;background:#0c0c0c;container-type:size}
+.home-door{position:relative;flex:var(--grow) 1 0;min-width:0;margin-right:calc(var(--seam) - var(--slant));clip-path:polygon(var(--slant) 0,100% 0,calc(100% - var(--slant)) 100%,0 100%);overflow:hidden;color:#fff;text-decoration:none;transition:flex-grow var(--speed) var(--ease)}
 .home-door:first-child{margin-left:calc(-1 * var(--slant))}
 .home-door:last-child{margin-right:calc(-1 * var(--slant))}
 
-/* Porte fermée : photo assombrie, petit nom. Porte ouverte (survolée, choisie au clavier, sinon celle du mariage) :
-   plus large, en couleur, grand nom en italique. */
+/* Porte fermée : photo assombrie, nom réduit. Porte ouverte (survolée, choisie au clavier, sinon la dernière ouverte) :
+   plus large, en pleine lumière, nom en grand. */
 .home-door,
-.home-doors:has(.home-door:focus-visible) .home-door{--grow:1;--shade:brightness(.45) saturate(.6);--name:var(--name-small);--slope:normal}
+.home-doors:has(.home-door:focus-visible) .home-door{--grow:1;--shade:.55;--name-scale:var(--name-ratio)}
 .home-door.is-open,
-.home-doors:has(.home-door:focus-visible) .home-door:focus-visible{--grow:var(--grow-open);--shade:none;--name:var(--name-big);--slope:italic}
+.home-doors:has(.home-door:focus-visible) .home-door:focus-visible{--grow:var(--grow-open);--shade:0;--name-scale:1}
 @media(hover:hover){
- .home-doors:has(.home-door:hover) .home-door{--grow:1;--shade:brightness(.45) saturate(.6);--name:var(--name-small);--slope:normal}
- .home-doors:has(.home-door:hover) .home-door:hover{--grow:var(--grow-open);--shade:none;--name:var(--name-big);--slope:italic}
+ .home-doors:has(.home-door:hover) .home-door{--grow:1;--shade:.55;--name-scale:var(--name-ratio)}
+ .home-doors:has(.home-door:hover) .home-door:hover{--grow:var(--grow-open);--shade:0;--name-scale:1}
 }
-.home-door picture{position:absolute;inset:0}
-.home-door img{width:100%;height:100%;max-width:none;object-fit:cover;filter:var(--shade);transition:filter .7s ease}
+/* La photo garde toujours la taille de la porte ouverte : elle ne grossit pas et ne glisse pas quand la porte s'ouvre,
+   la porte en montre seulement plus. Elle est accrochée au bord qui ne bouge pas : à gauche pour la première porte,
+   à droite pour la dernière, au milieu pour les autres. L'ombre est un voile noir plus ou moins opaque (plus léger
+   à animer qu'un filtre sur la photo). */
+.home-door picture{position:absolute;inset:0;will-change:transform}
+@supports (width:1cqw){
+ .home-door{--open-size:calc((100cqw + 5 * var(--slant) - 3 * var(--seam)) * var(--grow-open) / (3 + var(--grow-open)))}
+ .home-door picture{inset:0 auto 0 50%;width:var(--open-size);transform:translateX(-50%)}
+ .home-door:first-child picture{left:0;transform:none}
+ .home-door:last-child picture{left:auto;right:0;transform:none}
+}
+.home-door picture::after{content:"";position:absolute;inset:0;background:#000;opacity:var(--shade);transition:opacity var(--speed) var(--ease)}
+.home-door img{width:100%;height:100%;max-width:none;object-fit:cover}
 .home-door::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(0deg,#000000b3,#0000 42%)}
 .home-door:focus-visible{outline:none}
 .home-door:focus-visible::before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;box-shadow:inset 0 0 0 3px #fff}
 
-/* Le numéro et le nom de l'univers, en bas de la porte, à l'abri du bord penché. */
+/* Le nom de l'univers, en bas de la porte, à l'abri du bord penché. Il est écrit en grand et réduit quand la porte
+   est fermée : il grandit d'un seul mouvement, sans changer de forme. */
 .home-door-label{position:absolute;z-index:2;left:calc(var(--slant) * .78);bottom:clamp(28px,5.2vh,48px);display:flex;flex-direction:column;gap:6px}
 .home-door:first-child .home-door-label{left:calc(var(--slant) + var(--stage-side))}
-.home-door-name{font:600 var(--name)/1 "Cormorant Garamond",Georgia,serif;font-style:var(--slope);text-shadow:0 2px 18px #0009;transition:font-size .5s cubic-bezier(.2,.7,.2,1)}
+.home-door-name{font:600 var(--name-big)/1 "Cormorant Garamond",Georgia,serif;text-shadow:0 2px 18px #0009;transform:scale(var(--name-scale));transform-origin:0 100%;transition:transform var(--speed) var(--ease)}
 .home-door:focus-visible .home-door-name{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.15em}
 
 /* Cadrage des photos dans les portes debout (photos verticales). */
@@ -75,11 +89,18 @@ html:has(.portal-page){scroll-padding-top:0}
 /* Écran en hauteur (téléphone, tablette debout) : les portes se couchent et s'empilent, bords penchés en haut et en bas,
    avec la photo horizontale de chaque univers. */
 @media(orientation:portrait){
- .portal-page{--tilt:clamp(24px,4.6vh,40px);--grow-open:1.5;--name-small:clamp(1.75rem,8.2vw,2.5rem);--name-big:clamp(2.25rem,11.2vw,3.25rem)}
+ .portal-page{--tilt:clamp(24px,4.6vh,40px);--grow-open:1.5;--name-big:clamp(2.25rem,11.2vw,3.25rem);--name-ratio:.73}
  .home-doors{flex-direction:column;min-height:480px}
  .home-door,.home-door:first-child,.home-door:last-child{margin:0 0 calc(var(--seam) - var(--tilt));clip-path:polygon(0 var(--tilt),100% 0,100% calc(100% - var(--tilt)),0 100%)}
  .home-door:first-child{margin-top:calc(-1 * var(--tilt))}
  .home-door:last-child{margin-bottom:calc(-1 * var(--tilt))}
+ /* Photo à la hauteur de la bande ouverte, accrochée en haut (première), en bas (dernière), au milieu (les autres). */
+ @supports (height:1cqh){
+  .home-door{--open-size:calc((100cqh + 5 * var(--tilt) - 3 * var(--seam)) * var(--grow-open) / (3 + var(--grow-open)))}
+  .home-door picture,.home-door:first-child picture,.home-door:last-child picture{inset:50% 0 auto;width:auto;height:var(--open-size);transform:translateY(-50%)}
+  .home-door:first-child picture{top:0;transform:none}
+  .home-door:last-child picture{top:auto;bottom:0;transform:none}
+ }
  .home-door-label,.home-door:first-child .home-door-label{left:var(--stage-side);bottom:calc(var(--tilt) * .6 + 6px);gap:4px}
  /* La dernière porte dépasse en bas de l'écran : son nom remonte d'autant. */
  .home-door:last-child .home-door-label{bottom:calc(var(--tilt) * 1.6 + 6px)}
@@ -103,7 +124,7 @@ html:has(.portal-page){scroll-padding-top:0}
 @media(max-width:359px){.portal-page .nav-links{gap:4px 10px}.portal-page .nav-links .portal-link{letter-spacing:.06em}}
 /* Téléphone tenu à l'horizontale : bandeau plus bas, noms plus petits. */
 @media(orientation:landscape) and (max-height:560px){
- .portal-page{--name-small:clamp(1.5rem,7vh,2rem);--name-big:clamp(2rem,11vh,3rem)}
+ .portal-page{--name-big:clamp(2rem,11vh,3rem);--name-ratio:.66}
  .portal-page .site-nav{padding-block:10px 36px}
  .home-door-label{bottom:20px}
 }
