@@ -58,7 +58,6 @@ html:has(.portal-page){scroll-padding-top:0}
 .portal-signature{font:italic 400 1.7rem/1.2 "Cormorant Garamond",Georgia,serif;margin-top:26px}
 .portal-actions{display:flex;align-items:center;gap:12px 28px;flex-wrap:wrap;margin-top:30px}
 .portal-actions .button{gap:12px;font-weight:500}
-.portal-text-link{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:.8125rem}
 /* Contact : centré et étroit ; le titre, puis nom, email et message. */
 .portal-contact{padding-block:clamp(56px,8vw,112px)}
 .portal-contact .frame{max-width:640px}

@@ -393,7 +393,7 @@
   {
     "id": "noel",
     "password_protected": true,
-    "title": "Concert de Noël — Chœur Unum",
+    "title": "Concert de Noël, Chor Unum",
     "cover": "images/concert/noelchorunum/chorunumnoel-2.webp",
     "date": "2025",
     "place": "Castres",
@@ -606,11 +606,11 @@
       "images/concert/noelchorunum/chorunumnoel-260.webp"
     ],
     "category": "Concerts",
-    "description": "Le concert de Noël du Chœur Unum."
+    "description": "Le concert de Noël du Chor Unum."
   },
   {
     "id": "repetition_bougie_sinfonia",
-    "title": "Répétition aux bougies — Sinfonia Garonna",
+    "title": "Répétition aux bougies, Sinfonia Garonna",
     "cover": "images/concert/repetition_bougie_sinfonia/2026_09_RepetBougie-19.jpg",
     "date": "2026",
     "place": "Toulouse",

@@ -30,7 +30,7 @@ def project_fields(selected, projects, wedding_formula):
     fields = ('<div class="form-group"><label for="project">Votre projet <span>(facultatif)</span></label>'
               f'<select id="project" name="projet"><option value="">Choisir un type de projet</option>{options}</select></div>')
     if wedding_formula:
-        formulas = ''.join(f'<option value="{value}">{label} — {euros(price)}</option>' for value, label, price in WEDDING_FORMULAS)
+        formulas = ''.join(f'<option value="{value}">{label} : {euros(price)}</option>' for value, label, price in WEDDING_FORMULAS)
         fields += ('\n<div class="form-group" id="wedding-offer-group"><label for="wedding-offer">Formule <span>(facultatif)</span></label>'
                    f'<select id="wedding-offer" name="offre_mariage"><option value="">À définir ensemble</option>{formulas}</select></div>')
     return fields
@@ -53,10 +53,10 @@ def contact_aside(intro=INTRO, heading='h2', css='contact-aside'):
             f'<p><a href="{INSTAGRAM}" target="_blank" rel="noopener noreferrer">Instagram<span class="sr-only"> (nouvel onglet)</span></a></p></aside>')
 
 
-def contact_page(title, side, form, main_class='container', header_class='page-header', eyebrow_class='eyebrow',
+def contact_page(title, side, form, main_class='container', header_class='page-header',
                  layout_class='contact-layout', after=''):
     """Page Contact d'un univers : le titre, puis l'encadré (ou une photo) à côté du formulaire ; `after` vient dessous."""
-    return (f'<main id="contenu" class="{main_class}"><header class="{header_class}"><p class="{eyebrow_class}">Contact</p>'
+    return (f'<main id="contenu" class="{main_class}"><header class="{header_class}">'
             f'<h1>{title}</h1></header>\n<div class="{layout_class}">{side}\n{form}</div>{after}</main>\n')
 
 
@@ -64,5 +64,5 @@ def home_contact():
     """Section Contact de l'accueil, sous « À propos » : titre, puis nom, email et message."""
     form = (ROOT / 'templates/contact-form-accueil.html').read_text(encoding='utf-8').rstrip('\n')
     return ('<section class="portal-contact" id="contact" aria-labelledby="contact-title"><div class="frame">'
-            '<header class="page-header"><p class="portal-eyebrow">Contact</p><h2 id="contact-title">Me contacter.</h2></header>\n'
+            '<header class="page-header"><h2 id="contact-title">Me contacter</h2></header>\n'
             f'{form.replace("{{ADRESSE_ENVOI}}", FORM_ACTION)}</div></section>\n')

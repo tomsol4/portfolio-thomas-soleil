@@ -28,7 +28,6 @@
 .js .instants-de-vie-page .life-hero{min-height:100svh;padding-top:calc(var(--nav-height) + clamp(40px,6vh,72px))}
 .life-hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#000a 0%,#0004 38%,#0001 60%,#0009 100%);pointer-events:none}
 .life-hero-heading{width:100%;min-width:0;max-width:1100px;text-align:center;overflow-wrap:anywhere}
-.instants-de-vie-page .life-hero-heading>.kicker{font-size:.75rem;letter-spacing:.16em;margin-bottom:18px;color:#fff}
 .life-hero h1{font-size:clamp(2.8rem,4.2vw,4.4rem);line-height:1.02;letter-spacing:-.02em;text-shadow:0 1px 24px #0005}
 .life-hero-image{position:absolute;inset:0;z-index:-2}
 .life-hero-image img{width:100%;height:100%;object-fit:cover;object-position:center 55%}
@@ -38,9 +37,7 @@
 .life-discover:hover{text-decoration:underline}
 
 .life-intro{max-width:640px;padding-block:64px 56px;text-align:center}
-.life-intro .kicker{margin-bottom:18px}
-.life-intro h2{font-size:clamp(2rem,2.8vw,2.6rem);line-height:1.05;letter-spacing:-.01em}
-.life-intro-copy{max-width:50ch;margin:16px auto 0;font-size:.95rem;line-height:1.8;color:var(--muted)}
+.life-intro-copy{max-width:50ch;margin:0 auto;font-size:.95rem;line-height:1.8;color:var(--muted)}
 
 .life-stories{max-width:860px;padding-bottom:72px}
 .life-stories .collection-grid.single{display:block;max-width:none;padding-bottom:0}
@@ -59,7 +56,7 @@
 
 .life-offers{background:var(--sand);padding-block:72px}
 .life-offers-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;max-width:1120px;margin-inline:auto}
-.life-offer{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:6px 16px;min-width:0;padding:0 0 22px;overflow:hidden;background:var(--paper);border:1px solid var(--line);text-decoration:none;transition:border-color .2s,box-shadow .2s}
+.life-offer{display:grid;grid-template-columns:minmax(0,1fr);align-items:end;gap:6px 16px;min-width:0;padding:0 0 22px;overflow:hidden;background:var(--paper);border:1px solid var(--line);text-decoration:none;transition:border-color .2s,box-shadow .2s}
 .life-offer:hover,.life-offer:focus-visible{border-color:var(--ink);box-shadow:0 10px 30px #2c292812}
 .life-offer-photo{grid-column:1/-1;margin-bottom:16px;aspect-ratio:4/5;overflow:hidden;background:var(--line)}
 .life-offer-photo img{width:100%;height:100%;object-fit:cover;transition:transform .6s}
@@ -67,9 +64,6 @@
 .life-offer h3{grid-column:1/-1;padding-inline:24px;font-size:clamp(1.8rem,2.4vw,2.2rem);line-height:1.15}
 .life-offer-price{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px;min-width:0;padding-left:24px;overflow-wrap:anywhere;font:400 1.5rem/1.3 "Cormorant Garamond",Georgia,serif;color:var(--muted)}
 .life-offer-price span{font:400 .75rem/1.7 Montserrat,Arial,sans-serif;letter-spacing:.06em}
-.life-offer .nav-go{padding-right:24px;color:var(--accent);line-height:1}
-.life-offer .nav-arrow{transition:transform .2s}
-.life-offer:hover .nav-arrow{transform:translateX(4px)}
 
 .instants-de-vie-page .life-home .personal-section{background:none;border:0}
 .instants-de-vie-page .life-home .personal-page{padding-block:96px}
@@ -107,13 +101,11 @@
  .instants-de-vie-page:has(.life-home){--nav-height:82px}
  .instants-de-vie-page .button{padding-inline:20px;letter-spacing:.08em}
  .life-hero{padding:32px 20px 28px;gap:32px}
- .instants-de-vie-page .life-hero-heading>.kicker{max-width:32ch;margin:0 auto 16px;letter-spacing:.07em}
  .life-hero h1{font-size:clamp(2.85rem,12vw,4.6rem);line-height:.98}
  .life-hero-image img{object-position:29% center}
  .life-hero-actions{flex-direction:column;gap:8px}
  .life-intro{padding-block:48px 40px}
- .life-intro h2{font-size:clamp(2.4rem,10vw,3rem)}
- .life-intro-copy{font-size:1rem;margin-top:20px}
+ .life-intro-copy{font-size:1rem}
  .life-stories{padding-bottom:48px}
  .life-story+.life-story{margin-top:56px}
  .life-stories .life-story-title{font-size:clamp(1.9rem,8vw,2.6rem);margin-bottom:20px}

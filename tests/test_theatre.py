@@ -29,7 +29,6 @@ class Theatre(unittest.TestCase):
         page.goto(self.url)
         expect(page.locator('[data-theatre]')).to_have_attribute('data-curtain', 'open')
         expect(page.locator('[data-theatre]')).not_to_have_class(re.compile(r'\btheatre-is-moving\b'))
-        expect(page.locator('.theatre-replay')).to_be_hidden()
         assert page.locator('.concert-cover img').evaluate('(img) => img.getAnimations().length') == 0
         reduced.close()
 
@@ -39,7 +38,6 @@ class Theatre(unittest.TestCase):
         page = fallback.new_page()
         page.goto(self.url)
         expect(page.locator('.concert-curtain')).to_be_hidden()
-        expect(page.locator('.theatre-replay')).to_be_hidden()
         expect(page.locator('.concert-opening h1')).to_be_visible()
         concert_count = sum(album['category'] == 'Concerts' for album in load_albums())
         expect(page.locator('.concert-reportages .collection-link')).to_have_count(concert_count)
@@ -54,7 +52,6 @@ class Theatre(unittest.TestCase):
         page.on('pageerror', lambda error: errors.append(str(error)))
         page.goto(self.url)
         expect(page.locator('.concert-curtain')).to_be_hidden()
-        expect(page.locator('.theatre-replay')).to_be_hidden()
         expect(page.locator('[data-theatre]')).to_have_attribute('data-curtain', 'open')
         plain.close()
         assert not errors, errors

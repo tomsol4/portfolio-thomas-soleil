@@ -6,7 +6,6 @@
     const curtain = stage.querySelector('.concert-curtain');
     const canvas = curtain.querySelector('canvas');
     const photo = stage.querySelector('.concert-cover img');
-    const replay = stage.querySelector('.theatre-replay');
     const nav = document.querySelector('.site-nav');
     const reveals = [...document.querySelectorAll(
         '.concert-reportages .collection-link, .concert-mosaic-photo, #presentation .personal-copy')];
@@ -31,20 +30,12 @@
     // Le rideau : un velours calculé image par image (plis irréguliers, éclairage de scène fixe), posé sur le plancher,
     // avec le lambrequin derrière le menu. En millisecondes : il attend, ses deux pans s'écartent vers les côtés
     // (le bas suit le haut avec retard), puis le bas du tissu se balance un peu et se pose, froncé de chaque côté.
-    const HOLD = 600, OPEN = 2400, LAG = 300, SETTLE = 1000, END_FIRST = HOLD + OPEN + LAG + SETTLE;
-    // « Rejouer » : les pans se referment, un temps, puis se rouvrent.
-    const CLOSE = 1100, PAUSE = 350, END_REPLAY = CLOSE + PAUSE + OPEN + LAG + SETTLE;
+    const HOLD = 600, OPEN = 2400, LAG = 300, SETTLE = 1000, END = HOLD + OPEN + LAG + SETTLE;
     const clamp01 = v => Math.min(Math.max(v, 0), 1);
     const smooth = (a, b, v) => { const x = clamp01((v - a) / (b - a)); return x * x * (3 - 2 * x); };
     const smoother = p => { p = clamp01(p); return p * p * p * (p * (p * 6 - 15) + 10); };
-    let replaying = false;
-    const begin = () => replaying ? CLOSE + PAUSE : HOLD;
-    const end = () => replaying ? END_REPLAY : END_FIRST;
     // Part du chemin parcourue par le haut d'un pan (0 fermé, 1 froncé sur le côté).
-    function openAt(ms) {
-        if (replaying && ms < CLOSE) return 1 - smoother(ms / CLOSE);
-        return smoother((ms - begin()) / OPEN);
-    }
+    const openAt = ms => smoother((ms - HOLD) / OPEN);
 
     const VERT = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
     const FRAG = `precision highp float;
@@ -245,7 +236,7 @@ void main(){
             'uSpill', 'uApron', 'uHem', 'uStack', 'uOv', 'uSwingL', 'uSwingR', 'uShadow', 'uValH', 'uSwag']) U[name] = gl.getUniformLocation(program, name);
     }
 
-    // Mesures en pixels CSS. Une fois ouvert, chaque pan reste froncé sur son côté sans toucher le bouton « Rejouer ».
+    // Mesures en pixels CSS. Une fois ouvert, chaque pan reste froncé sur son côté.
     function layout() {
         const W = curtain.clientWidth || innerWidth, H = curtain.clientHeight || innerHeight;
         // Au plus 2,2 millions de points calculés par image, quelle que soit la taille de l'écran.
@@ -262,13 +253,13 @@ void main(){
 
     function render(ms) {
         last = ms;
-        const G = geo, stop = end();
+        const G = geo, stop = END;
         ms = Math.min(ms, stop);
         // Le pan droit part un peu après le gauche ; dans chaque pan, le bas suit le haut avec retard.
         const top = openAt(ms), bottom = openAt(ms - LAG), rightTop = openAt(ms - 70), rightBottom = openAt(ms - 70 - LAG * 1.15);
-        const after = (ms - begin() - OPEN - LAG) / 1000, settle = 1 - smooth(stop - 350, stop, ms);
+        const after = (ms - HOLD - OPEN - LAG) / 1000, settle = 1 - smooth(stop - 350, stop, ms);
         const swing = after > 0 ? Math.sin(after * 5.4) * Math.exp(-after / .45) * settle : 0;
-        const s = (ms - begin()) / 1000, moving = smooth(0, .3, s) * (1 - smooth(OPEN / 1000, OPEN / 1000 + 1.2, s));
+        const s = (ms - HOLD) / 1000, moving = smooth(0, .3, s) * (1 - smooth(OPEN / 1000, OPEN / 1000 + 1.2, s));
         gl.uniform2f(U.uRes, canvas.width, canvas.height);
         gl.uniform2f(U.uView, G.W, G.H);
         gl.uniform2f(U.uOpenL, top, bottom);
@@ -308,31 +299,28 @@ void main(){
         cancelAnimationFrame(raf);
         lights?.cancel();
         lights = null;
-        if (gl && geo) render(end());
+        if (gl && geo) render(END);
         stage.classList.remove('theatre-is-moving');
         stage.classList.add('is-open');
         stage.dataset.curtain = 'open';
-        replay.disabled = false;
     }
 
     function tick(now) {
         const ms = now - start;
-        if (ms >= end()) return settle();
+        if (ms >= END) return settle();
         render(ms);
         raf = requestAnimationFrame(tick);
     }
 
-    function openCurtain(again) {
+    function openCurtain() {
         entered = true;
         rememberEntrance();
         cancelAnimationFrame(raf);
-        replaying = again;
         stage.classList.add('theatre-is-moving');
         stage.classList.remove('is-open');
         stage.dataset.curtain = 'opening';
-        replay.disabled = true;
         start = performance.now();
-        stageLights(again ? CLOSE + PAUSE : 0);
+        stageLights(0);
         raf = requestAnimationFrame(tick);
     }
 
@@ -340,7 +328,6 @@ void main(){
         if (motion.matches) entered = true;
         observer?.disconnect();
         stage.classList.toggle('theatre-ready', !motion.matches);
-        replay.hidden = motion.matches || !gl;
         reveals.forEach(item => item.classList.remove('theatre-reveal', 'is-visible'));
         if (motion.matches) return;
         if ('IntersectionObserver' in window) {
@@ -362,10 +349,6 @@ void main(){
     if (!gl) curtain.hidden = true;
     configureMotion();
 
-    replay.addEventListener('click', () => {
-        scrollTo({ top: 0, behavior: 'instant' });
-        if (gl && !motion.matches) openCurtain(true);
-    });
     document.addEventListener('focusin', event => {
         event.target.closest('.theatre-reveal')?.classList.add('is-visible');
     });
@@ -392,7 +375,7 @@ void main(){
     window.addEventListener('resize', () => {
         if (!gl || curtain.hidden) return;
         layout();
-        render(stage.classList.contains('theatre-is-moving') ? last : end());
+        render(stage.classList.contains('theatre-is-moving') ? last : END);
     }, { passive: true });
     window.addEventListener('scroll', () => {
         if (stage.classList.contains('theatre-is-moving') && stage.getBoundingClientRect().bottom < innerHeight * .5) settle();
@@ -413,6 +396,6 @@ void main(){
     const current = sequence;
     const loaded = photo.complete ? Promise.resolve() : new Promise(resolve => photo.addEventListener('load', resolve, { once: true }));
     Promise.race([loaded.then(() => photo.decode()).catch(() => {}), new Promise(resolve => setTimeout(resolve, 1600))]).then(() => {
-        if (sequence === current && !entered) openCurtain(false);
+        if (sequence === current && !entered) openCurtain();
     });
 })();

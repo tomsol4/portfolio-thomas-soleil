@@ -34,8 +34,6 @@ html:has(.concerts-page){background:#110b0e;scroll-padding-top:calc(var(--concer
 .js .concert-curtain:not(.is-live){background:#1c0307}
 .concert-curtain canvas{display:block;width:100%;height:100%}
 .js .concert-curtain[hidden]{display:none}
-.theatre-replay{position:absolute;right:clamp(20px,4vw,56px);bottom:28px;z-index:3;background:none;border:0;color:#f3e5c9;font:italic 400 1rem "Book Antiqua","Palatino Linotype",Palatino,Georgia,serif;cursor:pointer;text-decoration:underline;text-underline-offset:.3em}
-.theatre-replay:disabled{cursor:default}
 
 /* Titres de section */
 .concert-programme,.concert-extracts{max-width:1180px}
@@ -66,7 +64,6 @@ html:has(.concerts-page){background:#110b0e;scroll-padding-top:calc(var(--concer
 .concert-entry-facts dt{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .concert-entry-facts dd{margin:2px 0 0;font:400 1.35rem/1.2 "Cormorant Garamond",Georgia,serif}
 .concert-entry-open{display:inline-flex;align-items:center;gap:14px;min-height:44px;margin-top:14px;font-size:.875rem;color:var(--accent);text-decoration:underline;text-underline-offset:.4em}
-.concert-entry-open .nav-arrow{transition:transform .25s}
 .concerts-page .collection-image{aspect-ratio:auto;background:transparent;border:1px solid #d3bc9233;padding:8px;transition:border-color .25s}
 .concerts-page .collection-image img{height:auto;object-fit:contain}
 .concerts-page .collection-link:hover img,.concerts-page .collection-link:focus-visible img{transform:none}
@@ -75,7 +72,6 @@ html:has(.concerts-page){background:#110b0e;scroll-padding-top:calc(var(--concer
 .concerts-page .concert-reportages .collection-link:hover .collection-image{border-color:var(--accent)}
 .concerts-page .concert-reportages .collection-link:hover h3{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
 .concerts-page .concert-reportages .collection-link:hover{transform:translateY(-3px)}
-.concerts-page .concert-reportages .collection-link:hover .concert-entry-open .nav-arrow{transform:translate(3px,-3px)}
 
 /* Quelques photos : rangées justifiées, photos entières */
 .concert-mosaic{display:grid;gap:8px}
@@ -192,6 +188,5 @@ html:has(.concerts-page){background:#110b0e;scroll-padding-top:calc(var(--concer
  .concerts-page .collection-gallery-header{padding-block:32px;margin-bottom:24px}
 }
 @media(prefers-reduced-motion:reduce){
- .theatre-replay{display:none}
  .theatre-reveal{opacity:1;translate:none;transition:none}
 }

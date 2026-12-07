@@ -20,7 +20,7 @@ PAGE_PHOTOS = json.loads((ROOT / 'data/photos-des-pages.json').read_text(encodin
 # Logo des pages : une petite copie de images/logo.png, fabriquée par scripts/build.py.
 LOGO = 'images/logo-small.webp'
 
-# Menu de chaque univers, après « Tous les univers ». « site » : les pages hors univers (mentions légales, page introuvable).
+# Menu de chaque univers, après « Accueil ». « site » : les pages hors univers (mentions légales, page introuvable).
 UNIVERSE_LINKS = {
     'rugby': [('rugby/index.html#reportages', 'Reportages'), ('rugby/index.html#presentation', 'À propos'),
               ('rugby/tarifs.html', 'Tarifs'), ('rugby/contact.html', 'Contact')],
@@ -41,7 +41,7 @@ INSTAGRAM_ICON = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" w
 
 def standard_navigation(universe, path, prefix):
     """Menu d'un univers ou d'une page hors univers : logo, liens et bouton du menu sur téléphone."""
-    links = [('index.html#haut', 'Tous les univers'), *UNIVERSE_LINKS[universe]]
+    links = [('index.html#haut', 'Accueil'), *UNIVERSE_LINKS[universe]]
     nav = '\n'.join(f'<a href="{prefix}{href}"' + (' class="nav-contact"' if label == 'Contact' else '') +
                     (' aria-current="page"' if href == path else '') + f'>{label}</a>' for href, label in links)
     home = prefix + ('index.html#haut' if universe == 'site' else universe + '/index.html')
@@ -96,20 +96,19 @@ def art_navigation(path, prefix):
     label = 'Thomas Soleil — Accueil' if exhibition else 'Thomas Soleil — Retour aux projets personnels'
     css = 'art-navigation art-navigation-exhibition' if exhibition else 'art-navigation'
     shop_href = '#demande' if prints else prefix + 'regards/tirages.html'
-    shop = (f'<a class="art-shop-link" href="{shop_href}">{"Votre demande" if prints else "Tirages photo"}'
-            '<span aria-hidden="true">↗</span></a>') if PRINTS_ONLINE else ''
+    shop = (f'<a class="art-shop-link" href="{shop_href}">{"Votre demande" if prints else "Tirages photo"}</a>') if PRINTS_ONLINE else ''
     room = gallery_rooms().get(album_id)
     visit = (f'<a class="art-visit-link" href="{prefix}{GALLERY}{"#" + room if room else ""}">Visite en 3D</a>'
              if (ROOT / GALLERY).is_file() and not prints else '')
     links = f'<div class="art-links">{visit}{shop}</div>' if visit or shop else ''
     return (f'<nav class="{css}" aria-label="Navigation principale"><a class="art-return art-logo" href="{prefix}{destination}" '
-            f'aria-label="{label}"><img src="{prefix}{LOGO}" width="56" height="56" alt=""><span>{"Les univers" if exhibition else "Les projets"}</span></a>'
+            f'aria-label="{label}"><img src="{prefix}{LOGO}" width="56" height="56" alt=""><span>{"Accueil" if exhibition else "Les projets"}</span></a>'
             f'{links}</nav>')
 
 
 def footer(prefix):
     return (f'<footer class="site-footer"><div class="frame footer-inner"><p>© <span id="footer-year">{date.today().year}</span> '
-            f'Thomas Soleil · Toulouse &amp; Castres</p><div class="footer-links"><a href="{prefix}index.html#haut">Tous les univers</a>'
+            f'Thomas Soleil · Toulouse &amp; Castres</p><div class="footer-links"><a href="{prefix}index.html#haut">Accueil</a>'
             f'<a href="{prefix}mentions.html">Mentions légales &amp; confidentialité</a><a href="{INSTAGRAM}" target="_blank" '
             'rel="noopener noreferrer">Instagram<span class="sr-only"> (nouvel onglet)</span></a></div></div></footer>')
 
@@ -231,7 +230,7 @@ def concert_ticket(index, album, picture):
             f'<div class="concert-entry-content"><div class="collection-image">{image}{lock_badge(album)}</div>'
             f'<div class="collection-caption"><div><p class="concert-entry-kind">{escape(concert_kind(album))}</p>'
             f'<h3>{escape(album["title"])}</h3><dl class="concert-entry-facts">{details}</dl>'
-            f'<span class="concert-entry-open">{action} <span aria-hidden="true">↗</span></span></div></div></div></a>')
+            f'<span class="concert-entry-open">{action}</span></div></div></div></a>')
 
 
 def concert_mosaic(concerts, picture, asset):
@@ -299,7 +298,7 @@ def build_concert_contact(write):
                         contact_aside('Indiquez le concert ou la répétition, la date et le lieu.', css='contact-aside concert-booking-stub'),
                         contact_form('../', project='concert', message_hint='Le programme, la durée, les répétitions éventuelles…'),
                         main_class='frame contact-page concert-subpage', header_class='concert-page-header',
-                        eyebrow_class='kicker', layout_class='contact-layout concert-booking',
+                        layout_class='contact-layout concert-booking',
                         after=(ROOT / 'templates/concerts-faq.html').read_text(encoding='utf-8'))
     write('concerts/contact.html', shell(body, 'Votre projet concert | Contacter Thomas Soleil',
           'Un concert ou une répétition à photographier ? Écrivez à Thomas Soleil, photographe à Toulouse et Castres.',
@@ -349,7 +348,7 @@ def build_universes(albums, picture, write, home_cover, asset):
     for album in rugby:
         image = picture(album['cover'], album['title'], '../', sizes='(max-width: 760px) calc(100vw - 40px), 30vw', large=True)
         title = album['title'].removeprefix('Rugby — ')
-        cards.append(f'''<a class="rugby-reportage" href="../albums/{album['id']}.html"><div class="rugby-reportage-image">{image}</div><div class="reportage-copy"><div><h3>{escape(title)}</h3></div><span class="reportage-arrow" aria-hidden="true">↗</span></div></a>''')
+        cards.append(f'''<a class="rugby-reportage" href="../albums/{album['id']}.html"><div class="rugby-reportage-image">{image}</div><div class="reportage-copy"><div><h3>{escape(title)}</h3></div></div></a>''')
     body = (ROOT / 'templates/rugby.html').read_text(encoding='utf-8')
     hero, hero_text = photo_entry(PAGE_PHOTOS['rugby']['ouverture'])
     hero_album = next((a for a in rugby if hero == a['cover'] or hero in a['photos']), None)
@@ -359,8 +358,6 @@ def build_universes(albums, picture, write, home_cover, asset):
     hero_width_in_vh = 100 * hero_dimensions['width'] / hero_dimensions['height']
     body = body.replace('{{HERO_IMAGE}}', picture(hero, hero_text or hero_album['title'], '../',
                         loading='eager', sizes=f'max(100vw, {hero_width_in_vh:.2f}dvh)', hero=True))
-    caption = hero_album['title'].removeprefix('Rugby — ') + (' · ' + hero_album['date'] if hero_album.get('date') else '')
-    body = body.replace('{{HERO_CAPTION}}', escape(caption))
     body = body.replace('{{RUGBY_CARDS}}', ''.join(cards))
     body = body.replace('{{PRESENTATION}}', inline_presentation('rugby', picture))
     rugby_cover = f'images/optimized/og-{hero_album["id"]}.jpg'
@@ -409,7 +406,7 @@ def build_universes(albums, picture, write, home_cover, asset):
                         sizes=slide_sizes(album['cover']), hero=featured, large=True)
         href = '../albums/' + album['id'] + '.html'
         SLIDE_ANCHORS[album['id']] = anchor = 'serie-' + album['id']
-        series_markup.append(f'''<figure class="art-slide art-series-work{' art-feature' if featured else ''}" id="{escape(anchor, quote=True)}" data-kind="series" data-title="{escape(title, quote=True)}" role="group" aria-roledescription="diapositive" aria-label="{index + 1} sur {total}"><a class="art-image-link art-series-link" href="{href}" aria-label="Voir la série : {escape(title, quote=True)}">{image}</a><figcaption><a href="{href}"><span class="art-series-title">{escape(title)}</span><span class="art-open">Voir la série <span aria-hidden="true">↗</span></span></a></figcaption></figure>''')
+        series_markup.append(f'''<figure class="art-slide art-series-work{' art-feature' if featured else ''}" id="{escape(anchor, quote=True)}" data-kind="series" data-title="{escape(title, quote=True)}" role="group" aria-roledescription="diapositive" aria-label="{index + 1} sur {total}"><a class="art-image-link art-series-link" href="{href}" aria-label="Voir la série : {escape(title, quote=True)}">{image}</a><figcaption><a href="{href}"><span class="art-series-title">{escape(title)}</span><span class="art-open">Voir la série</span></a></figcaption></figure>''')
     # Photos seules : déjà montrées en grand, sans lien ni visionneuse ; leur ligne de titre reste vide pour que
     # toutes les photos gardent la même place (et, sur téléphone, les flèches leur place sous la photo).
     photographs = []
@@ -469,7 +466,7 @@ def build_life_universe(albums, picture, write, asset):
                 cells.append(f'<div class="life-mosaic-photo" style="--ratio:{ratio:.4f}">{photo}</div>')
             rows.append('<div class="life-mosaic-row">' + ''.join(cells) + '</div>')
         mosaic = f'<div class="life-mosaic">{"".join(rows)}</div>' if rows else ''
-        reportages.append(f'''<article class="life-story"><a class="collection-link" href="{href}"{locked_link(album)}><h3 class="life-story-title">{escape(album.get('reportage_title', album['title']))}</h3><div class="collection-image">{image}{lock_badge(album)}</div></a>{mosaic}<p class="life-story-action"><a class="button outline life-story-open" href="{href}"{locked_link(album)}>{'Ouvrir l’album' if album.get('password_protected') else 'Voir le reportage'} <span aria-hidden="true">↗</span></a></p></article>''')
+        reportages.append(f'''<article class="life-story"><a class="collection-link" href="{href}"{locked_link(album)}><h3 class="life-story-title">{escape(album.get('reportage_title', album['title']))}</h3><div class="collection-image">{image}{lock_badge(album)}</div></a>{mosaic}<p class="life-story-action"><a class="button outline life-story-open" href="{href}"{locked_link(album)}>{'Ouvrir l’album' if album.get('password_protected') else 'Voir le reportage'}</a></p></article>''')
     body = body.replace('{{LIFE_REPORTAGES}}', ''.join(reportages))
     for token, key in [('OFFER_WEDDING', 'mariage'), ('OFFER_BAPTISM', 'bapteme'), ('OFFER_FAMILY', 'couple_et_famille')]:
         body = body.replace('{{' + token + '}}', page_picture(picture, albums, photos['formules'][key],
@@ -492,7 +489,7 @@ def build_life_universe(albums, picture, write, asset):
           schema_extra=offers([(name, PRICES[key]) for name, key in LIFE_OFFERS])))
 
     contact_photo = page_picture(picture, albums, photos['contact'], loading='lazy', sizes='(max-width: 1000px) 300px, 344px', large=True)
-    body = contact_page('Parlons de votre journée.', f'<div class="life-contact-photo">{contact_photo}</div>',
+    body = contact_page('Me contacter', f'<div class="life-contact-photo">{contact_photo}</div>',
                         contact_form('../', project='mariage', projects=LIFE_PROJECTS, wedding_formula=True, project_row=True,
                                      message_hint='Le lieu de la cérémonie, celui de la réception, vos questions…'),
                         main_class='container life-contact-page')

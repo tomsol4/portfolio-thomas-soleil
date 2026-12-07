@@ -58,7 +58,7 @@ def locked_link(album):
 def access_dialog(title, on_arrival):
     """Fenêtre du mot de passe : ouverte dès l'arrivée sur la page de l'album, au clic sur une liste de reportages."""
     return (f'<dialog class="album-access-dialog" id="album-access-dialog" aria-labelledby="album-access-title"{" open" if on_arrival else ""}>\n'
-            f'<form id="album-access-form" method="post"><p class="kicker">Accès à l’album</p><h2 id="album-access-title">{title}</h2>\n'
+            f'<form id="album-access-form" method="post"><h2 id="album-access-title">{title}</h2>\n'
             '<label for="album-password">Mot de passe</label><input id="album-password" name="album-password" type="password" '
             f'autocomplete="current-password" maxlength="256" required{" autofocus" if on_arrival else ""} aria-describedby="album-access-status">\n'
             f'<p id="album-access-status" role="status" aria-live="polite"></p><button class="button" type="submit"{" disabled" if on_arrival else ""}>Ouvrir l’album</button>'
@@ -180,7 +180,7 @@ def protect_page(page, album, cover, previous='', assets=None):
     return_href = {'Concerts': '../concerts/index.html#reportages', 'Mariage': '../instants-de-vie/index.html#reportages',
                    'Rugby': '../rugby/index.html#reportages'}.get(album['category'], '../regards/index.html')
     gate = f'''<main id="contenu" class="frame album-access-page">
-<header class="collection-gallery-header"><a href="{return_href}">← Les reportages</a><p class="kicker">Album avec mot de passe</p><h1>{escape(album['title'])}</h1></header>
+<header class="collection-gallery-header"><a href="{return_href}">Les reportages</a><h1>{escape(album['title'])}</h1></header>
 <div class="album-access-cover">{cover}</div>
 <div class="album-access-intro"><p>Ce reportage est accessible avec un mot de passe.</p><button type="button" class="button" id="album-access-open">{LOCK_ICON} Ouvrir l’album</button></div>
 <noscript><p class="album-access-note">Activez JavaScript dans votre navigateur pour saisir le mot de passe et ouvrir cet album.</p></noscript>

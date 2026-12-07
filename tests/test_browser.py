@@ -193,7 +193,10 @@ class BrowserTests(unittest.TestCase):
         page.locator('#navigation a[href="#a-propos"]').click()
         page.wait_for_function('Math.abs(document.getElementById("a-propos").getBoundingClientRect().top) <= 2')
         page.locator('#a-propos .button').click()
-        page.wait_for_function('Math.abs(document.getElementById("contact").getBoundingClientRect().top) <= 2')
+        # Le contact est en haut de l'écran, ou la page est au bout (contact et pied de page tiennent dans l'écran).
+        page.wait_for_function('Math.abs(document.getElementById("contact").getBoundingClientRect().top) <= 2'
+                               ' || scrollY + innerHeight >= document.documentElement.scrollHeight - 2')
+        assert page.locator('#contact h2').bounding_box()['y'] >= 0, 'Le titre du contact se voit'
         expect(page.locator('#contact form')).to_have_attribute('method', 'POST')
         page.evaluate('scrollTo({top: 0, behavior: "instant"})')
         # Les quatre photos sont chargées ; chaque porte mène à une page qui existe.
@@ -225,7 +228,7 @@ class BrowserTests(unittest.TestCase):
         expect(page.locator('#wedding-offer-group')).to_be_hidden()
         page.set_viewport_size({'width': 390, 'height': 844})
         page.locator('.menu-toggle').click()
-        page.locator('#navigation a').filter(has_text='Tous les univers').click()
+        page.locator('#navigation a').filter(has_text='Accueil').click()
         page.wait_for_url('**/index.html#haut')
         assert page.evaluate('scrollY') <= 1, 'Le retour montre le haut de l’accueil'
 
