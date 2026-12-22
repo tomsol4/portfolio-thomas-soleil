@@ -2,6 +2,13 @@
 .photo-grid li{min-width:0;background:var(--line)}
 .photo-grid.is-masonry{display:block;height:var(--gallery-height)}
 .photo-grid.is-masonry>li{position:absolute;top:0;left:0;width:var(--gallery-item-width);transform:translate(var(--gallery-x),var(--gallery-y))}
+/* La grille reste cachée pendant que masonry.js range les photos, puis apparaît d'un léger fondu : les photos ne sautent plus.
+   Sans JavaScript, elle apparaît quand même après 2 s. */
+.photo-grid:not(.is-ready){opacity:0;animation:photo-grid-show 0s 2s forwards}
+.photo-grid.is-ready{animation:photo-grid-in .35s ease-out}
+@keyframes photo-grid-show{to{opacity:1}}
+@keyframes photo-grid-in{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){.photo-grid.is-ready{animation:none}}
 .photo-link{display:block;cursor:zoom-in}
 .photo-link img{width:100%;height:auto;transition:filter .2s}
 .photo-link:hover img{filter:brightness(.96)}
@@ -9,7 +16,7 @@
 .gallery-meta{font-size:.8rem;color:var(--muted);margin-block:12px 0}
 .gallery-end{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;padding-bottom:64px;font-size:.85rem}
 .gallery-end a{display:inline-flex;align-items:center;min-height:44px}
-.back-to-top{position:fixed;bottom:20px;right:20px;z-index:50;display:inline-flex;align-items:center;gap:12px;min-height:44px;padding:8px 16px;border:1px solid var(--line);background:var(--bg,var(--paper));color:var(--ink);font-size:.8rem;text-decoration:none;box-shadow:0 3px 16px #0002}
+.back-to-top{position:fixed;bottom:calc(20px + var(--footer-overlap,0px));right:20px;z-index:50;display:inline-flex;align-items:center;gap:12px;min-height:44px;padding:8px 16px;border:1px solid var(--line);background:var(--bg,var(--paper));color:var(--ink);font-size:.8rem;text-decoration:none;box-shadow:0 3px 16px #0002}
 .art-gallery-header .gallery-description{margin-inline:auto}
 .lightbox{padding:0;border:0;width:100%;max-width:none;height:100%;max-height:none;background:#121212;color:#f7f5f0;overflow:hidden}
 .lightbox::backdrop{background:#121212}
@@ -32,5 +39,5 @@ body:has(dialog[open]){overscroll-behavior:none}
  .lightbox-stage{padding:0 12px}.lightbox-prev{left:10px}.lightbox-next{right:10px}
  .lightbox-prev,.lightbox-next{background:#171615df}
  .lightbox-hint{display:none}.lightbox-top,.lightbox-bottom{padding-inline:16px}
- .photo-status{left:65px;right:65px}.back-to-top{bottom:12px;right:12px}
+ .photo-status{left:65px;right:65px}.back-to-top{bottom:calc(12px + var(--footer-overlap,0px));right:12px}
 }

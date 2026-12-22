@@ -6,6 +6,10 @@
     const requested = new URLSearchParams(location.search).get('projet');
     if (project?.options && [...project.options].some(option => option.value === requested)) project.value = requested;
     if (project?.options) for (const option of project.options) option.defaultSelected = option.selected;
+    // Date choisie au bas des pages mariage.
+    const requestedDate = new URLSearchParams(location.search).get('date');
+    const date = document.getElementById('date');
+    if (date && /^\d{4}-\d{2}-\d{2}$/.test(requestedDate || '')) date.value = requestedDate;
     const offer = document.getElementById('wedding-offer');
     const offerGroup = document.getElementById('wedding-offer-group');
     if (offer && offerGroup) {
@@ -47,7 +51,7 @@
             if (!response.ok) throw new Error('submission-failed');
             const edited = JSON.stringify([...new FormData(form)]) !== submittedValues;
             if (!edited) form.reset();
-            status.textContent = form.dataset.successMessage || 'Merci, votre message a bien été envoyé. Je vous réponds personnellement pour échanger sur votre projet.';
+            status.textContent = form.dataset.successMessage || 'Message bien reçu, merci ! Je vous réponds sous 48 h.';
             if (edited) status.textContent += ' Vos modifications récentes sont conservées dans le formulaire et n’ont pas été envoyées.';
             status.dataset.state = 'success';
         } catch (error) {

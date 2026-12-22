@@ -8,7 +8,7 @@ from html import escape
 from pathlib import Path
 
 from prices import WEDDING_FORMULAS, euros
-from site_metadata import INSTAGRAM
+from site_metadata import INSTAGRAM, legal_data, protected
 
 ROOT = Path(__file__).resolve().parents[1]
 # Adresse Formspree où partent les messages de tous les formulaires.
@@ -21,6 +21,12 @@ LIFE_PROJECTS = [('mariage', 'Mariage'), ('evenement', 'Événement'), ('bapteme
                  ('couple', 'Couple'), ('famille', 'Famille'), ('autre', 'Autre projet ou question')]
 INTRO = 'Indiquez la date et le lieu, c’est ce qu’il me faut pour vous répondre.'
 MESSAGE_HINT = 'Votre projet, vos questions…'
+
+
+def email_line():
+    """Sous le formulaire, en petit : l'email de Thomas (data/legal-perso.json), caché aux robots."""
+    email = legal_data().get('email')
+    return f'<p class="form-email">Ou par email : {protected(email, "mailto:")}</p>' if email else ''
 
 
 def project_fields(selected, projects, wedding_formula):
@@ -43,7 +49,8 @@ def contact_form(prefix='', project='', projects=PROJECTS, wedding_formula=False
         fields = f'<div class="form-row life-project-row">{fields}</div>'
     form = (ROOT / 'templates/contact-form.html').read_text(encoding='utf-8').rstrip('\n')
     return (form.replace('{{ADRESSE_ENVOI}}', FORM_ACTION).replace('{{CHAMPS_PROJET}}', fields)
-            .replace('{{EXEMPLE_MESSAGE}}', escape(message_hint)).replace('{{RACINE}}', prefix))
+            .replace('{{EXEMPLE_MESSAGE}}', escape(message_hint)).replace('{{RACINE}}', prefix)
+            .replace('{{EMAIL}}', email_line()))
 
 
 def contact_aside(intro=INTRO, heading='h2', css='contact-aside'):
@@ -65,4 +72,4 @@ def home_contact():
     form = (ROOT / 'templates/contact-form-accueil.html').read_text(encoding='utf-8').rstrip('\n')
     return ('<section class="portal-contact" id="contact" aria-labelledby="contact-title"><div class="frame">'
             '<header class="page-header"><h2 id="contact-title">Me contacter</h2></header>\n'
-            f'{form.replace("{{ADRESSE_ENVOI}}", FORM_ACTION)}</div></section>\n')
+            f'{form.replace("{{ADRESSE_ENVOI}}", FORM_ACTION).replace("{{EMAIL}}", email_line())}</div></section>\n')

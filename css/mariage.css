@@ -1,0 +1,252 @@
+/* Univers mariage : accueil, tarifs, contact et album « Un mariage à l'argentique ».
+   Fond clair, sable, doré et vert sapin ; Cormorant Garamond pour les titres, Montserrat pour le texte. */
+@font-face{font-family:'Montserrat';font-style:normal;font-weight:300;font-display:swap;src:url(../fonts/Montserrat-latin-0.woff2) format('woff2')}
+.instants-de-vie-page{
+ --fond:#fdfbf7;--creme:#f3ebdf;--sable:#e3d1b9;--or:#c48f56;--brun:#865724;--encre:#1f1a12;--vert:#1d3a2c;
+ --bg:var(--fond);--ink:var(--encre);--muted:#5c5145;--line:#0000001a;--accent:var(--brun);--paper:var(--fond);
+ --titre:'Cormorant Garamond',Georgia,serif;--marge:7.4vw;
+ font-weight:300;font-size:.95rem;line-height:1.8;color:#2f2823;overflow-x:clip}
+html:has(.instants-de-vie-page){background:#fdfbf7}
+.instants-de-vie-page :is(h1,h2){font-family:var(--titre);font-weight:300;line-height:1.1;letter-spacing:-.02em;color:var(--encre);overflow-wrap:break-word;text-wrap:balance}
+.instants-de-vie-page h2{font-size:clamp(2.3rem,4vw,4.1rem)}
+.instants-de-vie-page :is(h1,h2) em{color:#a56f33}
+.instants-de-vie-page p{text-wrap:pretty}
+.instants-de-vie-page :is(h3,dt){font:500 .9rem/1.5 Montserrat,Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.instants-de-vie-page :focus-visible{outline-color:var(--brun);outline-offset:4px}
+.instants-de-vie-page ::selection{background:var(--sable);color:var(--encre)}
+.instants-de-vie-page figure{margin:0}
+.petit{font-size:.75rem;font-weight:500;letter-spacing:.22em;line-height:1.8;text-transform:uppercase}
+.accent{color:var(--brun)}
+.filet{display:block;width:180px;height:5px;margin:1.7rem auto;background:radial-gradient(circle,var(--or) 2.5px,transparent 3px),linear-gradient(90deg,#d9c5b2 40%,transparent 40% 60%,#d9c5b2 60%) 50%/100% 1px no-repeat}
+.centre{max-width:680px;margin-inline:auto;text-align:center}
+.centre h1{font-size:clamp(3rem,6vw,5.6rem)}
+.instants-de-vie-page .button{max-width:100%;min-height:50px;padding:.8rem min(1.8rem,7vw);overflow-wrap:anywhere;background:transparent;border:1.5px solid var(--or);color:var(--brun);font-size:.75rem;font-weight:500;letter-spacing:.2em;text-transform:uppercase;text-align:center;transition:background-color .2s,color .2s}
+.instants-de-vie-page .button:hover{background:var(--or);color:var(--encre);filter:none}
+
+/* Menu : celui des autres univers ; posé sur la photo d'ouverture de l'accueil. */
+.instants-de-vie-page .site-nav{font-weight:400;transition:background-color .25s,color .25s,border-color .25s}
+.instants-de-vie-page .brand-mark{transition:filter .25s}
+.instants-de-vie-page .logo .brand-copy>span{color:var(--brun);font-weight:500}
+.instants-de-vie-page .nav-links a{font-size:.85rem;font-weight:500}
+.instants-de-vie-page .nav-links a[aria-current=page]:not(.nav-contact){text-decoration:underline;text-underline-offset:.45em}
+.instants-de-vie-page .nav-links .nav-contact{border-color:var(--or);transition:background-color .2s,color .2s}
+.instants-de-vie-page .nav-links .nav-contact:is(:hover,[aria-current=page]){background:var(--or);color:var(--encre);text-decoration:none}
+.js .instants-de-vie-page:has(.life-home) .site-nav{position:fixed;inset:0 0 auto}
+.js .instants-de-vie-page:has(.life-home) .site-nav:not(.scrolled,.menu-open){background:transparent;border-color:transparent;color:#fff}
+.js .instants-de-vie-page:has(.life-home) .site-nav:not(.scrolled,.menu-open) .brand-mark{filter:invert(1)}
+.js .instants-de-vie-page:has(.life-home) .site-nav:not(.scrolled,.menu-open) .brand-copy strong{color:#fff}
+.js .instants-de-vie-page:has(.life-home) .site-nav:not(.scrolled,.menu-open) .brand-copy>span{color:var(--sable)}
+.js .instants-de-vie-page:has(.life-home) .site-nav:not(.scrolled,.menu-open) .nav-contact:not(:hover){border-color:var(--sable)}
+.js .instants-de-vie-page:has(.life-home) .site-nav:not(.scrolled,.menu-open) .menu-toggle{color:#fff;border-color:currentColor}
+
+/* Accueil */
+.life-hero{position:relative;height:100svh;min-height:420px;display:grid;place-items:center;overflow:hidden;background:#3a3a30}
+.life-hero-image{position:absolute;inset:0}
+.life-hero-image img{width:100%;height:100%;object-fit:cover;object-position:45% 20%;filter:brightness(.74)}
+.life-hero-image::after{content:"";position:absolute;inset:0 0 auto;height:11rem;background:linear-gradient(#000a,transparent)}
+.life-hero-heading{position:relative;max-width:100%;padding:0 1rem;text-align:center;color:#fff;font:400 max(min(2.7rem,11vw),min(5.6vw,12vh,5.6rem))/1.2 var(--titre);letter-spacing:.15em;text-indent:.15em;text-transform:uppercase;text-shadow:0 0 30px #0006}
+.titre{display:grid;grid-template-columns:minmax(0,1fr) 58vw;align-items:center;padding:8vw 0}
+.titre-photo img{display:block;width:100%;height:auto}
+.titre-copy{position:relative;min-width:0;overflow-wrap:anywhere;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:1rem 2rem;text-align:center}
+.titre-copy>*{max-width:100%}
+.titre-copy .filet{margin:1.9rem 0}
+.titre h1{margin-top:1.6rem;font-size:clamp(2.4rem,3.6vw,3.7rem)}
+.titre h1 em{display:block}
+.titre-copy .accent{margin-top:1rem}
+.travail{display:grid;grid-template-columns:1.02fr 1fr;gap:6vw;align-items:center;padding:1vw var(--marge) 7.3vw}
+.duo{position:relative;height:41vw}
+.duo img{position:absolute;object-fit:cover}
+.duo img:first-child{width:29.5vw;height:33vw;object-position:50% 20%}
+.duo img:last-child{left:15.7vw;top:12.3vw;width:23.5vw;height:28vw;border:6px solid var(--fond);box-shadow:0 20px 60px #0000001f}
+.etapes{list-style:none;counter-reset:etape;margin:3.4vw 0 0;padding:0}
+.etapes li{counter-increment:etape;display:grid;grid-template-columns:52px 1fr;margin-bottom:1.6rem;padding-bottom:1.6rem;border-bottom:1px solid #1d3a2c26}
+.etapes li:last-child{margin:0}
+.etapes li::before{content:counter(etape,decimal-leading-zero);font:italic 500 1.15rem/1.4 var(--titre);color:var(--brun)}
+
+/* Les tirages, un par un */
+.tirages{--h:min(56vh,44vw);padding:3.2rem 0 3rem;background:var(--vert);color:#fdfbf7;text-align:center}
+.instants-de-vie-page .tirages h2{margin:0 1rem 2rem;color:#fdfbf7;font-size:clamp(2.1rem,3.4vw,3.2rem)}
+.instants-de-vie-page :is(.tirages,.compris,.date) h2 em{color:var(--sable)}
+.instants-de-vie-page :is(.tirages,.compris,.date,.site-footer) :focus-visible{outline-color:#fff}
+.scene{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+.scene-photos{grid-column:2;width:min(76vw,calc(var(--h)*1.72 + 24px));height:calc(var(--h) + 24px);display:flex;align-items:center;gap:16px;overflow-x:auto}
+.scene-photos figure{flex:none;width:calc(var(--h)*var(--r) + 24px);max-width:100%}
+.scene-photos img,.tirage img{width:100%;height:auto;padding:12px;background:#fffdf8;box-shadow:0 18px 45px #0007}
+.scene.is-ready .scene-photos{justify-content:center;overflow:visible}
+.scene.is-ready figure{animation:tirage .5s ease}
+@keyframes tirage{from{opacity:0}}
+.scene:not(.is-ready) .scene-bouton{visibility:hidden}
+.scene-bouton{justify-self:center;display:grid;place-items:center;width:56px;height:56px;padding:0;border:1px solid #e3d1b980;border-radius:50%;background:none;color:var(--sable);transition:background-color .2s,color .2s}
+.scene-bouton:hover{background:var(--sable);color:var(--vert)}
+.lien-album{display:inline-block;margin-top:1.8rem;padding-bottom:.1rem;border-bottom:1px solid var(--sable);font:400 1.4rem/1.3 var(--titre);text-decoration:none}
+.lien-album:hover{color:var(--sable)}
+
+.prestations{padding:9vw var(--marge) 4vw}
+.instants-de-vie-page .prestations h2{margin:.6rem 0 1rem;font-size:clamp(2.3rem,3.1vw,3.2rem)}
+.cartes{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin:3.6vw 0 2rem}
+.cartes a{position:relative;aspect-ratio:395/500;overflow:hidden;color:#fff;text-decoration:none}
+.cartes img{width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.cartes a:hover img{transform:scale(1.03)}
+.carte-texte{position:absolute;inset:50% 0 0;display:flex;flex-direction:column;justify-content:flex-end;padding:28px;background:linear-gradient(transparent,#17130dd9);font-weight:400}
+.carte-texte strong{margin-bottom:.4rem;font:400 2.4rem/1.1 var(--titre)}
+.prestations-suite{text-align:center}
+.prestations-suite a{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:.5em}
+.bapteme-lien{margin-top:1rem;text-align:center}
+.bapteme-lien a{display:inline-flex;align-items:center;gap:10px;min-height:44px}
+.album-lock{display:inline-flex}
+.moi{display:grid;grid-template-columns:34vw minmax(0,1fr);gap:7vw;align-items:center;padding:6vw var(--marge)}
+.moi figure{margin:0}
+.moi img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 25%;border:min(14px,1.6vw) solid #fff;box-shadow:0 20px 60px #0000002e}
+.moi>div{max-width:620px}
+.instants-de-vie-page .moi h2{font-size:clamp(2.8rem,5vw,6rem);line-height:1.05}
+.moi p{margin:1.4rem 0 0;font-size:clamp(1rem,1.05vw,1.25rem)}
+.moi .moi-phrase{margin-top:2rem;font:400 clamp(1.45rem,1.9vw,2.1rem)/1.45 var(--titre);font-variant-numeric:lining-nums;color:var(--brun)}
+.moi-liens{display:flex;flex-wrap:wrap;gap:12px;margin-top:2.4rem}
+.instants-de-vie-page .moi .button:not(.moi-instagram){background:var(--or);color:var(--encre)}
+.messe{display:grid;grid-template-columns:27.7vw 1fr 27.5vw;align-items:center;background:var(--creme)}
+.messe-photo img{width:100%;height:26vw;min-height:340px;object-fit:cover;object-position:50% 42%}
+.messe-copy{padding:3.4vw}
+.phrase{margin-top:1.2rem;font:italic 400 clamp(1.6rem,2.1vw,2.2rem)/1.4 var(--titre);color:var(--encre)}
+.messe-liens{list-style:none;margin:0;padding:3vw 2.6vw}
+.messe-liens a{display:flex;align-items:center;min-height:48px;border-bottom:1px solid #0000001f;text-decoration:none}
+.messe-liens a:hover{color:var(--brun)}
+.messe-liens li:last-child a{margin-top:1.2rem;padding:0 1.1rem;border:0;background:var(--or);color:var(--encre)}
+.messe-liens li:last-child a:hover{background:var(--sable);color:var(--encre)}
+
+
+/* Ordinateur et tablette : le titre sous les visages */
+@media(min-width:761px){.life-hero-heading{align-self:end;padding-bottom:9vh}}
+
+/* Ordinateur et tablette : le titre à gauche, la photo entière jusqu’au bord droit */
+@media(min-width:761px){
+ .titre-copy{align-items:flex-start;padding:0 3vw 0 var(--marge);text-align:left}
+ .titre h1{font-size:clamp(2.6rem,4.7vw,6.4rem);line-height:1.02}
+ .titre-copy .filet{width:90px;height:1px;margin:2.2vw 0;background:var(--or)}
+}
+
+/* Bas de page vert : date, liens */
+.date{padding:3.4rem 1rem;background:var(--vert);color:#fdfbf7;text-align:center;border-top:1px solid #fff2}
+.date .accent{color:var(--sable)}
+.instants-de-vie-page .date h2{margin:.5rem 0 1.4rem;color:#fdfbf7;font-size:clamp(2.1rem,3vw,2.8rem)}
+.date form{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-bottom:1rem}
+.date form>:is(input:not([type=hidden]),button){width:auto;height:50px;padding:0 1.4rem;border:1px solid #ffffff80;border-radius:0;background:#ffffff14;color:#fdfbf7;font:500 .9rem Montserrat,Arial,sans-serif;color-scheme:dark}
+.date form>button[type=submit]{background:var(--sable);border-color:var(--sable);color:var(--encre);font-size:.75rem;letter-spacing:.18em;text-transform:uppercase}
+.date form>button[type=submit]:hover{background:#fff}
+.instants-de-vie-page .pied{padding:3.2rem var(--marge) 2.2rem;border-top:1px solid #fff2;background:var(--vert);color:#fdfbf7;text-align:center;font-size:.9rem}
+.pied p{margin:0}
+.pied .pied-nom{margin-bottom:.4rem;font:400 2rem/1.2 var(--titre)}
+.pied-liens{display:flex;flex-wrap:wrap;justify-content:center;gap:0 2rem;margin:1.2rem 0}
+.instants-de-vie-page .pied a{display:inline-flex;align-items:center;min-height:44px;color:#fdfbf7;text-decoration:none}
+.instants-de-vie-page .pied a:hover{text-decoration:underline;text-underline-offset:.35em}
+.pied .pied-fin{font-size:.8rem}
+
+/* Tarifs */
+.bandeau{position:relative;display:grid;place-items:center;height:min(58svh,560px);min-height:300px;overflow:hidden;background:#3a3a30}
+.bandeau img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 62%;filter:brightness(.66)}
+.instants-de-vie-page .bandeau h1{position:relative;color:#fff;font-weight:400;font-size:clamp(3rem,6.4vw,6rem);text-shadow:0 0 30px #0006}
+.sommaire{display:flex;justify-content:center;flex-wrap:wrap;gap:0 3vw;padding:1rem 1.25rem;background:var(--creme);color:var(--brun)}
+.sommaire a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
+.sommaire a:hover{text-decoration:underline}
+.formules{padding:7vw var(--marge)}
+.life-price-list,.autres-liste{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:3.6vw}
+.life-price-row,.autres-liste article{display:flex;flex-direction:column;align-items:center;padding:2.6rem clamp(1rem,2.2vw,2.4rem);border:1px solid var(--sable);background:#fff;text-align:center;scroll-margin-top:110px}
+.instants-de-vie-page :is(.life-price-row,.autres-liste) h3{font:400 2.1rem/1.15 var(--titre);letter-spacing:0;text-transform:none}
+.prix{font:400 clamp(2.8rem,4.4vw,4.2rem)/1.2 var(--titre);font-variant-numeric:lining-nums;color:var(--brun);white-space:nowrap}
+.prix small{display:block;margin-top:.8rem;font:500 .9rem/1.4 Montserrat,Arial,sans-serif;letter-spacing:.04em}
+.formule-detail{max-width:30ch;margin-top:.4rem}
+.formule-detail strong{display:block;font-weight:500}
+.moments{align-self:stretch;list-style:none;margin:1.6rem 0 2rem;padding:0;text-align:left}
+.moments li{display:flex;gap:12px;padding:.6rem 0;border-top:1px solid #0000001a;line-height:1.5}
+.moments li::before{content:"✓";width:1em;flex:none;color:var(--brun);font-weight:600}
+.compris-oui{font-weight:500}
+.compris-non{color:#756a5d}
+.moments .compris-non::before{content:"–";color:inherit}
+.life-price-row .button,.autres-liste .button{margin-top:auto}
+.compris{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:6vw;padding:6vw var(--marge);background:var(--vert);color:#fdfbf7}
+.instants-de-vie-page .compris h2{color:#fdfbf7}
+.compris h2 em{display:block}
+.compris dl{margin:0}
+.compris dl div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:.3rem 2rem;padding:1.3rem 0;border-top:1px solid #ffffff2e}
+.compris dl div:last-child{border-bottom:1px solid #ffffff2e}
+.instants-de-vie-page .compris dt{color:var(--sable);font-size:.82rem}
+.compris dd{margin:0}
+.bapteme{padding-block:8vw}
+.bapteme .duo img:last-child{object-position:35% 50%}
+.bapteme p:not(.prix){max-width:44ch;margin-bottom:2rem}
+.autres{padding:7vw var(--marge);background:var(--creme)}
+.autres-liste article p:not(.prix){max-width:28ch;margin:.4rem 0 1.8rem}
+.autres-suite{margin-top:2.6rem;text-align:center}
+.autres-suite a{font-weight:500}
+
+/* Contact */
+.life-contact-page{padding:clamp(3rem,5vw,5.5rem) var(--marge) 7vw}
+.contact-corps{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:6vw;align-items:start;margin-top:4vw}
+.instants-de-vie-page #contact-form{min-width:0;padding:clamp(1.4rem,3vw,3rem);border:1px solid var(--sable);background:#fff}
+.instants-de-vie-page #contact-form label{font-weight:500}
+.instants-de-vie-page #contact-form :is(input,select,textarea){border:1px solid #a08a70;background-color:var(--fond);font-weight:400}
+.instants-de-vie-page #contact-form :is(input,select){height:52px}
+.instants-de-vie-page #contact-form :is(input,select,textarea):focus{border-color:var(--brun);outline:1px solid var(--brun);outline-offset:0}
+.instants-de-vie-page #contact-form ::placeholder{color:#6d6255;opacity:1}
+.instants-de-vie-page #contact-form .button{min-width:min(100%,240px);background:var(--or);color:var(--encre)}
+.instants-de-vie-page #contact-form .button:hover{background:var(--sable)}
+.instants-de-vie-page :is(.form-note,.form-email){font-weight:400}
+.life-project-row:has(#wedding-offer-group[hidden]){grid-template-columns:1fr}
+.contact-cote h2{margin:2.6rem 0 0;font-size:2.4rem!important}
+.contact-cote .etapes{margin-top:1.6rem}
+.tirage img{box-shadow:0 14px 36px #0003}
+
+/* Album */
+.album-mariage-header{max-width:720px;margin:0 auto;padding:clamp(3rem,6vw,6rem) 1.25rem clamp(2.4rem,4vw,4rem);text-align:center}
+.album-mariage-header h1{font-size:clamp(2.8rem,5.4vw,5rem)}
+.album-mariage-header .gallery-description{margin:0 auto}
+.album-mariage-header .gallery-meta{font-weight:400}
+.album-mariage .photo-grid{--gallery-gap:14px;margin:0 var(--marge) 5vw}
+.album-mariage .photo-grid li{background:var(--creme)}
+.album-mariage .gallery-end{justify-content:center;gap:12px 28px;padding:0 1.25rem 6vw;font-size:.9rem;font-weight:400}
+.instants-de-vie-page .album-access-dialog{background:var(--fond);color:var(--encre)}
+
+@media(max-width:1000px){
+ .life-price-list,.autres-liste{grid-template-columns:minmax(0,560px);justify-content:center}
+ .contact-corps{grid-template-columns:1fr;gap:3.5rem}
+ .contact-cote{display:grid;grid-template-columns:1fr 1fr;gap:0 5vw;align-items:start}
+ .contact-cote figure{grid-row:1/3}.contact-cote h2{margin:0}
+ .messe{grid-template-columns:1fr 1.2fr}.messe-photo{grid-row:1/3;height:100%}.messe-photo img{height:100%}
+ .messe-liens{padding:0 3.4vw 2.4rem}
+}
+@media(max-width:760px){
+ .instants-de-vie-page{--marge:1.25rem}
+ .life-hero-image img{object-position:50% 20%}
+ .titre{display:block;padding:4rem 0;overflow-x:clip}
+ .titre-photo{display:none}
+ .titre-copy{min-height:0;margin:0 min(1.5rem,6vw);padding:1rem 0}
+ .travail{grid-template-columns:minmax(0,1fr);gap:2.6rem;padding-block:2rem 4rem}
+ .duo{height:112vw}
+ .duo img:first-child{width:64vw;height:76vw}
+ .duo img:last-child{left:auto;right:0;top:44vw;width:58vw;height:66vw}
+ .etapes{margin-top:2rem}
+ .moi{grid-template-columns:minmax(0,1fr);gap:2.6rem;padding:3.6rem var(--marge) 4rem}
+ .moi figure{width:78vw;margin:auto}
+ .tirages{--h:min(84vw,60vh);padding:2.8rem 0}
+ .instants-de-vie-page .tirages h2{margin-bottom:1.4rem}
+ .scene{grid-template-columns:1fr 1fr;gap:1.1rem 14px}
+ .scene-photos{grid-column:1/-1;grid-row:1;width:auto;margin:0 1.25rem}
+ .scene-photos img,.tirage img{padding:8px}
+ .scene-bouton{width:48px;height:48px;justify-self:end}
+ .scene-bouton:last-child{justify-self:start}
+ .prestations{padding-block:5rem 2rem}
+ .cartes{grid-template-columns:minmax(0,1fr);margin-top:2rem}
+ .messe{grid-template-columns:minmax(0,1fr)}
+ .messe-photo{grid-row:auto}.messe-photo img{height:auto;min-height:0;aspect-ratio:4/3}
+ .messe-copy{padding:2.5rem 1.25rem 1.5rem}.messe-liens{padding:0 1.25rem 2.5rem}
+ .date form>:is(input:not([type=hidden]),button){padding-inline:.9rem}
+ .formules,.autres{padding-block:4rem}
+ .life-price-list,.autres-liste{margin-top:2.4rem}
+ .compris{grid-template-columns:minmax(0,1fr);gap:2rem;padding-block:4rem}
+ .compris dl div{grid-template-columns:minmax(0,1fr)}
+ .bapteme{padding-block:4rem}
+ .contact-corps{margin-top:2.4rem}
+ .contact-cote{display:block}.contact-cote h2{margin-top:2.4rem}
+ .life-contact-page{padding-bottom:4rem}
+ .album-mariage .photo-grid{--gallery-columns:1;--gallery-gap:10px;margin:0 0 3rem}
+ .album-mariage .gallery-end{padding-bottom:4rem}
+}

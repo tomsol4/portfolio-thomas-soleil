@@ -162,7 +162,7 @@ class AlbumAccess(unittest.TestCase):
                 assert not errors, errors
 
     def test_wedding_list_asks_for_the_password(self):
-        """Les deux liens du baptême demandent le mot de passe ; le bouton Précédent referme la fenêtre ;
+        """Le lien du baptême demande le mot de passe ; le bouton Précédent referme la fenêtre ;
         ensuite, l'onglet rouvre l'album sans le redemander."""
         wedding = next((a for a in self.albums if a['id'] == 'bapteme'), None)
         if not (wedding and has_password('bapteme')):
@@ -173,7 +173,7 @@ class AlbumAccess(unittest.TestCase):
                 context, page = self.new_page(width, errors)
                 page.goto(self.base + 'instants-de-vie/index.html#reportages')
                 listing = page.url
-                button = page.locator('.life-story-open[href="../albums/bapteme.html"]')
+                button = page.locator('.bapteme-lien a[href="../albums/bapteme.html"]')
                 button.click()
                 expect(page.locator('#album-access-dialog')).to_be_visible()
                 expect(page.locator('#album-access-title')).to_have_text(wedding['title'])

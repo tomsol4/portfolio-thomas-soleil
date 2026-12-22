@@ -1,9 +1,9 @@
 {
-  "_aide": "Tous les prix affichés sur le site, en euros. Changer un prix ici, puis relancer python scripts/build.py : les pages, le formulaire de contact et les informations données à Google suivent.",
+  "_aide": "Tous les prix affichés sur le site, en euros. Changer un prix ici, puis relancer python scripts/build.py : les pages, le formulaire de contact et les informations données à Google suivent. Pour le baptême, c'est un prix de départ : le site écrit « à partir de ».",
   "mariage_ceremonie": 500,
   "mariage_demi_journee": 750,
   "mariage_journee": 1000,
-  "bapteme": 250,
+  "bapteme": 100,
   "fiancailles": 300,
   "seance_couple": 100,
   "seance_famille": 100

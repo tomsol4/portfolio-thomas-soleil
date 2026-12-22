@@ -16,6 +16,15 @@
     let opener = null, touch = null;
     let previousOverflow = '';
     let resizeFrame = 0;
+    // Une photo ouverte ajoute une étape à l'historique : le bouton « retour » du téléphone ferme la photo au lieu de
+    // quitter l'album ; fermer la photo autrement (croix, Échap) retire cette étape.
+    let historyStep = 0;
+    window.addEventListener('popstate', () => {
+        if (historyStep && dialog.open && history.state?.lightbox !== historyStep) {
+            historyStep = 0;
+            dialog.close();
+        }
+    });
     function viewerSizes(link) {
         if (!concert) return '(max-width: 760px) calc(100vw - 24px), calc(100vw - 160px)';
         const thumbnail = link.querySelector('img');
@@ -103,6 +112,11 @@
         previousOverflow = document.body.style.overflow;
         dialog.showModal();
         document.body.style.overflow = 'hidden';
+        try {
+            const step = Date.now();
+            history.pushState({ ...(history.state || {}), lightbox: step }, '');
+            historyStep = step;
+        } catch (_) { historyStep = 0; }
         show(photos.indexOf(link));
         close.focus();
     });
@@ -135,6 +149,11 @@
         cancelAnimationFrame(resizeFrame);
         document.body.style.overflow = previousOverflow;
         if (opener) opener.focus({ preventScroll: true });
+        if (historyStep && history.state?.lightbox === historyStep) {
+            historyStep = 0;
+            history.back();
+        }
+        historyStep = 0;
     });
     if (concert) window.addEventListener('resize', () => {
         cancelAnimationFrame(resizeFrame);

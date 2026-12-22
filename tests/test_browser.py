@@ -28,7 +28,7 @@ PAGES = ['index.html', 'rugby/index.html', 'rugby/contact.html', 'rugby/tarifs.h
 WIDTHS = [320, 390, 768, 1440]
 ENDPOINT = 'https://formspree.io/f/xblwgnop'
 CORS = {'Access-Control-Allow-Origin': '*'}
-PHOTOS_TO_LOAD = '.home-door img,.life-hero-image img, .life-stories img, #presentation img, .concert-reportages img'
+PHOTOS_TO_LOAD = '.home-door img,.life-hero-image img, .scene-photos figure:not([hidden]) img, #presentation img, .concert-reportages img'
 
 
 def wait_until_loaded(page, photo):
@@ -192,17 +192,13 @@ class BrowserTests(unittest.TestCase):
         page.locator('#navigation .portal-link').first.hover()
         page.wait_for_timeout(700)
         assert page.evaluate(sport_is_widest), 'La porte survolée reste ouverte quand la souris s’en va'
-        # Liens du bandeau : Instagram, « À propos » puis « Me contacter ».
+        # Liens du bandeau : Instagram et « À propos » ; le formulaire de contact suit la présentation.
         instagram = page.locator('#navigation .portal-instagram')
         expect(instagram).to_have_accessible_name(re.compile('Instagram'))
         assert min(instagram.bounding_box()[side] for side in ('width', 'height')) >= 44, 'L’icône Instagram est facile à toucher'
         page.locator('#navigation a[href="#a-propos"]').click()
         page.wait_for_function('Math.abs(document.getElementById("a-propos").getBoundingClientRect().top) <= 2')
-        page.locator('#a-propos .button').click()
-        # Le contact est en haut de l'écran, ou la page est au bout (contact et pied de page tiennent dans l'écran).
-        page.wait_for_function('Math.abs(document.getElementById("contact").getBoundingClientRect().top) <= 2'
-                               ' || scrollY + innerHeight >= document.documentElement.scrollHeight - 2')
-        assert page.locator('#contact h2').bounding_box()['y'] >= 0, 'Le titre du contact se voit'
+        expect(page.locator('#a-propos .button')).to_have_count(0)
         expect(page.locator('#contact form')).to_have_attribute('method', 'POST')
         page.evaluate('scrollTo({top: 0, behavior: "instant"})')
         # Les quatre photos sont chargées ; chaque porte mène à une page qui existe.
@@ -233,8 +229,11 @@ class BrowserTests(unittest.TestCase):
         expect(page.locator('#project')).to_have_value('sport')
         expect(page.locator('#wedding-offer-group')).to_be_hidden()
         page.set_viewport_size({'width': 390, 'height': 844})
+        # « Accueil » ramène au début de l'univers ; le logo, à la page principale.
         page.locator('.menu-toggle').click()
         page.locator('#navigation a').filter(has_text='Accueil').click()
+        page.wait_for_url('**/rugby/index.html')
+        page.locator('.logo').click()
         page.wait_for_url('**/index.html#haut')
         assert page.evaluate('scrollY') <= 1, 'Le retour montre le haut de l’accueil'
 
@@ -254,9 +253,7 @@ class BrowserTests(unittest.TestCase):
                 page.locator('.photo-link').first.click()
                 expect(page.get_by_role('dialog')).to_be_visible()
                 page.keyboard.press('Escape')
-                if page.locator('.menu-toggle').is_visible():
-                    page.locator('.menu-toggle').click()
-                page.locator('#navigation a[href$="index.html#haut"]').click()
+                page.locator('.logo').click()
                 page.wait_for_url('**/index.html#haut')
                 assert page.evaluate('scrollY') <= 1, destination
 
@@ -295,7 +292,7 @@ class BrowserTests(unittest.TestCase):
         page.locator('.art-return').click()
         page.wait_for_url('**/regards/index.html#serie-' + self.art_albums[1]['id'])
         shown(1)
-        page.locator('.art-return').click()
+        page.locator('.art-logo').click()
         page.wait_for_url('**/index.html#haut')
         assert page.evaluate('scrollY') <= 1, 'Le retour montre le haut de l’accueil'
 
@@ -450,7 +447,7 @@ class BrowserTests(unittest.TestCase):
         page.wait_for_timeout(100)
         assert len(held) == 1, 'Un seul envoi, même en cliquant deux fois'
         held[0].fulfill(status=200, headers=CORS, content_type='application/json', body='{"ok":true}')
-        expect(page.locator('#form-status')).to_contain_text('bien été envoyé')
+        expect(page.locator('#form-status')).to_contain_text('Je vous réponds sous 48 h')
         expect(page.locator('#message')).to_have_value('')
 
     def test_contact_form_keeps_recent_edits(self):
@@ -498,7 +495,8 @@ class BrowserTests(unittest.TestCase):
                     page.evaluate('document.documentElement.style.fontSize="200%"')
                     page.evaluate('document.fonts.ready')
                     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'), (path, width, 'le texte à 200 % déborde')
-                    selector = '.home-door-label, .site-nav' if path == 'index.html' else '.life-hero-heading'
+                    selector = '.home-door-label, .site-nav' if path == 'index.html' else '.life-hero-heading, .titre-copy h1'
+                    assert page.locator(selector).count(), (path, 'titre introuvable')
                     for element in page.locator(selector).all():
                         assert element.evaluate('''el => {
                             const bounds = el.getBoundingClientRect();

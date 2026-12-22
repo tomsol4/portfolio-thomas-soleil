@@ -5,7 +5,9 @@
 .art-links{display:flex;align-items:center;gap:12px}
 .art-visit-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 18px;border:1px solid var(--ink);text-decoration:none;font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;flex-shrink:0;transition:background .2s,color .2s}.art-visit-link:hover{background:var(--ink);color:var(--bg)}
 .art-navigation-exhibition{border-bottom-color:transparent}.art-navigation-exhibition .art-shop-link{border-color:transparent}.art-navigation-exhibition .art-shop-link:hover{text-decoration:underline}
-.art-logo img{width:auto;height:70px}.art-logo:hover{opacity:.7}
+.art-footer{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:0 10px;padding:6px 20px 14px;font-size:.75rem;color:var(--muted)}.art-footer a{display:inline-flex;align-items:center;min-height:44px;color:inherit;text-decoration:none}.art-footer a:hover{color:var(--ink);text-decoration:underline}
+.art-home{display:flex;align-items:center;gap:16px;flex-shrink:0}.art-logo{display:flex;align-items:center;flex-shrink:0}
+.art-logo img{width:auto;height:70px}.art-logo:hover{opacity:.7}.art-return:hover span{text-decoration:underline}
 .regards-page:has(.art-showcase){min-height:100dvh}.art-showcase{height:100vh;height:100dvh;min-height:0;flex:0 0 auto;padding-top:103px}
 .art-carousel{position:relative;height:100%;min-height:0}.art-slides{display:flex;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:thin}
 .art-slide{margin:0;flex:0 0 100%;min-width:0;min-height:0;height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:16px;padding:12px 80px 20px;scroll-snap-align:start;scroll-snap-stop:always}
@@ -16,5 +18,5 @@
 .art-announcement{top:0;left:0}
 .art-gallery{padding-top:100px}.art-gallery-header{padding-block:20px 44px;text-align:center}.art-gallery-header h1{font:400 clamp(1.6rem,3vw,2.6rem)/1.2 "Cormorant Garamond",Georgia,serif}.art-gallery .gallery-end{justify-content:center}
 @media(max-width:760px){.art-navigation{min-height:84px;padding:8px 16px;gap:12px}.art-return{height:68px}.art-logo img{height:60px}.art-shop-link{padding-inline:12px;font-size:.75rem}.art-showcase{padding-top:85px}.art-slide{padding:8px 0;gap:12px}.art-slide figcaption{display:flex;align-items:center;justify-content:center;min-height:48px;padding-inline:68px}.art-slide figcaption>a{gap:12px;flex-wrap:wrap}.art-series-title{font-size:1.3rem}.art-controls button{top:auto;bottom:8px;transform:none}.art-prev{left:16px}.art-next{right:16px}.art-gallery{padding-top:100px}.art-gallery-header{padding-bottom:30px}}
-@media(max-width:380px){.art-return{gap:8px}.art-logo img{height:52px}.art-shop-link{gap:8px;padding-inline:10px}.art-visit-link{padding-inline:11px;letter-spacing:.06em}}
+@media(max-width:380px){.art-home{gap:10px}.art-return{gap:8px}.art-logo img{height:52px}.art-shop-link{gap:8px;padding-inline:10px}.art-visit-link{padding-inline:11px;letter-spacing:.06em}}
 @media(max-height:520px) and (min-width:761px){.art-slide{padding-block:8px 12px;gap:8px}}

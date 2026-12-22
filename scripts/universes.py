@@ -9,11 +9,11 @@ import json
 from pathlib import Path
 import re
 from urllib.parse import quote
-from site_metadata import structured_data, public_url, offers, BASE, INSTAGRAM
+from site_metadata import structured_data, public_url, offers, BASE, INSTAGRAM, PHOTO_DESCRIPTIONS
 from prints import build_prints, PRINTS_ONLINE
 from album_access import lock_badge, locked_link, access_dialog
 from contact_form import contact_aside, contact_form, contact_page, home_contact, LIFE_PROJECTS
-from prices import PRICES, WEDDING_FROM, euros
+from prices import PRICES, WEDDING_FORMULAS, WEDDING_FROM, euros
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGE_PHOTOS = json.loads((ROOT / 'data/photos-des-pages.json').read_text(encoding='utf-8'))
@@ -22,17 +22,21 @@ LOGO = 'images/logo-small.webp'
 
 # Menu de chaque univers, après « Accueil ». « site » : les pages hors univers (mentions légales, page introuvable).
 UNIVERSE_LINKS = {
-    'rugby': [('rugby/index.html#reportages', 'Reportages'), ('rugby/index.html#presentation', 'À propos'),
+    'rugby': [('rugby/index.html#reportages', 'Photos'), ('rugby/index.html#presentation', 'À propos'),
               ('rugby/tarifs.html', 'Tarifs'), ('rugby/contact.html', 'Contact')],
     'instants-de-vie': [('instants-de-vie/index.html#reportages', 'Photos'), ('instants-de-vie/index.html#presentation', 'À propos'),
                         ('instants-de-vie/prestations.html', 'Tarifs'), ('instants-de-vie/contact.html', 'Contact')],
-    'concerts': [('concerts/index.html#reportages', 'Reportages'), ('concerts/index.html#presentation', 'À propos'),
+    'concerts': [('concerts/index.html#reportages', 'Photos'), ('concerts/index.html#presentation', 'À propos'),
                  ('concerts/contact.html', 'Contact')],
     'site': [('index.html#a-propos', 'À propos'), ('index.html#contact', 'Contact')],
 }
 UNIVERSE_LABELS = {'rugby': 'Sport', 'instants-de-vie': 'Mariage &amp; événements', 'concerts': 'Concerts'}
 THEME_COLORS = {'portal': '#000000', 'rugby': '#0b1622', 'instants-de-vie': '#f6f1e9', 'concerts': '#1b1013',
                 'regards': '#f5f4f1', 'site': '#f3f0e9'}
+# Pages habillées par css/mariage.css. L'album de baptême, protégé, garde css/instants-de-vie.css.
+WEDDING_PAGES = {'instants-de-vie/index.html', 'instants-de-vie/prestations.html', 'instants-de-vie/contact.html',
+                 'albums/mariage.html'}
+WEDDING_THEME = '#fdfbf7'
 INSTAGRAM_ICON = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" '
                   'stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" '
                   'aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5"/>'
@@ -40,16 +44,19 @@ INSTAGRAM_ICON = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" w
 
 
 def standard_navigation(universe, path, prefix):
-    """Menu d'un univers ou d'une page hors univers : logo, liens et bouton du menu sur téléphone."""
-    links = [('index.html#haut', 'Accueil'), *UNIVERSE_LINKS[universe]]
+    """Menu d'un univers ou d'une page hors univers : logo, liens et bouton du menu sur téléphone.
+
+    Le logo ramène toujours à la page principale ; « Accueil » ramène au début de l'univers où l'on est (à la page
+    principale pour les pages hors univers)."""
+    section_home = 'index.html#haut' if universe == 'site' else universe + '/index.html'
+    links = [(section_home, 'Accueil'), *UNIVERSE_LINKS[universe]]
     nav = '\n'.join(f'<a href="{prefix}{href}"' + (' class="nav-contact"' if label == 'Contact' else '') +
                     (' aria-current="page"' if href == path else '') + f'>{label}</a>' for href, label in links)
-    home = prefix + ('index.html#haut' if universe == 'site' else universe + '/index.html')
-    name = '' if universe == 'instants-de-vie' else '<strong>Thomas Soleil</strong>'
+    label = 'Mariage' if path in WEDDING_PAGES else UNIVERSE_LABELS.get(universe, 'Photographe')
     brand = (f'<img class="brand-mark" src="{prefix}{LOGO}" width="56" height="56" alt="">'
-             f'<span class="brand-copy">{name}<span>{UNIVERSE_LABELS.get(universe, "Photographe")}</span></span>')
+             f'<span class="brand-copy"><strong>Thomas Soleil</strong><span>{label}</span></span>')
     return f'''<nav class="site-nav" aria-label="Navigation principale">
-<a class="logo" href="{home}" aria-label="Thomas Soleil — Accueil">{brand}</a>
+<a class="logo" href="{prefix}index.html#haut" aria-label="Thomas Soleil — page principale">{brand}</a>
 <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Ouvrir le menu"><span aria-hidden="true"></span><span aria-hidden="true"></span></button>
 <div class="nav-links" id="navigation">{nav}</div></nav>'''
 
@@ -88,12 +95,11 @@ def gallery_rooms():
 
 
 def art_navigation(path, prefix):
-    """Projets personnels : un retour (vers l'accueil ou vers les projets), le bouton de la visite en 3D
-    et, si la page Tirages est en ligne, son lien."""
+    """Projets personnels : le logo (vers la page principale), « Accueil » (vers le diaporama des projets, ouvert sur
+    la série qu'on quitte), le bouton de la visite en 3D et, si la page Tirages est en ligne, son lien."""
     exhibition, prints = path == 'regards/index.html', path == 'regards/tirages.html'
     album_id = path.removeprefix('albums/').removesuffix('.html') if path.startswith('albums/') else None
-    destination = 'index.html#haut' if exhibition else personal_projects_href(album_id)
-    label = 'Thomas Soleil — Accueil' if exhibition else 'Thomas Soleil — Retour aux projets personnels'
+    current = ' aria-current="page"' if exhibition else ''
     css = 'art-navigation art-navigation-exhibition' if exhibition else 'art-navigation'
     shop_href = '#demande' if prints else prefix + 'regards/tirages.html'
     shop = (f'<a class="art-shop-link" href="{shop_href}">{"Votre demande" if prints else "Tirages photo"}</a>') if PRINTS_ONLINE else ''
@@ -101,8 +107,10 @@ def art_navigation(path, prefix):
     visit = (f'<a class="art-visit-link" href="{prefix}{GALLERY}{"#" + room if room else ""}">Visite en 3D</a>'
              if (ROOT / GALLERY).is_file() and not prints else '')
     links = f'<div class="art-links">{visit}{shop}</div>' if visit or shop else ''
-    return (f'<nav class="{css}" aria-label="Navigation principale"><a class="art-return art-logo" href="{prefix}{destination}" '
-            f'aria-label="{label}"><img src="{prefix}{LOGO}" width="56" height="56" alt=""><span>{"Accueil" if exhibition else "Les projets"}</span></a>'
+    return (f'<nav class="{css}" aria-label="Navigation principale"><div class="art-home">'
+            f'<a class="art-logo" href="{prefix}index.html#haut" aria-label="Thomas Soleil — page principale">'
+            f'<img src="{prefix}{LOGO}" width="56" height="56" alt=""></a>'
+            f'<a class="art-return" href="{prefix}{personal_projects_href(album_id)}"{current}><span>Accueil</span></a></div>'
             f'{links}</nav>')
 
 
@@ -113,18 +121,37 @@ def footer(prefix):
             'rel="noopener noreferrer">Instagram<span class="sr-only"> (nouvel onglet)</span></a></div></div></footer>')
 
 
+def wedding_footer(prefix):
+    """Pages mariage : le pied de page vert, le nom et une seule ligne de liens."""
+    life = prefix + 'instants-de-vie/'
+    return (f'<footer class="site-footer pied"><p class="pied-nom">Thomas Soleil</p><p>Photographe de mariage, Toulouse et Castres</p>'
+            f'<div class="pied-liens"><a href="{life}prestations.html">Tarifs</a><a href="{life}contact.html">Contact</a>'
+            f'<a href="{INSTAGRAM}" target="_blank" rel="noopener noreferrer">Instagram<span class="sr-only"> (nouvel onglet)</span></a>'
+            f'<a href="{prefix}mentions.html">Mentions légales</a></div>'
+            f'<p class="pied-fin">© <span id="footer-year">{date.today().year}</span> Thomas Soleil</p></footer>')
+
+
+def art_footer(prefix):
+    """Projets personnels : une seule ligne discrète au lieu du grand pied de page, pour garder l'esprit galerie."""
+    return (f'<footer class="art-footer"><a href="{prefix}index.html#contact">Contact</a><span aria-hidden="true">·</span>'
+            f'<a href="{INSTAGRAM}" target="_blank" rel="noopener noreferrer">Instagram<span class="sr-only"> (nouvel onglet)</span></a>'
+            f'<span aria-hidden="true">·</span><a href="{prefix}mentions.html">Mentions légales</a></footer>')
+
+
 def stylesheets(universe, path, prefix, locked):
     """Feuilles de style de la page, dans l'ordre où elles s'appliquent."""
     names = ['universe-base']
+    if path in WEDDING_PAGES:
+        names += [name for name, used in [('gallery', path.startswith('albums/')), ('contact', path.endswith('contact.html')),
+                                          ('album-access', locked)] if used]
+        return '\n'.join(f'<link rel="stylesheet" href="{prefix}css/{name}.css">' for name in [*names, 'mariage'])
     if universe in ('instants-de-vie', 'concerts', 'regards'):
         names.append('collections')
     names.append(universe)
-    if path in ('rugby/index.html', 'instants-de-vie/index.html', 'concerts/index.html'):
+    if path in ('rugby/index.html', 'concerts/index.html'):
         names.append('presentation')
-    if path.endswith(('/tarifs.html', '/prestations.html')):
+    if path.endswith('/tarifs.html'):
         names.append('tarifs')
-    if path == 'instants-de-vie/prestations.html':
-        names.append('life-services')
     if path.startswith('albums/') or (universe == 'regards' and path != 'regards/index.html'):
         names.append('gallery')
     if path.endswith('contact.html') or universe == 'portal' or path == 'regards/tirages.html':
@@ -143,6 +170,7 @@ def shell(body, title, description, path, universe, prefix='', cover='', scripts
     locked = re.search(r' data-album-locked="([^"]*)"', body)
     if locked:
         scripts = (*scripts, 'album-lock.js')
+    wedding = path in WEDDING_PAGES
     tags = '\n'.join(f'<script src="{prefix}js/{script}" defer></script>' for script in ('main.js', *scripts))
     if universe == 'portal':
         navigation = portal_navigation()
@@ -150,8 +178,10 @@ def shell(body, title, description, path, universe, prefix='', cover='', scripts
         navigation = art_navigation(path, prefix)
     else:
         navigation = standard_navigation(universe, path, prefix)
-    # Les projets personnels n'ont un pied de page que sur la page des tirages.
-    page_footer = '' if universe == 'regards' and path != 'regards/tirages.html' else footer(prefix)
+    # Les projets personnels n'ont qu'une ligne discrète en bas ; le grand pied de page reste pour la page des tirages.
+    page_footer = art_footer(prefix) if universe == 'regards' and path != 'regards/tirages.html' else footer(prefix)
+    if wedding:
+        page_footer = wedding_footer(prefix)
     robots = '<meta name="robots" content="noindex, follow">\n' if noindex else ''
     schema = '' if noindex else structured_data(title, description, url, cover,
                                                 'CollectionPage' if path.startswith('albums/') else 'WebPage', schema_extra)
@@ -160,7 +190,7 @@ def shell(body, title, description, path, universe, prefix='', cover='', scripts
 <html lang="fr"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(title)}</title><meta name="description" content="{escape(description, quote=True)}">
-<meta name="author" content="Thomas Soleil"><meta name="theme-color" content="{THEME_COLORS[universe]}">
+<meta name="author" content="Thomas Soleil"><meta name="theme-color" content="{WEDDING_THEME if wedding else THEME_COLORS[universe]}">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 {robots}<link rel="canonical" href="{url}">
 <link rel="icon" type="image/png" sizes="32x32" href="{prefix}images/favicon-32.png">
@@ -198,7 +228,7 @@ def page_picture(picture, albums, entry, **options):
 
 
 def inline_presentation(universe, picture):
-    template = {'rugby': 'rugby-about.html', 'instants-de-vie': 'life-about.html', 'concerts': 'concerts-about.html'}[universe]
+    template = {'rugby': 'rugby-about.html', 'concerts': 'concerts-about.html'}[universe]
     prefix = '../'
     content = (ROOT / 'templates' / template).read_text(encoding='utf-8')
     content = content.replace('{{PORTRAIT}}', picture('images/portrait.jpg', 'Thomas Soleil, photographe à Toulouse et Castres',
@@ -434,65 +464,107 @@ def services_description():
     couple, family = PRICES['seance_couple'], PRICES['seance_famille']
     sessions = f'Couple et famille : {euros(couple)}' if couple == family else f'Couple : {euros(couple)}. Famille : {euros(family)}'
     return (f'Mariage : {euros(PRICES["mariage_ceremonie"])}, {euros(PRICES["mariage_demi_journee"])} ou {euros(PRICES["mariage_journee"])}. '
-            f'Baptême : {euros(PRICES["bapteme"])}. Fiançailles : {euros(PRICES["fiancailles"])}. {sessions}. '
+            f'Baptême : à partir de {euros(PRICES["bapteme"])}. Fiançailles : {euros(PRICES["fiancailles"])}. {sessions}. '
             'Photos retouchées, livrées dans une galerie privée.')
+
+
+# Moments d'une journée de mariage, et ceux que couvre chaque formule (valeur du formulaire → ancre, durée, précision, moments).
+WEDDING_MOMENTS = ['Préparatifs', 'Cérémonie', 'Sortie', 'Photos de couple', 'Vin d’honneur et photos de groupe', 'Repas', 'Ouverture du bal']
+WEDDING_COVERAGE = {'ceremonie': ('ceremonie', 'Environ 3 h', 'Cérémonie civile et/ou religieuse.', range(1, 4)),
+                    'cocktail': ('demi-journee', 'Environ 6 h', 'Des préparatifs au vin d’honneur.', range(0, 5)),
+                    'complet': ('journee', 'Environ 10 h', 'Des préparatifs à l’ouverture du bal.', range(0, 7))}
+
+
+def wedding_formulas():
+    """Les trois formules côte à côte : le déroulé de la journée, avec les moments couverts cochés."""
+    rows = []
+    for value, name, price in WEDDING_FORMULAS:
+        anchor, duration, summary, covered = WEDDING_COVERAGE[value]
+        moments = ''.join(f'<li class="compris-oui">{moment}</li>' if index in covered else
+                          f'<li class="compris-non">{moment}<span class="sr-only"> : non compris</span></li>'
+                          for index, moment in enumerate(WEDDING_MOMENTS))
+        rows.append(f'<article class="life-price-row" id="{anchor}"><h3>{name}</h3><p class="prix">{euros(price)}</p>'
+                    f'<p class="formule-detail"><strong>{duration}</strong> {summary}</p><ol class="moments">{moments}</ol>'
+                    f'<a class="button" href="contact.html?projet=mariage&amp;offre={value}" '
+                    f'aria-label="Demander un devis pour la formule {name}">Demander un devis</a></article>')
+    return ''.join(rows)
+
+
+def wedding_hero(asset, opening):
+    """Ouverture en plein écran : photo horizontale sur ordinateur, verticale sur téléphone."""
+    def candidates(source, limit):
+        return ', '.join(f'../{quote(path, safe="/")} {width}w' for path, width in source['variants'] if width <= limit)
+    wide, tall = asset(opening['horizontale'], large=True), asset(opening['verticale'], large=True)
+    alt = PHOTO_DESCRIPTIONS.get(opening['horizontale'], opening['texte'])
+    ratio = 100 * wide['width'] / wide['height']
+    # Téléphone : 320 px annoncés, pour s'en tenir à l'export de 960 px même sur un écran très dense.
+    return (f'<picture><source media="(max-width: 760px)" srcset="{candidates(tall, 960)}" sizes="320px" '
+            f'width="{tall["width"]}" height="{tall["height"]}">'
+            f'<img src="../{quote(wide["variants"][0][0], safe="/")}" srcset="{candidates(wide, 9999)}" '
+            f'sizes="max(100vw, {ratio:.0f}vh)" width="{wide["width"]}" height="{wide["height"]}" '
+            f'alt="{escape(alt, quote=True)}" fetchpriority="high" decoding="async"></picture>')
 
 
 def build_life_universe(albums, picture, write, asset):
     photos = PAGE_PHOTOS['mariage']
-    wedding = next(a for a in albums if a['id'] == 'mariage')
-    selected = [a for a in albums if a['category'] == 'Mariage']
     cover = 'images/optimized/og-mariage.jpg'
-    body = (ROOT / 'templates/life-home.html').read_text(encoding='utf-8')
-    source, alt = photo_entry(photos['ouverture'])
-    if source not in wedding['photos']:
-        source, alt = wedding['cover'], wedding['title']
-    body = body.replace('{{WEDDING_HERO}}', picture(source, alt or wedding['title'], '../', loading='eager',
-                        sizes='max(100vw, 170svh)', hero=True, large=True))
-    reportages = []
-    for album in selected:
-        href = f"../albums/{album['id']}.html"
-        image = picture(album['cover'], album['title'], '../', sizes='(max-width: 760px) calc(100vw - 40px), min(860px, calc(100vw - 96px))', large=True)
-        # Sous la couverture, une sélection rangée par rangée (photos entières, jamais recadrées).
-        rows = []
-        for row in photos['mosaiques'].get(album['id'], []):
-            if not all(src in album['photos'] for src in row):
-                continue
-            cells = []
-            for src in row:
-                dimensions = asset(src)
-                ratio = dimensions['width'] / dimensions['height']
-                photo = picture(src, album['title'], '../', sizes='(max-width: 700px) 50vw, 240px')
-                cells.append(f'<div class="life-mosaic-photo" style="--ratio:{ratio:.4f}">{photo}</div>')
-            rows.append('<div class="life-mosaic-row">' + ''.join(cells) + '</div>')
-        mosaic = f'<div class="life-mosaic">{"".join(rows)}</div>' if rows else ''
-        reportages.append(f'''<article class="life-story"><a class="collection-link" href="{href}"{locked_link(album)}><h3 class="life-story-title">{escape(album.get('reportage_title', album['title']))}</h3><div class="collection-image">{image}{lock_badge(album)}</div></a>{mosaic}<p class="life-story-action"><a class="button outline life-story-open" href="{href}"{locked_link(album)}>{'Ouvrir l’album' if album.get('password_protected') else 'Voir le reportage'}</a></p></article>''')
-    body = body.replace('{{LIFE_REPORTAGES}}', ''.join(reportages))
-    for token, key in [('OFFER_WEDDING', 'mariage'), ('OFFER_BAPTISM', 'bapteme'), ('OFFER_FAMILY', 'couple_et_famille')]:
-        body = body.replace('{{' + token + '}}', page_picture(picture, albums, photos['formules'][key],
-                            sizes='(max-width: 860px) calc(100vw - 40px), 360px'))
-    body = body.replace('{{PRESENTATION}}', inline_presentation('instants-de-vie', picture))
+
+    def template(name):
+        return (ROOT / 'templates' / name).read_text(encoding='utf-8').replace('{{VOTRE_DATE}}', date_band)
+
+    date_band = (ROOT / 'templates/life-date.html').read_text(encoding='utf-8').rstrip()
+
+    def photo(entry, phone, screen, decorative=False):
+        """Photo affichée sur `phone` % de l'écran d'un téléphone et `screen` % de celui d'un ordinateur."""
+        image = page_picture(picture, albums, entry, large=True, sizes=f'(max-width: 760px) {phone}vw, {screen}vw')
+        return re.sub(r' alt="[^"]*"', ' alt=""', image) if decorative else image
+
+    def print_photo(entry):
+        dimensions = asset(photo_entry(entry)[0], large=True)
+        ratio = dimensions['width'] / dimensions['height']
+        return f'<figure style="--r:{ratio:.4f}">{photo(entry, 92, 70 if ratio > 1 else 32)}</figure>'
+
+    body = template('life-home.html').replace('{{WEDDING_HERO}}', wedding_hero(asset, photos['ouverture']))
+    # Les photos posées de chaque côté du titre et sur les cartes ne disent rien de plus que le texte : sans description.
+    for token, markup in {
+            'PHOTO_TITRE': photo(photos['titre'], 1, 58),
+            'PHOTO_TRAVAIL_GRANDE': photo(photos['travail']['grande'], 66, 30),
+            'PHOTO_TRAVAIL_PETITE': photo(photos['travail']['petite'], 60, 25),
+            'TIRAGES': ''.join(print_photo(entry) for entry in photos['tirages']),
+            'CARTE_MARIAGE': photo(photos['cartes']['mariage'], 92, 30, decorative=True),
+            'CARTE_FIANCAILLES': photo(photos['cartes']['fiancailles'], 150, 56, decorative=True),
+            'CARTE_BAPTEME': photo(photos['cartes']['bapteme'], 92, 30, decorative=True),
+            'PHOTO_MESSE': photo(photos['messe'], 126, 45)}.items():
+        body = body.replace('{{' + token + '}}', markup)
+    body = body.replace('{{PORTRAIT}}', picture('images/portrait.jpg', 'Thomas Soleil, photographe à Toulouse et Castres', '../',
+                                                sizes='(max-width: 760px) 78vw, 34vw'))
+    others = []
+    for album in albums:
+        if album['category'] != 'Mariage' or album['id'] == 'mariage':
+            continue
+        others.append(f'<p class="bapteme-lien"><a class="collection-link" href="../albums/{album["id"]}.html"{locked_link(album)}>'
+                      f'{lock_badge(album)}<span>{escape(album["title"])}</span></a></p>')
+    body = body.replace('{{BAPTEME}}', ''.join(others))
     write('instants-de-vie/index.html', shell(body, 'Mariage & événements | Thomas Soleil, Toulouse & Castres',
           f'Photographe de mariage et de baptême à Toulouse et Castres. Mariage à partir de {euros(WEDDING_FROM)}, photos livrées dans une galerie privée.',
-          'instants-de-vie/index.html', 'instants-de-vie', '../', cover))
+          'instants-de-vie/index.html', 'instants-de-vie', '../', cover, ('mariage.js',)))
 
-    content = (ROOT / 'templates/life-services.html').read_text(encoding='utf-8')
+    content = template('life-services.html').replace('{{FORMULES}}', wedding_formulas())
     content = content.replace('{{WEDDING_SERVICES_PHOTO}}', page_picture(picture, albums, photos['tarifs'], loading='eager',
-                              sizes='(max-width: 760px) calc(100vw - 40px), 46vw', large=True))
+                              sizes='(max-width: 760px) 100vw, 100vw', hero=True, large=True))
     if len(photos['tarifs_bapteme']) != 2:
         raise ValueError('data/photos-des-pages.json : « tarifs_bapteme » doit contenir exactement deux photos.')
     for token, entry in zip(('BAPTISM_CEREMONY', 'BAPTISM_DETAIL'), photos['tarifs_bapteme']):
         content = content.replace('{{' + token + '}}', page_picture(picture, albums, entry, loading='lazy',
-                                  sizes='(max-width: 900px) 60vw, 40vw'))
-    write('instants-de-vie/prestations.html', shell(content, 'Tarifs mariage, baptême & événements | Thomas Soleil',
+                                  sizes='(max-width: 760px) 90vw, 40vw'))
+    write('instants-de-vie/prestations.html', shell(content, 'Tarifs Mariage & événements | Thomas Soleil',
           services_description(), 'instants-de-vie/prestations.html', 'instants-de-vie', '../', cover,
-          schema_extra=offers([(name, PRICES[key]) for name, key in LIFE_OFFERS])))
+          schema_extra=offers([(name, PRICES[key]) for name, key in LIFE_OFFERS], starting=('Reportage de baptême',))))
 
-    contact_photo = page_picture(picture, albums, photos['contact'], loading='lazy', sizes='(max-width: 1000px) 300px, 344px', large=True)
-    body = contact_page('Me contacter', f'<div class="life-contact-photo">{contact_photo}</div>',
-                        contact_form('../', project='mariage', projects=LIFE_PROJECTS, wedding_formula=True, project_row=True,
-                                     message_hint='Le lieu de la cérémonie, celui de la réception, vos questions…'),
-                        main_class='container life-contact-page')
+    body = template('life-contact.html').replace('{{CONTACT_PHOTO}}', page_picture(
+        picture, albums, photos['contact'], sizes='(max-width: 1000px) 92vw, 36vw', large=True))
+    body = body.replace('{{CONTACT_FORM}}', contact_form('../', projects=LIFE_PROJECTS, wedding_formula=True, project_row=True,
+                        message_hint='Le lieu de la cérémonie, celui de la réception, vos questions…'))
     write('instants-de-vie/contact.html', shell(body, 'Votre histoire | Contacter Thomas Soleil',
           'Un mariage, un baptême ou une séance en famille ? Écrivez à Thomas Soleil, photographe à Toulouse et Castres.',
           'instants-de-vie/contact.html', 'instants-de-vie', '../', cover, ('contact.js',)))

@@ -63,39 +63,35 @@
     ]
   },
   "mariage": {
-    "_aide": "« mosaiques » : les photos montrées sous la couverture d'un reportage, rangée par rangée, pour chaque album (repéré par son « id » dans data/albums.json).",
+    "_aide": "« ouverture » : une photo horizontale (ordinateur, tablette) et une verticale (téléphone). « titre » : la photo horizontale à droite du titre, sur ordinateur. « tirages » : les photos qui défilent dans le cadre vert, dans l'ordre. « cartes » : les trois prestations. Une photo de baptême choisie ici devient publique.",
     "ouverture": {
-      "photo": "images/mariage/mariage_argentique (35).jpg",
-      "texte": "Les mariés près d’une voiture ancienne, dans un parc"
+      "horizontale": "images/mariage/mariage_argentique (19).jpg",
+      "verticale": "images/mariage/mariage_argentique (20).jpg",
+      "texte": "Les mariés, le jour de leur mariage"
     },
-    "mosaiques": {
-      "mariage": [
-        [
-          "images/mariage/mariage_argentique (22).jpg",
-          "images/mariage/mariage_argentique (21).jpg",
-          "images/mariage/mariage_argentique (10).jpg",
-          "images/mariage/mariage_argentique (5).jpg"
-        ]
-      ]
+    "titre": "images/mariage/mariage_argentique (9).jpg",
+    "travail": {
+      "grande": "images/mariage/mariage_argentique (20).jpg",
+      "petite": "images/mariage/mariage_argentique (37).jpg"
     },
-    "formules": {
-      "mariage": {
-        "photo": "images/mariage/mariage_argentique (20).jpg",
-        "texte": "Les mariés à la sortie de la cérémonie"
-      },
+    "tirages": [
+      "images/mariage/mariage_argentique (34).jpg",
+      "images/mariage/mariage_argentique (10).jpg",
+      "images/mariage/mariage_argentique (37).jpg",
+      "images/mariage/mariage_argentique (6).jpg",
+      "images/mariage/mariage_argentique (19).jpg",
+      "images/mariage/mariage_argentique (28).jpg"
+    ],
+    "cartes": {
+      "mariage": "images/mariage/mariage_argentique (28).jpg",
+      "fiancailles": "images/mariage/mariage_argentique (21).jpg",
       "bapteme": {
         "photo": "images/bapteme/Aribastire-8443.jpg",
-        "texte": "Une médaille de baptême tenue entre les doigts"
-      },
-      "couple_et_famille": {
-        "photo": "images/mariage/mariage_argentique (2).jpg",
-        "texte": "Un couple entouré d’enfants, dans un parc"
+        "texte": "Une médaille dorée tenue entre les doigts, près de la main d’un bébé"
       }
     },
-    "tarifs": {
-      "photo": "images/mariage/mariage_argentique (9).jpg",
-      "texte": "Les mariés pendant la cérémonie, entourés de leurs proches"
-    },
+    "messe": "images/mariage/mariage_argentique (6).jpg",
+    "tarifs": "images/mariage/mariage_argentique (23).jpg",
     "tarifs_bapteme": [
       {
         "photo": "images/bapteme/Aribastire-8289.jpg",
@@ -106,9 +102,6 @@
         "texte": "Une médaille dorée tenue entre les doigts, près de la main d’un bébé"
       }
     ],
-    "contact": {
-      "photo": "images/mariage/mariage_argentique (5).jpg",
-      "texte": "Les mariés côte à côte pendant la cérémonie, en noir et blanc"
-    }
+    "contact": "images/mariage/mariage_argentique (35).jpg"
   }
 }

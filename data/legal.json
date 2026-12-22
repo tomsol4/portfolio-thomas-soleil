@@ -1,10 +1,10 @@
 {
-  "_aide": "Coordonnées légales affichées sur mentions.html. Laisser une valeur vide pour ne pas l'afficher. Relancer scripts/build.py après modification.",
+  "_aide": "Coordonnées légales affichées sur mentions.html. L'adresse, l'email et le téléphone sont dans data/legal-perso.json (gardé sur ce PC, jamais sur GitHub). Laisser une valeur vide pour ne pas l'afficher. Relancer scripts/build.py après modification.",
   "nom": "Thomas Soleil",
   "statut": "entrepreneur individuel (EI), micro-entrepreneur",
   "activite": "photographe",
   "adresse": "",
-  "email": "thomas.soleil04@gmail.com",
+  "email": "",
   "telephone": "",
   "siret": "131 844 821 00010",
   "tva_non_applicable": true,

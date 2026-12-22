@@ -4,6 +4,9 @@ __pycache__/
 Microsoft/
 test-results/
 
+# Adresse, email et téléphone de Thomas : jamais en clair sur GitHub (le site les affiche cachés aux robots).
+/data/legal-perso.json
+
 # Originaux : jamais envoyés sur GitHub, donc jamais publiés.
 # Dans images/, seuls les exports web (images/optimized/) et quelques fichiers du site sont suivis.
 /images/*

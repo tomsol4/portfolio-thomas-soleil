@@ -1,30 +1,70 @@
 <main id="contenu" class="life-home">
-  <header class="life-hero">
+  <header class="life-hero" id="haut">
     <div class="life-hero-image">{{WEDDING_HERO}}</div>
-    <div class="life-hero-heading">
-      <h1>Mariage <em>&amp; baptême</em></h1>
-    </div>
-    <div class="life-hero-actions">
-      <a class="life-discover" href="#reportages">Découvrir</a>
-    </div>
+    <p class="life-hero-heading">Bienvenue</p>
   </header>
-  <section class="frame life-intro">
-    <p class="life-intro-copy">Je reste discret pour photographier ce qui se passe vraiment. Les photos de couple et de groupe, on les prévoit ensemble, sur un moment court.</p>
+
+  <section class="titre" aria-labelledby="titre-page">
+    <div class="titre-copy">
+      <p class="petit">Thomas Soleil</p>
+      <h1 id="titre-page"><em>Photographe</em> Mariages Catholiques</h1>
+      <span class="filet"></span>
+      <p class="petit">Disponible partout en France</p>
+      <p class="petit accent">Argentique et numérique</p>
+    </div>
+    <div class="titre-photo">{{PHOTO_TITRE}}</div>
   </section>
-  <section class="frame life-stories" id="reportages" aria-labelledby="life-stories-title">
-    <h2 id="life-stories-title" class="sr-only">Reportages</h2>
-    <div class="collection-grid single">{{LIFE_REPORTAGES}}</div>
-  </section>
-  <section class="life-offers" aria-labelledby="life-offers-title">
-    <div class="frame">
-      <h2 id="life-offers-title" class="sr-only">Prestations</h2>
-      <div class="life-offers-grid">
-        <a class="life-offer" href="prestations.html#mariage"><div class="life-offer-photo">{{OFFER_WEDDING}}</div><h3>Mariage</h3><p class="life-offer-price"><span>À partir de</span> {{PRIX_MARIAGE_A_PARTIR_DE}}</p></a>
-        <a class="life-offer" href="prestations.html#bapteme"><div class="life-offer-photo">{{OFFER_BAPTISM}}</div><h3>Baptême</h3><p class="life-offer-price">{{PRIX_BAPTEME}}</p></a>
-        <a class="life-offer" href="prestations.html#autres-evenements"><div class="life-offer-photo">{{OFFER_FAMILY}}</div><h3>Couple &amp; famille</h3><p class="life-offer-price"><span>À partir de</span> {{PRIX_SEANCE_A_PARTIR_DE}}</p></a>
-      </div>
+
+  <section class="travail" aria-labelledby="travail-title">
+    <div class="duo">{{PHOTO_TRAVAIL_GRANDE}}{{PHOTO_TRAVAIL_PETITE}}</div>
+    <div>
+      <h2 id="travail-title">Comment je travaille</h2>
+      <ol class="etapes">
+        <li><div><h3>Avant</h3><p>On prend le temps de se parler. Vous me racontez votre journée, vos familles et les photos auxquelles vous tenez. Comme ça, je comprends ce que vous voulez avant le jour J.</p></div></li>
+        <li><div><h3>Pendant</h3><p>Je suis là pour capturer vos souvenirs, sans vous déranger. Je reste discret pendant la messe, puis je vous suis avec vos familles et vos invités. Vous n’avez pas à vous occuper de moi.</p></div></li>
+        <li><div><h3>Après</h3><p>Vous recevez des premières photos dès le lendemain, pour les regarder et les envoyer à vos proches. Toutes les autres arrivent en un mois maximum, triées et retouchées, dans une galerie privée en ligne.</p></div></li>
+      </ol>
     </div>
   </section>
-  {{PRESENTATION}}
-  <section class="life-invitation" aria-labelledby="life-invitation-title"><div class="frame"><h2 id="life-invitation-title">Votre date est fixée ?</h2><div class="life-actions"><a class="button" href="contact.html">Me contacter</a><a href="prestations.html">Prestations &amp; tarifs</a></div></div></section>
+
+  <section class="tirages" id="reportages" aria-labelledby="tirages-title">
+    <h2 id="tirages-title">Un mariage <em>à l’argentique</em></h2>
+    <div class="scene">
+      <button class="scene-bouton" type="button" data-pas="-1" aria-label="Photo précédente"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button>
+      <div class="scene-photos" aria-live="polite">{{TIRAGES}}</div>
+      <button class="scene-bouton" type="button" data-pas="1" aria-label="Photo suivante"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg></button>
+    </div>
+    <a class="collection-link lien-album" href="../albums/mariage.html">Voir l’album complet</a>
+  </section>
+
+  <section class="prestations" aria-labelledby="prestations-title">
+    <p class="petit accent">Prestations</p>
+    <h2 id="prestations-title">Ce que je photographie</h2>
+    <p>Choisissez ce que vous préparez.</p>
+    <div class="cartes">
+      <a href="prestations.html#mariage">{{CARTE_MARIAGE}}<span class="carte-texte"><strong>Mariage</strong><span>À partir de {{PRIX_MARIAGE_A_PARTIR_DE}}</span></span></a>
+      <a href="prestations.html#autres-evenements">{{CARTE_FIANCAILLES}}<span class="carte-texte"><strong>Fiançailles</strong><span>{{PRIX_FIANCAILLES}}</span></span></a>
+      <a href="prestations.html#bapteme">{{CARTE_BAPTEME}}<span class="carte-texte"><strong>Baptême</strong><span>À partir de {{PRIX_BAPTEME}}</span></span></a>
+    </div>
+    <div class="prestations-suite"><a class="petit accent" href="prestations.html">Voir tous les tarifs</a></div>
+    {{BAPTEME}}
+  </section>
+
+  <section class="moi" id="presentation" aria-labelledby="presentation-title">
+    <figure>{{PORTRAIT}}</figure>
+    <div>
+      <h2 id="presentation-title">Thomas Soleil</h2>
+      <p class="moi-phrase">J’ai 22&nbsp;ans, je suis né à Castres et je suis en deuxième année de BTS Photographie à l’ETPA, à Toulouse.</p>
+      <p>C’est ma première saison de mariages. Les photos de cette page viennent du mariage d’un ami.</p>
+      <div class="moi-liens"><a class="button" href="contact.html">Faire connaissance</a><a class="button moi-instagram" href="{{INSTAGRAM}}" target="_blank" rel="noopener noreferrer">Instagram<span class="sr-only"> (nouvel onglet)</span></a></div>
+    </div>
+  </section>
+
+  <section class="messe" aria-label="Dans l’église">
+    <div class="messe-photo">{{PHOTO_MESSE}}</div>
+    <div class="messe-copy"><p class="petit accent">Ce que vous ne verrez pas</p><p class="phrase">Devant l’autel, vous tournez le dos à tous ceux que vous aimez. Moi, je les vois.</p></div>
+    <ul class="messe-liens petit"><li><a href="../albums/mariage.html">Voir l’album</a></li><li><a href="prestations.html">Voir les tarifs</a></li><li><a href="contact.html">Me contacter</a></li></ul>
+  </section>
+
+  {{VOTRE_DATE}}
 </main>

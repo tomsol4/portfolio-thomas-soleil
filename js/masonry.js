@@ -5,7 +5,10 @@
             const image = item.querySelector('img');
             return { item, ratio: Number(image?.getAttribute('width')) / Number(image?.getAttribute('height')) };
         });
-        if (!photos.length || photos.some(photo => !Number.isFinite(photo.ratio) || photo.ratio <= 0)) return;
+        if (!photos.length || photos.some(photo => !Number.isFinite(photo.ratio) || photo.ratio <= 0)) {
+            grid.classList.add('is-ready');
+            return;
+        }
 
         function layout() {
             const width = grid.clientWidth;
@@ -24,7 +27,7 @@
                 heights[column] += itemWidth / ratio + gap;
             });
             grid.style.setProperty('--gallery-height', `${Math.max(...heights) - gap}px`);
-            grid.classList.add('is-masonry');
+            grid.classList.add('is-masonry', 'is-ready');
         }
 
         let frame = 0;

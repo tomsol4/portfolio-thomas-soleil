@@ -1,10 +1,34 @@
 """Données structurées et adresses publiques partagées par toutes les pages."""
+import base64
+from html import escape
 import json
 from pathlib import Path
 
+ROOT = Path(__file__).resolve().parents[1]
 # Adresse du site et du compte Instagram : écrites ici seulement, tout le reste les reprend.
 BASE = 'https://www.tsoleil.fr'
 INSTAGRAM = 'https://www.instagram.com/tomsol_photo/'
+
+
+def legal_data(root=ROOT):
+    """Coordonnées légales : data/legal.json (sur GitHub), complété par data/legal-perso.json (adresse, email,
+    téléphone), qui reste sur ce PC (.gitignore) pour que ces données n'apparaissent jamais en clair sur GitHub."""
+    data = json.loads((root / 'data/legal.json').read_text(encoding='utf-8'))
+    personal = root / 'data/legal-perso.json'
+    if personal.is_file():
+        data.update({key: value for key, value in json.loads(personal.read_text(encoding='utf-8')).items()
+                     if not key.startswith('_')})
+    return data
+
+
+def protected(value, link=''):
+    """Donnée personnelle (email, adresse, téléphone) cachée aux robots qui ramassent les coordonnées : le texte est
+    retourné puis encodé dans la page, et js/main.js le remet en clair pour les visiteurs. `link` : « mailto: » ou
+    « tel: » pour en faire un lien."""
+    code = base64.b64encode(value[::-1].encode('utf-8')).decode('ascii')
+    tag = 'a' if link else 'span'
+    extra = f' data-link="{escape(link, quote=True)}"' if link else ''
+    return f'<{tag} class="protected" data-protected="{code}"{extra}>(visible avec JavaScript)</{tag}>'
 
 
 def photo_descriptions(root=Path(__file__).resolve().parents[1]):
@@ -62,9 +86,13 @@ def structured_data(title, description, url, cover, page_type='WebPage', extra=(
     return '<script type="application/ld+json">' + payload.replace('<', '\\u003c') + '</script>'
 
 
-def offers(items, area='Toulouse, Castres et Occitanie'):
-    """Prestations à prix affiché, telles qu'elles figurent sur la page."""
+def offers(items, area='Toulouse, Castres et Occitanie', starting=()):
+    """Prestations à prix affiché, telles qu'elles figurent sur la page ; `starting` : celles « à partir de »."""
+    def offer(name, price):
+        if name in starting:
+            return {'@type': 'Offer', 'priceSpecification': {'@type': 'PriceSpecification', 'minPrice': str(price), 'priceCurrency': 'EUR'}}
+        return {'@type': 'Offer', 'price': str(price), 'priceCurrency': 'EUR'}
     return [{'@type': 'Service', 'name': name, 'serviceType': 'Photographie', 'areaServed': area,
              'provider': {'@id': BASE + '/#business'},
-             'offers': {'@type': 'Offer', 'price': str(price), 'priceCurrency': 'EUR'}}
+             'offers': offer(name, price)}
             for name, price in items]

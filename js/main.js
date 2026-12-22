@@ -9,6 +9,14 @@
             if (event.target instanceof Element && event.target.closest(photoSelector)) event.preventDefault();
         });
     }
+    // Email, adresse, téléphone : retournés et encodés dans la page pour les robots, remis en clair ici.
+    document.querySelectorAll('[data-protected]').forEach(element => {
+        const bytes = Uint8Array.from(atob(element.dataset.protected), character => character.charCodeAt(0));
+        const value = [...new TextDecoder().decode(bytes)].reverse().join('');
+        element.textContent = value;
+        const link = element.dataset.link;
+        if (link) element.href = link + (link === 'tel:' ? value.replace(/[^0-9+]/g, '') : value);
+    });
     const nav = document.querySelector('.site-nav');
     const toggle = document.querySelector('.menu-toggle');
     const links = document.getElementById('navigation');
@@ -19,10 +27,15 @@
         const backToTop = document.querySelector('.back-to-top');
         if (!backToTop || backToTop.dataset.initialized) return;
         backToTop.dataset.initialized = 'true';
+        // En bas de page, le bouton remonte au-dessus du pied de page pour ne pas cacher ses liens.
         const updateBackToTop = () => {
             backToTop.hidden = window.scrollY < 700 && document.activeElement !== backToTop;
+            const footer = document.querySelector('.site-footer, .art-footer');
+            const overlap = footer ? Math.max(0, window.innerHeight - footer.getBoundingClientRect().top) : 0;
+            backToTop.style.setProperty('--footer-overlap', `${Math.round(overlap)}px`);
         };
         window.addEventListener('scroll', updateBackToTop, { passive: true });
+        window.addEventListener('resize', updateBackToTop, { passive: true });
         backToTop.addEventListener('blur', updateBackToTop);
         backToTop.addEventListener('click', () => {
             const content = document.getElementById('contenu');

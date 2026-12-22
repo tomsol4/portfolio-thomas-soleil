@@ -18,8 +18,8 @@ from datetime import date
 from html import escape
 from urllib.parse import quote
 from PIL import Image, ImageOps
-from universes import build_universes, shell, personal_projects_href, PAGE_PHOTOS, LOGO
-from site_metadata import public_url, PHOTO_DESCRIPTIONS, BASE, INSTAGRAM
+from universes import build_universes, shell, personal_projects_href, PAGE_PHOTOS, LOGO, WEDDING_PAGES
+from site_metadata import public_url, PHOTO_DESCRIPTIONS, BASE, INSTAGRAM, legal_data, protected
 from gallery_markup import lightbox_markup
 from album_access import protect_page, expand_protected_page, has_password, PRIVATE_EXPORTS
 from navigation_icons import render_navigation_arrows
@@ -247,11 +247,12 @@ def redirect(path, target, label):
 
 
 def legal_blocks():
-    """Bloc d'identification légal, construit à partir de data/legal.json (valeurs vides omises)."""
-    data = json.loads((ROOT / 'data/legal.json').read_text(encoding='utf-8'))
+    """Bloc d'identification légal, construit à partir de data/legal.json et data/legal-perso.json (valeurs vides
+    omises). L'adresse, l'email et le téléphone sont cachés aux robots (site_metadata.protected)."""
+    data = legal_data()
     lines = [f'Ce site est édité par <strong>{e(data["nom"])}</strong>, {e(data["statut"])}, {e(data["activite"])}.']
     if data.get('adresse'):
-        lines.append(f'Adresse : {e(data["adresse"])}.')
+        lines.append(f'Adresse : {protected(data["adresse"])}.')
     if data.get('siret'):
         lines.append(f'SIRET : {e(data["siret"])}, entreprise immatriculée au Registre national des entreprises (RNE).')
     if data.get('numero_tva'):
@@ -260,9 +261,9 @@ def legal_blocks():
         lines.append('TVA non applicable, article 293 B du Code général des impôts.')
     contact = []
     if data.get('email'):
-        contact.append(f'<a href="mailto:{e(data["email"])}">{e(data["email"])}</a>')
+        contact.append(protected(data['email'], 'mailto:'))
     if data.get('telephone'):
-        contact.append(f'<a href="tel:{e(re.sub(r"[^0-9+]", "", data["telephone"]))}">{e(data["telephone"])}</a>')
+        contact.append(protected(data['telephone'], 'tel:'))
     contact.append('<a href="index.html#contact">formulaire de contact</a>')
     publisher = ('<p>' + '<br>'.join(lines) + '</p><p>Directeur de la publication : ' + e(data['nom']) +
                  '.<br>Contact : ' + ' · '.join(contact) + '.</p>')
@@ -378,17 +379,20 @@ def build():
             continue
         print(f'Album {a["id"]} : {len(a["photos"])} photos', flush=True)
         items = []
+        path = f'albums/{a["id"]}.html'
+        # Album de mariage : une photo par rangée sur téléphone.
+        wedding = path in WEDDING_PAGES
+        layout = {'sizes': '(max-width: 760px) 100vw, 32vw'} if wedding else {}
         for i, src in enumerate(a['photos']):
             alt = a.get('photo_alts', {}).get(src, PHOTO_DESCRIPTIONS.get(src, f'{a["title"]} — photographie {i + 1}'))
             viewer = asset(src, large=True)
-            img = picture(src, alt, '../', loading='eager' if i < 3 else 'lazy')
+            img = picture(src, alt, '../', loading='eager' if i < 3 else 'lazy', **layout)
             candidates = viewer['variants']
             largest = quote(candidates[-1][0], safe="/")
             viewer_srcset = ', '.join(f'../{quote(p, safe="/")} {w}w' for p, w in candidates)
             ratio = viewer['width'] / viewer['height']
             print_attribute = f' data-print-reference="{print_references[src]}"' if src in print_references else ''
             items.append(f'<li style="--photo-ratio:{ratio:.6f}"><a class="photo-link" href="../{e(largest)}" data-viewer-src="../{e(largest)}" data-viewer-srcset="{e(viewer_srcset)}"{print_attribute} aria-label="Agrandir : {e(alt)}">{img}</a></li>')
-        path = f'albums/{a["id"]}.html'
         description = a['description']
         date_prefix = e(a['date']) + ' · ' if a.get('date') else ''
         context = f'<p class="gallery-description">{e(description)}</p><p class="gallery-meta">{date_prefix}{len(a["photos"])} photographies</p>'
@@ -403,6 +407,9 @@ def build():
             title = a['title'].removeprefix('Argentique — ')
             body = f'''<main id="contenu" class="frame art-gallery"><header class="art-gallery-header"><h1>{e(title)}</h1>{context}</header><ul class="photo-grid" aria-label="{gallery_label}">{''.join(items)}</ul><div class="gallery-end"><a href="../{personal_projects_href(a['id'])}">Les projets personnels</a></div>{top_link}</main>{dialog}'''
             write(path, shell(body, title + ' | Thomas Soleil', description, path, 'regards', '../', og, ('masonry.js', 'gallery.js')))
+        elif wedding:
+            body = f'''<main id="contenu" class="album-mariage"><header class="album-mariage-header"><h1>{e(a['title'])}</h1><span class="filet"></span>{context}</header><ul class="photo-grid" aria-label="Photographies du reportage">{''.join(items)}</ul><div class="gallery-end"><a href="../instants-de-vie/index.html">Retour à la page mariage</a><a class="button" href="../instants-de-vie/contact.html">Me contacter</a><a href="../instants-de-vie/prestations.html">Voir les tarifs</a></div>{top_link}</main>{dialog}'''
+            write(path, shell(body, a['title'] + ' | Thomas Soleil', description, path, 'instants-de-vie', '../', og, ('masonry.js', 'gallery.js')))
         elif a['category'] in ('Mariage', 'Concerts'):
             universe = 'instants-de-vie' if a['category'] == 'Mariage' else 'concerts'
             contact_href = f'../{universe}/contact.html'

@@ -3,13 +3,13 @@
    celle du mariage est ouverte. Sur un écran tactile, la porte ouverte passe toute seule à la suivante (js/portal.js). */
 .portal-page{--bg:#000;--ink:#f3f0e9;--muted:#bcb8b1;--line:#ffffff26;--accent:#e8dfcf;--stage-side:clamp(20px,3.4vw,48px);
  --slant:clamp(48px,6.25vw,90px);--seam:6px;--grow-open:1.7;--name-big:clamp(2.5rem,5vw,4.5rem);--name-ratio:.64;
- --speed:.42s;--ease:cubic-bezier(.25,.8,.25,1)}
+ --speed:.6s;--ease:cubic-bezier(.25,.8,.25,1)}
 html:has(.portal-page){scroll-padding-top:0}
 
 /* Bandeau posé sur les portes : le nom à gauche, les liens à droite. Il laisse passer la souris vers les portes. */
 .portal-page .site-nav{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 24px;min-height:0;padding:22px var(--stage-side) 64px;border:0;background:linear-gradient(#0000009e,#0000);color:#fff;pointer-events:none}
 .portal-page .site-nav>*{pointer-events:auto}
-.portal-name{font:600 clamp(1.25rem,1.8vw,1.625rem)/1.1 "Cormorant Garamond",Georgia,serif;letter-spacing:.08em;margin:0;text-shadow:0 2px 14px #0008}
+.portal-name{font:600 clamp(1.875rem,2.9vw,2.75rem)/1.1 "Cormorant Garamond",Georgia,serif;letter-spacing:.08em;margin:0;text-shadow:0 2px 14px #0008}
 .portal-page .nav-links{gap:26px;padding:0;width:auto;flex-wrap:wrap;justify-content:flex-end}
 .portal-page .nav-links .portal-link{font-size:.75rem;font-weight:500;letter-spacing:.18em;text-transform:uppercase;text-decoration:none;text-shadow:0 1px 10px #000a}
 .portal-page .nav-links .portal-link:hover{text-decoration:underline;text-underline-offset:.4em}
@@ -56,6 +56,7 @@ html:has(.portal-page){scroll-padding-top:0}
 .home-door-label{position:absolute;z-index:2;left:calc(var(--slant) * .78);bottom:clamp(28px,5.2vh,48px);display:flex;flex-direction:column;gap:6px}
 .home-door:first-child .home-door-label{left:calc(var(--slant) + var(--stage-side))}
 .home-door-name{font:600 var(--name-big)/1 "Cormorant Garamond",Georgia,serif;text-shadow:0 2px 18px #0009;transform:scale(var(--name-scale));transform-origin:0 100%;transition:transform var(--speed) var(--ease)}
+.home-door-sub{display:block;margin-top:.12em;font-size:.5em;letter-spacing:.02em}
 .home-door:focus-visible .home-door-name{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.15em}
 
 /* Cadrage des photos dans les portes debout (photos verticales). */
@@ -109,7 +110,7 @@ html:has(.portal-page){scroll-padding-top:0}
 /* Téléphone : bandeau compact. */
 @media(max-width:760px){
  .portal-page .site-nav{padding:14px var(--stage-side) 40px;gap:4px 12px}
- .portal-name{font-size:1.125rem;letter-spacing:.06em}
+ .portal-name{font-size:clamp(1.25rem,6vw,1.5rem);letter-spacing:.06em}
  .portal-page .nav-links{gap:4px 14px}
  .portal-page .nav-links .portal-link{letter-spacing:.1em}
  .portal-about-grid{grid-template-columns:1fr;gap:32px}
@@ -121,7 +122,7 @@ html:has(.portal-page){scroll-padding-top:0}
 /* Téléphone : l'icône Instagram laisse la place au nom et aux deux liens, sur une seule ligne
    (Instagram reste dans le pied de page). */
 @media(max-width:419px){.portal-page .nav-links .portal-instagram{display:none}}
-@media(max-width:359px){.portal-page .nav-links{gap:4px 10px}.portal-page .nav-links .portal-link{letter-spacing:.06em}}
+@media(max-width:359px){.portal-name{font-size:1.125rem}.portal-page .nav-links{gap:4px 10px}.portal-page .nav-links .portal-link{letter-spacing:.06em}}
 /* Téléphone tenu à l'horizontale : bandeau plus bas, noms plus petits. */
 @media(orientation:landscape) and (max-height:560px){
  .portal-page{--name-big:clamp(2rem,11vh,3rem);--name-ratio:.66}
