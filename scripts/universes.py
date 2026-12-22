@@ -295,7 +295,7 @@ def concert_mosaic(concerts, picture, asset):
 
 def build_concerts(albums, picture, write, asset):
     concerts = [a for a in albums if a['category'] == 'Concerts']
-    years = sorted({a['date'] for a in concerts if a.get('date')})
+    years = sorted({year for a in concerts for year in re.findall(r'\d{4}', a.get('date', ''))})
     summary = f'{len(concerts)} reportage' + ('s' if len(concerts) > 1 else '')
     if years:
         summary += ' · ' + (years[0] if len(years) == 1 else f'{years[0]} – {years[-1]}')
