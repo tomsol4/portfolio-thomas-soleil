@@ -448,7 +448,7 @@ def build_universes(albums, picture, write, home_cover, asset):
         photographs.append(f'''<figure class="art-slide art-work" id="photo-{index:02d}" data-kind="photo" role="group" aria-roledescription="diapositive" aria-label="{len(series) + index} sur {total}"><div class="art-image-link">{image}</div><figcaption></figcaption></figure>''')
     body = (ROOT / 'templates/regards.html').read_text(encoding='utf-8')
     body = body.replace('{{SLIDES}}', ''.join(series_markup + photographs))
-    write('regards/index.html', shell(body, 'Projets personnels | Thomas Soleil',
+    write('regards/index.html', shell(body, 'Perso | Thomas Soleil',
           'Les projets personnels de Thomas Soleil : séries argentiques, montagne, monastère de La Garde, messe et photos isolées.',
           'regards/index.html', 'regards', '../', 'images/optimized/og-Argentique.jpg', ('regards.js',)))
     return print_references

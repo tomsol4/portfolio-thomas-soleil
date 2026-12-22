@@ -406,7 +406,7 @@ def build():
             gallery_label = 'Photographies individuelles' if a.get('presentation') == 'individual' else 'Photographies de la série'
             # Même titre que dans le diaporama des projets personnels : « Couvent », pas « Argentique — Couvent ».
             title = a['title'].removeprefix('Argentique — ')
-            body = f'''<main id="contenu" class="frame art-gallery"><header class="art-gallery-header"><h1>{e(title)}</h1>{context}</header><ul class="photo-grid" aria-label="{gallery_label}">{''.join(items)}</ul><div class="gallery-end"><a href="../{personal_projects_href(a['id'])}">Les projets personnels</a></div></main>{dialog}'''
+            body = f'''<main id="contenu" class="frame art-gallery"><header class="art-gallery-header"><h1>{e(title)}</h1>{context}</header><ul class="photo-grid" aria-label="{gallery_label}">{''.join(items)}</ul><div class="gallery-end"><a href="../{personal_projects_href(a['id'])}">Perso</a></div></main>{dialog}'''
             write(path, shell(body, title + ' | Thomas Soleil', description, path, 'regards', '../', og, ('masonry.js', 'gallery.js')))
         elif wedding:
             body = f'''<main id="contenu" class="album-mariage"><header class="album-mariage-header"><h1>{e(a['title'])}</h1><span class="filet"></span>{context}</header><ul class="photo-grid" aria-label="Photographies du reportage">{''.join(items)}</ul><div class="gallery-end"><a href="../instants-de-vie/index.html">Retour à la page mariage</a><a class="button" href="../instants-de-vie/contact.html">Me contacter</a><a href="../instants-de-vie/prestations.html">Voir les tarifs</a></div></main>{dialog}'''
@@ -427,7 +427,7 @@ def build():
         redirect(path, target, label)
     if not PRINTS_ONLINE:
         # Page Tirages retirée pour le moment (data/prints.json) : son ancienne adresse mène aux projets personnels.
-        redirect('regards/tirages.html', 'index.html', 'Projets personnels')
+        redirect('regards/tirages.html', 'index.html', 'Perso')
     prints_page = ['regards/tirages.html'] if PRINTS_ONLINE else []
     urls = ['', 'rugby/index.html', 'rugby/contact.html', 'rugby/tarifs.html', 'instants-de-vie/index.html', 'instants-de-vie/prestations.html', 'instants-de-vie/contact.html', 'concerts/index.html', 'concerts/contact.html', 'regards/index.html', *prints_page, 'mentions.html'] + [f'albums/{a["id"]}.html' for a in ALBUMS if not a.get('password_protected')]
     dates = json.loads(SITEMAP_DATES_PATH.read_text(encoding='utf-8')) if SITEMAP_DATES_PATH.exists() else {}
