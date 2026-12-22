@@ -352,7 +352,10 @@ class BrowserTests(unittest.TestCase):
                 self.open(f'albums/{album["id"]}.html', 1440)
                 unlock_album(page)
                 expect(page.locator('.photo-link')).to_have_count(len(album['photos']))
-                expect(page.locator('.gallery-description')).to_have_text(album['description'])
+                if album['id'] == 'mariage':
+                    expect(page.locator('.gallery-description')).to_have_count(0)
+                else:
+                    expect(page.locator('.gallery-description')).to_have_text(album['description'])
                 links = page.locator('.photo-link').evaluate_all('(links)=>links.map(link=>decodeURI(new URL(link.href).pathname.slice(1)))')
                 alts = page.locator('.photo-link img').evaluate_all('(images)=>images.map(image=>image.alt)')
                 for index, (link, alt, source) in enumerate(zip(links, alts, album['photos'], strict=True), 1):
@@ -495,7 +498,7 @@ class BrowserTests(unittest.TestCase):
                     page.evaluate('document.documentElement.style.fontSize="200%"')
                     page.evaluate('document.fonts.ready')
                     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'), (path, width, 'le texte à 200 % déborde')
-                    selector = '.home-door-label, .site-nav' if path == 'index.html' else '.life-hero-heading, .titre-copy h1'
+                    selector = '.home-door-label, .site-nav' if path == 'index.html' else '.titre-copy h1'
                     assert page.locator(selector).count(), (path, 'titre introuvable')
                     for element in page.locator(selector).all():
                         assert element.evaluate('''el => {

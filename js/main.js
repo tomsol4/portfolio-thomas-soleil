@@ -37,10 +37,13 @@
         window.addEventListener('scroll', updateBackToTop, { passive: true });
         window.addEventListener('resize', updateBackToTop, { passive: true });
         backToTop.addEventListener('blur', updateBackToTop);
-        backToTop.addEventListener('click', () => {
+        // Remonte tout en haut, menu compris, sans ajouter « #contenu » à l'adresse.
+        backToTop.addEventListener('click', event => {
+            event.preventDefault();
             const content = document.getElementById('contenu');
             content.setAttribute('tabindex', '-1');
             content.focus({ preventScroll: true });
+            window.scrollTo({ top: 0 });
         });
         updateBackToTop();
     }

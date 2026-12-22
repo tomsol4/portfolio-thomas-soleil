@@ -395,26 +395,27 @@ def build():
             items.append(f'<li style="--photo-ratio:{ratio:.6f}"><a class="photo-link" href="../{e(largest)}" data-viewer-src="../{e(largest)}" data-viewer-srcset="{e(viewer_srcset)}"{print_attribute} aria-label="Agrandir : {e(alt)}">{img}</a></li>')
         description = a['description']
         date_prefix = e(a['date']) + ' · ' if a.get('date') else ''
-        context = f'<p class="gallery-description">{e(description)}</p><p class="gallery-meta">{date_prefix}{len(a["photos"])} photographies</p>'
-        top_link = '<a class="back-to-top" href="#contenu" hidden>Retour en haut</a>'
+        # Album de mariage : la description ne sert qu'aux moteurs de recherche et aux partages.
+        intro = '' if wedding else f'<p class="gallery-description">{e(description)}</p>'
+        context = f'{intro}<p class="gallery-meta">{date_prefix}{len(a["photos"])} photographies</p>'
         og = social_image(a['cover'], a['id'])
         if a['category'] == 'Rugby':
-            body = f'''<main id="contenu"><div class="frame"><header class="rugby-gallery-header"><a href="../rugby/index.html#reportages">Les reportages rugby</a><h1>{e(a['title'].removeprefix('Rugby — '))}</h1><p class="gallery-description">{e(description)}</p></header><ul class="photo-grid" aria-label="Photographies du reportage">{''.join(items)}</ul><div class="gallery-end"><a href="../rugby/index.html#reportages">Les reportages</a><a class="button outline" href="../rugby/contact.html">Demander un reportage sport</a></div></div>{top_link}</main>{dialog}'''
+            body = f'''<main id="contenu"><div class="frame"><header class="rugby-gallery-header"><a href="../rugby/index.html#reportages">Les reportages rugby</a><h1>{e(a['title'].removeprefix('Rugby — '))}</h1><p class="gallery-description">{e(description)}</p></header><ul class="photo-grid" aria-label="Photographies du reportage">{''.join(items)}</ul><div class="gallery-end"><a href="../rugby/index.html#reportages">Les reportages</a><a class="button outline" href="../rugby/contact.html">Demander un reportage sport</a></div></div></main>{dialog}'''
             write(path, shell(body, a['title'].removeprefix('Rugby — ') + ' | Thomas Soleil Rugby', description, path, 'rugby', '../', og, ('masonry.js', 'gallery.js')))
         elif a['category'] in ('Argentique', 'Autres regards'):
             gallery_label = 'Photographies individuelles' if a.get('presentation') == 'individual' else 'Photographies de la série'
             # Même titre que dans le diaporama des projets personnels : « Couvent », pas « Argentique — Couvent ».
             title = a['title'].removeprefix('Argentique — ')
-            body = f'''<main id="contenu" class="frame art-gallery"><header class="art-gallery-header"><h1>{e(title)}</h1>{context}</header><ul class="photo-grid" aria-label="{gallery_label}">{''.join(items)}</ul><div class="gallery-end"><a href="../{personal_projects_href(a['id'])}">Les projets personnels</a></div>{top_link}</main>{dialog}'''
+            body = f'''<main id="contenu" class="frame art-gallery"><header class="art-gallery-header"><h1>{e(title)}</h1>{context}</header><ul class="photo-grid" aria-label="{gallery_label}">{''.join(items)}</ul><div class="gallery-end"><a href="../{personal_projects_href(a['id'])}">Les projets personnels</a></div></main>{dialog}'''
             write(path, shell(body, title + ' | Thomas Soleil', description, path, 'regards', '../', og, ('masonry.js', 'gallery.js')))
         elif wedding:
-            body = f'''<main id="contenu" class="album-mariage"><header class="album-mariage-header"><h1>{e(a['title'])}</h1><span class="filet"></span>{context}</header><ul class="photo-grid" aria-label="Photographies du reportage">{''.join(items)}</ul><div class="gallery-end"><a href="../instants-de-vie/index.html">Retour à la page mariage</a><a class="button" href="../instants-de-vie/contact.html">Me contacter</a><a href="../instants-de-vie/prestations.html">Voir les tarifs</a></div>{top_link}</main>{dialog}'''
+            body = f'''<main id="contenu" class="album-mariage"><header class="album-mariage-header"><h1>{e(a['title'])}</h1><span class="filet"></span>{context}</header><ul class="photo-grid" aria-label="Photographies du reportage">{''.join(items)}</ul><div class="gallery-end"><a href="../instants-de-vie/index.html">Retour à la page mariage</a><a class="button" href="../instants-de-vie/contact.html">Me contacter</a><a href="../instants-de-vie/prestations.html">Voir les tarifs</a></div></main>{dialog}'''
             write(path, shell(body, a['title'] + ' | Thomas Soleil', description, path, 'instants-de-vie', '../', og, ('masonry.js', 'gallery.js')))
         elif a['category'] in ('Mariage', 'Concerts'):
             universe = 'instants-de-vie' if a['category'] == 'Mariage' else 'concerts'
             contact_href = f'../{universe}/contact.html'
             return_href = f'../{universe}/index.html' + ('#reportages' if a['category'] == 'Concerts' else '')
-            body = f'''<main id="contenu" class="frame"><header class="collection-gallery-header"><a href="{return_href}">Les reportages</a><h1>{e(a['title'])}</h1>{context}</header><ul class="photo-grid" aria-label="Photographies du reportage">{''.join(items)}</ul><div class="gallery-end"><a href="{return_href}">Les reportages</a><a href="{contact_href}">Contact</a></div>{top_link}</main>{dialog}'''
+            body = f'''<main id="contenu" class="frame"><header class="collection-gallery-header"><a href="{return_href}">Les reportages</a><h1>{e(a['title'])}</h1>{context}</header><ul class="photo-grid" aria-label="Photographies du reportage">{''.join(items)}</ul><div class="gallery-end"><a href="{return_href}">Les reportages</a><a href="{contact_href}">Contact</a></div></main>{dialog}'''
             write(path, shell(body, a['title'] + ' | Thomas Soleil', description, path, universe, '../', og, ('masonry.js', 'gallery.js')))
         else:
             raise ValueError(f'Catégorie d’album inconnue : « {a["category"]} » ({a["id"]}). '

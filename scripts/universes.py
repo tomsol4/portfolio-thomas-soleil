@@ -182,6 +182,8 @@ def shell(body, title, description, path, universe, prefix='', cover='', scripts
     page_footer = art_footer(prefix) if universe == 'regards' and path != 'regards/tirages.html' else footer(prefix)
     if wedding:
         page_footer = wedding_footer(prefix)
+    # Retour en haut : seulement sur les pages d'album.
+    top_link = '\n<a class="back-to-top" href="#contenu" hidden>Retour en haut</a>' if path.startswith('albums/') else ''
     robots = '<meta name="robots" content="noindex, follow">\n' if noindex else ''
     schema = '' if noindex else structured_data(title, description, url, cover,
                                                 'CollectionPage' if path.startswith('albums/') else 'WebPage', schema_extra)
@@ -207,7 +209,7 @@ def shell(body, title, description, path, universe, prefix='', cover='', scripts
 {tags}</head><body class="{universe}-page{' home' if universe == 'portal' else ''}">
 <a class="skip-link" href="#contenu">Aller au contenu</a>
 {navigation}
-{body}{dialog}
+{body}{top_link}{dialog}
 {page_footer}
 </body></html>'''
 
