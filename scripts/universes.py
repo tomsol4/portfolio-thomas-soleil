@@ -81,7 +81,7 @@ def personal_projects_href(album_id=None):
 
 
 # Visite en 3D des projets personnels : une page à part (regards/galerie/), faite par
-# scripts/musee_3d.py (dans Blender) ; le bouton n'apparaît que si elle existe.
+# scripts/galerie.py (dans Blender) ; le bouton n'apparaît que si elle existe.
 GALLERY = 'regards/galerie/index.html'
 
 

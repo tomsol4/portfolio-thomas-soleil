@@ -288,12 +288,12 @@ GALLERY_EXPORTS = set()   # exports web des photos de la visite en 3D : gardés 
 
 def gallery_photos():
     """Originaux des photos accrochées dans la visite en 3D (regards/galerie/accrochage.json, fait par
-    scripts/accrocher.py), paysage de la baie compris : une photo retirée d'un album reste exportée tant qu'elle
+    scripts/galerie.py), paysage de la baie compris : une photo retirée d'un album reste exportée tant qu'elle
     est accrochée."""
     if not GALLERY_PLAN.is_file():
         return []
     plan = json.loads(GALLERY_PLAN.read_text(encoding='utf-8'))
-    hanging = GALLERY_PLAN.parent / 'accrochage.json'   # photos posées sur les emplacements (scripts/accrocher.py)
+    hanging = GALLERY_PLAN.parent / 'accrochage.json'   # photos accrochées (scripts/galerie.py)
     keys = {h['photo'] for h in json.loads(hanging.read_text(encoding='utf-8'))} if hanging.is_file() else set()
     if 'vue' in plan.get('matieres', {}):
         keys.add(plan['matieres']['vue']['photo'])

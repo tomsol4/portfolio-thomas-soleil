@@ -1,7 +1,7 @@
 """Galerie 3D des projets personnels (regards/galerie/) : tout ce qu'elle charge est publié avec le site,
 et la visite fonctionne dans Chrome (vue en grand, bouton « retour », clic droit).
 
-La galerie elle-même est refaite par scripts/musee_3d.py (dans Blender)."""
+La galerie elle-même est fabriquée par scripts/galerie.py (dans Blender)."""
 import json
 import re
 import unittest
@@ -26,49 +26,70 @@ class Gallery(unittest.TestCase):
         for name, path in importmap.items():
             with self.subTest(module=name):
                 self.assertTrue(path.startswith('./'), f'{name} doit venir du site, pas de {path}')
-        self.assertTrue((GALLERY / importmap['three']).is_file())
-        addons = GALLERY / importmap['three/addons/']
-        script = (GALLERY / 'galerie.js').read_text(encoding='utf-8')
-        for addon in re.findall(r"from 'three/addons/([^']+)'", script):
-            self.assertTrue((addons / addon).is_file(), addon)
+                self.assertTrue((GALLERY / path).is_file(), path)
         self.assertTrue((GALLERY / 'lib/LICENSE').is_file(), 'licence de three.js gardée avec le moteur')
+        code = self.page
+        for file in [*GALLERY.glob('*.js'), GALLERY / 'style.css']:
+            source = file.read_text(encoding='utf-8')
+            code += source
+            for module in re.findall(r"from '(\./[^'?]+)", source):
+                self.assertTrue((GALLERY / module).is_file(), f'{file.name} → {module}')
+        # une seule version pour tous les modules : sinon le navigateur en mélangerait deux
+        self.assertEqual(len(set(re.findall(r'\.(?:js|css)\?v=(\d+)', code))), 1, 'même numéro « ?v= » partout')
         # aucune adresse extérieure (seul l'aperçu local est proposé quand on ouvre le fichier par un double-clic)
-        self.assertNotRegex(self.page + script, r'https?://(?!www\.tsoleil\.fr|localhost:8765/)', 'aucune adresse extérieure')
+        self.assertNotRegex(code, r'https?://(?!www\.tsoleil\.fr|localhost:8765/)', 'aucune adresse extérieure')
 
     def test_every_loaded_file_exists(self):
-        """Lumière de chaque surface, matières, photos et paysage de la baie : tous les fichiers existent."""
-        self.assertTrue((GALLERY / 'musee.glb').is_file())
-        for name, file in self.plan['lumieres'].items():
-            self.assertTrue((GALLERY / file).is_file(), name)
+        """Géométrie, lumière de chaque salle, matières, photos et paysage de la baie : tous les fichiers existent."""
+        self.assertTrue((GALLERY / 'musee.bin').is_file())
+        self.assertEqual(set(self.plan['lumieres']), set(self.plan['salles']))
+        for name, light in self.plan['lumieres'].items():
+            self.assertTrue((GALLERY / light['fichier']).is_file(), name)
+            self.assertTrue((GALLERY / light['legere']).is_file(), name)
         for name, material in self.plan['matieres'].items():
-            if 'texture' in material:
-                for suffix in ('', '_rugosite'):
-                    ext = self.plan.get('format_matieres', '.jpg')
-                    self.assertTrue((GALLERY / f"matieres/{material['texture']}{suffix}{ext}").is_file(), name)
-        self.assertTrue((OPTIMIZED / f"{self.plan['matieres']['vue']['photo']}-1600.webp").is_file(), 'paysage de la baie')
-        self.assertTrue((GALLERY / self.plan['ciel']).is_file(), 'ciel vu par les fenêtres')
+            if 'motif' in material:
+                self.assertTrue((GALLERY / f"matieres/{material['motif']}.webp").is_file(), name)
+        view = self.plan['matieres']['vue']
+        for width in view['tailles']:
+            self.assertTrue((OPTIMIZED / f"{view['photo']}-{width}.webp").is_file(), 'paysage de la baie')
         self.assertTrue((GALLERY / 'accueil.jpg').is_file(), 'image de l’écran de chargement')
-        slots = {slot['id'] for slot in self.plan['accrochages']}
         hanging = json.loads((GALLERY / 'accrochage.json').read_text(encoding='utf-8'))
-        self.assertTrue(hanging, 'des photos accrochées')
-        for art in hanging:
-            with self.subTest(emplacement=art['emplacement']):
-                self.assertIn(art['emplacement'], slots)
+        self.assertEqual([art['photo'] for art in hanging], [art['photo'] for art in self.plan['oeuvres']])
+        for art in self.plan['oeuvres']:
+            with self.subTest(photo=art['photo']):
                 self.assertTrue(art['tailles'], 'au moins une taille de photo')
                 for width in art['tailles']:
                     self.assertTrue((OPTIMIZED / f"{art['photo']}-{width}.webp").is_file(), width)
 
-    def test_plan_has_what_the_page_needs(self):
-        """Courbe de tons de Blender, hauteur de chaque salle (reflets), emplacements d'accrochage dans une salle."""
-        tones = self.plan['tonalite']['valeurs']
-        self.assertGreater(len(tones), 10)
-        self.assertEqual(tones, sorted(tones), 'la courbe de tons monte')
+    def test_gallery_stays_light(self):
+        """Ce qu'il faut pour entrer (hors photos) reste raisonnable sur un téléphone."""
+        files = [GALLERY / 'musee.bin', GALLERY / 'plan.json', GALLERY / 'accueil.jpg', *GALLERY.glob('*.js'), *GALLERY.glob('lib/*.js'),
+                 *GALLERY.glob('lumiere/*'), *GALLERY.glob('matieres/*')]
+        self.assertLess(sum(f.stat().st_size for f in files) / 1e6, 14, 'en Mo')
+
+    def test_hanging_follows_the_choices(self):
+        """Chaque photo choisie (data/galerie-accrochage.json) est accrochée, dans sa salle, à une taille visible."""
+        choices = json.loads((ROOT / 'data/galerie-accrochage.json').read_text(encoding='utf-8'))
+        wanted = {(room, 'projet_perso_' + (photo if isinstance(photo, str) else photo['photo']))
+                  for room, content in choices['salles'].items() for wall in content['murs'].values() for photo in wall}
+        self.assertEqual(wanted, {(art['salle'], art['photo']) for art in self.plan['oeuvres']}, 'relancer python scripts/galerie.py')
+        for art in self.plan['oeuvres']:
+            with self.subTest(photo=art['photo']):
+                self.assertGreater(min(art['w'], art['h']), 0.5)
+        self.assertEqual(set(self.plan['visite']), set(self.plan['salles']), 'toutes les salles sont dans la visite')
+
+    def test_labels_follow_the_choices(self):
+        """Chaque cartel (data/galerie-cartels.json) vise une salle ou une photo accrochée, et la visite l'affiche ;
+        chaque salle a sa photo maîtresse, celle que l'on voit en arrivant sur un téléphone."""
+        labels = json.loads((ROOT / 'data/galerie-cartels.json').read_text(encoding='utf-8'))
+        self.assertLessEqual(set(labels['salles']), set(self.plan['salles']))
+        arts = {art['photo'].removeprefix('projet_perso_'): art for art in self.plan['oeuvres']}
+        self.assertLessEqual(set(labels['photos']), set(arts), 'cartel d’une photo qui n’est pas accrochée')
+        for photo, art in arts.items():
+            label = {**labels['salles'].get(art['salle'], {}), **labels['photos'].get(photo, {})}
+            self.assertEqual({key: value for key, value in label.items() if value}, art['cartel'], f'{photo} : relancer python scripts/galerie.py --sans-lumiere')
         for name, room in self.plan['salles'].items():
-            self.assertGreater(room['hauteur'], 2, name)
-        for slot in self.plan['accrochages']:
-            with self.subTest(emplacement=slot['id']):
-                self.assertIn(slot['salle'], self.plan['salles'])
-                self.assertGreater(slot['taille'], 0.3)
+            self.assertIn(room.get('maitresse'), {art['id'] for art in self.plan['oeuvres'] if art['salle'] == name}, name)
 
     def test_projects_page_leads_to_the_gallery(self):
         """La page Projets perso et les albums perso ont le bouton « Visite en 3D » (depuis un album, droit dans sa
@@ -111,13 +132,16 @@ class GalleryInBrowser(unittest.TestCase):
         page.goto(self.base + '/regards/galerie/index.html')
         page.wait_for_function("performance.getEntriesByName('galerie-prete').length > 0", timeout=120000)
 
+        # la lumière complète remplace la légère, salle après salle, une fois la porte ouverte
+        page.wait_for_function('Object.values(window.__galerie.musee.cartes).every(c => c.cote.value >= 1024)', timeout=60000)
+
         artworks = page.evaluate('window.__galerie.oeuvres()')
         tall = next(i for i, art in enumerate(artworks) if art['cadre'][1] > art['cadre'][0])
         page.evaluate(f'window.__galerie.art({tall}, true)')
         image = page.locator('#viewer-img')
         expect(page.locator('#viewer')).to_be_visible()
         page.wait_for_function("document.getElementById('viewer-img').complete && document.getElementById('viewer-img').naturalWidth > 0")
-        box, footer = image.bounding_box(), page.locator('.viewer footer').bounding_box()
+        box, footer = image.bounding_box(), page.locator('#viewer footer').bounding_box()
         self.assertGreaterEqual(box['y'], 0)
         self.assertLessEqual(box['y'] + box['height'], footer['y'] + 1, 'photo entière, au-dessus de son titre')
 
@@ -144,6 +168,27 @@ class GalleryInBrowser(unittest.TestCase):
         context.close()
         self.assertFalse(errors, errors)
 
+    def test_every_photo_can_be_reached(self):
+        """On peut aller à pied devant chaque photo, depuis le hall, et le plan mène à toutes les salles."""
+        context = offline(self.browser.new_context(viewport={'width': 1280, 'height': 720}))
+        page = context.new_page()
+        errors = []
+        watch_errors(page, self.base, errors)
+        page.goto(self.base + '/regards/galerie/index.html')
+        page.wait_for_function("performance.getEntriesByName('galerie-prete').length > 0", timeout=120000)
+        lost = page.evaluate('''() => { const g = window.__galerie, v = g.visite; v.entrer('hall');
+            return g.musee.oeuvres.filter(o => { const p = v.devantPhoto(o.index);
+                return !isFinite(v.longueurVers(p.x, p.z)) || Math.hypot(o.c.x - p.x, o.c.z - p.z) < 0.8 || v.sol.salleEn(p.x, p.z) !== o.salle; }).map(o => o.photo); }''')
+        self.assertFalse(lost, lost)
+        page.locator('#rooms').click()
+        expect(page.locator('#salles button')).to_have_count(len(self.plan['salles']))
+        page.locator('#salles button', has_text='Messe').click()
+        expect(page.locator('#room-title')).to_have_text('Messe', timeout=30000)
+        expect(page.locator('#plan')).to_be_hidden()
+        self.assertTrue(page.url.endswith('#messe'), page.url)
+        context.close()
+        self.assertFalse(errors, errors)
+
     def test_walk_like_a_game(self):
         """Comme dans un jeu : la touche Z (W en QWERTY) fait marcher, on s'arrête en douceur en la lâchant,
         on ne traverse pas le banc du hall ; seules les photos de la salle où l'on est passent en grand."""
@@ -153,17 +198,18 @@ class GalleryInBrowser(unittest.TestCase):
         watch_errors(page, self.base, errors)
         page.goto(self.base + '/regards/galerie/index.html')
         page.wait_for_function("performance.getEntriesByName('galerie-prete').length > 0", timeout=120000)
+        bench = next(o for o in self.plan['obstacles'] if o[0] > 0 and o[1] < 6 and o[2] < 7 and o[3] > 0)
+        page.evaluate(f'window.__galerie.visite.poser({(bench[0] + bench[1]) / 2}, 5, 0)')     # face à un banc du hall
         start = page.evaluate('window.__galerie.pose.pos.z')
         page.keyboard.down('KeyW')
         page.wait_for_function(f'window.__galerie.pose.pos.z < {start} - 0.5', timeout=20000)
         page.wait_for_timeout(4000)   # assez pour arriver au banc, s'il n'arrêtait pas
         page.keyboard.up('KeyW')
         page.wait_for_function('window.__galerie.vel.length() === 0', timeout=20000)
-        bench = next(o for o in self.plan['obstacles'] if o[0] < 0 < o[1] and o[2] < start)
         self.assertGreater(page.evaluate('window.__galerie.pose.pos.z'), bench[3], 'arrêté devant le banc')
-        urls = {art['salle']: art['url'] for art in page.evaluate('window.__galerie.oeuvres()')}
-        self.assertNotIn('-480.webp', urls['hall'], 'photos du hall en grand')
-        self.assertIn('-480.webp', urls['messe'], 'photos des autres salles encore légères')
+        page.wait_for_function("window.__galerie.oeuvres().filter(o => o.salle === 'hall').every(o => o.largeur >= 960)", timeout=30000)
+        widths = [art['largeur'] for art in page.evaluate('window.__galerie.oeuvres()') if art['salle'] == 'messe']
+        self.assertLessEqual(max(widths), 480, 'photos des autres salles encore légères')
         context.close()
         self.assertFalse(errors, errors)
 

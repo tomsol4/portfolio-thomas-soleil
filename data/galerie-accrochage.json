@@ -1,0 +1,74 @@
+{
+ "_aide": "Quelle photo sur quel mur de la visite en 3D. Changer une ligne puis : python scripts/galerie.py. « taille » : côté du carré de même surface que la photo, en mètres ; « maitresse » : la photo que l’on voit en arrivant sur un téléphone.",
+ "vue": "montagne_Montagne-42",
+ "salles": {
+  "hall": {
+   "taille": 1.7,
+   "maitresse": "vrac_vrac-3",
+   "murs": {
+    "ouest": [{"photo": "vrac_vrac-2", "taille": 2.0}],
+    "est": [{"photo": "vrac_vrac-14", "taille": 2.0}],
+    "nord_gauche": [{"photo": "vrac_vrac-3", "taille": 1.6}],
+    "nord_droite": [{"photo": "vrac_chartres-12", "taille": 1.6}],
+    "sud": ["vrac_vrac-1", "vrac_vrac-8"]
+   }
+  },
+  "toulouse": {
+   "taille": 1.35,
+   "maitresse": "argentique_argentique_toulouse_argentiqueNB-9",
+   "murs": {
+    "ouest": [{"photo": "argentique_argentique_toulouse_argentiqueNB-9", "taille": 2.05}],
+    "nord": ["argentique_argentique_toulouse_argentiqueNB-10", "argentique_argentique_toulouse_argentiqueNB-11"],
+    "sud": [{"photo": "argentique_argentique_toulouse_argentiqueNB-23", "taille": 1.6}, {"photo": "argentique_argentique_toulouse_argentiqueNB-22", "taille": 1.6}]
+   }
+  },
+  "couvent": {
+   "taille": 1.2,
+   "maitresse": "argentique_argentique_couvent_argentiqueNB-15",
+   "murs": {
+    "fond": [{"photo": "argentique_argentique_couvent_argentiqueNB-15", "taille": 1.55}],
+    "nord": ["argentique_argentique_couvent_argentiqueNB-6", "argentique_argentique_couvent_argentiqueNB-4", "argentique_argentique_couvent_argentiqueNB-7"],
+    "nord_droite": [{"photo": "argentique_argentique_couvent_argentiqueNB-8", "taille": 1.35}],
+    "sud": [{"photo": "argentique_argentique_couvent_argentiqueNB-13", "taille": 1.4}, {"photo": "argentique_argentique_couvent_argentiqueNB-5", "taille": 1.6}, {"photo": "argentique_argentique_couvent_argentiqueNB-14", "taille": 1.4}],
+    "est_gauche": ["argentique_argentique_couvent_argentiqueNB-17"],
+    "est_droite": ["argentique_argentique_couvent_argentiqueNB-16"]
+   }
+  },
+  "garde": {
+   "taille": 1.12,
+   "maitresse": "la_garde_2026_02_LaGarde-29",
+   "murs": {
+    "est": [{"photo": "la_garde_2026_02_LaGarde-29", "taille": 2.15}],
+    "nord": ["la_garde_2026_02_LaGarde-10", "la_garde_2026_02_LaGarde-9", "la_garde_2026_02_LaGarde-15", "la_garde_2026_02_LaGarde-21"],
+    "nord_gauche": [{"photo": "la_garde_2026_02_LaGarde-25", "taille": 1.35}],
+    "sud_gauche": ["la_garde_2026_02_LaGarde-32", "la_garde_2026_02_LaGarde-14", "la_garde_2026_02_LaGarde-7", "la_garde_2026_02_LaGarde-16"],
+    "sud_droite": [{"photo": "la_garde_2026_02_LaGarde-121", "taille": 1.3}],
+    "ouest_droite": ["la_garde_2026_02_LaGarde-12"]
+   }
+  },
+  "messe": {
+   "taille": 1.13,
+   "maitresse": "messe_2026_08_Rentr-eScoute-5511-b37d43af",
+   "murs": {
+    "est": [{"photo": "messe_2026_08_Rentr-eScoute-5511-b37d43af", "taille": 1.85}],
+    "nord_est": ["messe_2026_08_Rentr-eScoute-5489-524fd3bf", "messe_2026_08_MesseDeRentr-e-5232-1290e039"],
+    "sud_est": ["messe_IMG_8463", "messe_2026_08_MesseDeRentr-e-5203-240bbafd"],
+    "sud": ["messe_2026_08_Rentr-eScoute-5582-ee59a3d6", "messe_2026_08_Rentr-eScoute-5546-651d81e1"],
+    "sud_ouest": ["messe_2026_03_VendrediSaint-31", "messe_2026_03_VendrediSaint-34"],
+    "nord_ouest": ["messe_2026_03_JeudidiSaint-32"]
+   }
+  },
+  "montagne": {
+   "taille": 1.35,
+   "maitresse": "montagne_Montagne-59",
+   "murs": {
+    "ouest": [{"photo": "montagne_Montagne-59", "taille": 2.5}],
+    "est": [{"photo": "montagne_Montagne-46", "taille": 2.5}],
+    "nord_gauche": ["montagne_Montagne-64", "montagne_Montagne-38", {"photo": "montagne_Montagne-18", "taille": 1.55}],
+    "nord_droite": [{"photo": "montagne_Montagne-54", "taille": 1.55}, "montagne_Montagne-49", "montagne_Montagne-57"],
+    "sud_gauche": ["montagne_Montagne-44", "montagne_Montagne-24", "montagne_Montagne-5"],
+    "sud_droite": [{"photo": "montagne_Montagne-62", "taille": 1.5}, {"photo": "montagne_Montagne-37", "taille": 1.5}]
+   }
+  }
+ }
+}

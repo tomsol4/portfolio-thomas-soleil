@@ -1,0 +1,57 @@
+{
+ "_aide": "Ce que dit le cartel de chaque photo dans la visite en 3D : titre, lieu, date (tout est facultatif). « salles » vaut pour toutes les photos d’une salle ; « photos » précise une photo. Ensuite : python scripts/galerie.py --sans-lumiere",
+ "salles": {
+  "hall": {},
+  "toulouse": {
+   "lieu": "Toulouse",
+   "date": "argentique noir et blanc"
+  },
+  "couvent": {
+   "date": "argentique noir et blanc"
+  },
+  "garde": {
+   "lieu": "Monastère de La Garde",
+   "date": "février 2026"
+  },
+  "messe": {},
+  "montagne": {}
+ },
+ "photos": {
+  "messe_2026_03_JeudidiSaint-32": {
+   "titre": "Jeudi saint",
+   "date": "2026"
+  },
+  "messe_2026_03_VendrediSaint-31": {
+   "titre": "Vendredi saint",
+   "date": "2026"
+  },
+  "messe_2026_03_VendrediSaint-34": {
+   "titre": "Vendredi saint",
+   "date": "2026"
+  },
+  "messe_2026_08_MesseDeRentr-e-5232-1290e039": {
+   "titre": "Messe de rentrée",
+   "date": "2026"
+  },
+  "messe_2026_08_MesseDeRentr-e-5203-240bbafd": {
+   "titre": "Messe de rentrée",
+   "date": "2026"
+  },
+  "messe_2026_08_Rentr-eScoute-5511-b37d43af": {
+   "titre": "Rentrée scoute",
+   "date": "2026"
+  },
+  "messe_2026_08_Rentr-eScoute-5489-524fd3bf": {
+   "titre": "Rentrée scoute",
+   "date": "2026"
+  },
+  "messe_2026_08_Rentr-eScoute-5582-ee59a3d6": {
+   "titre": "Rentrée scoute",
+   "date": "2026"
+  },
+  "messe_2026_08_Rentr-eScoute-5546-651d81e1": {
+   "titre": "Rentrée scoute",
+   "date": "2026"
+  }
+ }
+}
