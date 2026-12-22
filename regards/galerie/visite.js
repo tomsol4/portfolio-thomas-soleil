@@ -1,7 +1,7 @@
 // Le visiteur : où il est, où il regarde, comment il marche. Et l'image : reflets du sol, œil qui s'habitue, finesse
 // réglée sur la puissance de l'appareil. On ne redessine que si quelque chose a bougé.
 import * as THREE from 'three';
-import { commun, telephone } from './musee.js?v=27';
+import { commun, telephone } from './musee.js?v=28';
 
 export const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const MARGE = 0.34, PAS = 0.2, TAU = Math.PI * 2;

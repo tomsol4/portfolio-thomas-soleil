@@ -52,6 +52,7 @@ class Gallery(unittest.TestCase):
         view = self.plan['matieres']['vue']
         for width in view['tailles']:
             self.assertTrue((OPTIMIZED / f"{view['photo']}-{width}.webp").is_file(), 'paysage de la baie')
+        self.assertTrue((GALLERY / self.plan['apercus']).is_file(), 'aperçus de toutes les photos')
         self.assertTrue((GALLERY / 'accueil.jpg').is_file(), 'image de l’écran de chargement')
         hanging = json.loads((GALLERY / 'accrochage.json').read_text(encoding='utf-8'))
         self.assertEqual([art['photo'] for art in hanging], [art['photo'] for art in self.plan['oeuvres']])
@@ -63,7 +64,7 @@ class Gallery(unittest.TestCase):
 
     def test_gallery_stays_light(self):
         """Ce qu'il faut pour entrer (hors photos) reste raisonnable sur un téléphone."""
-        files = [GALLERY / 'musee.bin', GALLERY / 'plan.json', GALLERY / 'accueil.jpg', *GALLERY.glob('*.js'), *GALLERY.glob('lib/*.js'),
+        files = [GALLERY / 'musee.bin', GALLERY / 'plan.json', GALLERY / 'accueil.jpg', GALLERY / 'apercus.webp', *GALLERY.glob('*.js'), *GALLERY.glob('lib/*.js'),
                  *GALLERY.glob('lumiere/*'), *GALLERY.glob('matieres/*')]
         self.assertLess(sum(f.stat().st_size for f in files) / 1e6, 14, 'en Mo')
 
@@ -155,6 +156,28 @@ class GalleryInBrowser(unittest.TestCase):
         self.assertIn('/regards/galerie/index.html', page.url)
         context.close()
         self.assertFalse(errors, errors)
+
+    def test_no_empty_frame(self):
+        """Même si aucune photo n'arrive (réseau coupé), chaque cadre montre déjà l'aperçu de la sienne, jamais du blanc."""
+        context = offline(self.browser.new_context(viewport={'width': 800, 'height': 600}))
+        page = context.new_page()
+        page.route('**/images/optimized/**', lambda route: route.abort())
+        page.goto(self.base + '/regards/galerie/index.html')
+        page.wait_for_function("performance.getEntriesByName('galerie-prete').length > 0", timeout=120000)
+        empty = page.evaluate('''() => { const g = window.__galerie, c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true });
+            c.width = c.height = 40;
+            return g.musee.oeuvres.filter(o => {
+                g.art(o.index); g.visite.dessiner();
+                const s = g.visite.canvas, k = Math.min(s.width, s.height) * 0.3;
+                x.drawImage(s, (s.width - k) / 2, (s.height - k) / 2, k, k, 0, 0, 40, 40);
+                const d = x.getImageData(0, 0, 40, 40).data, l = [];
+                for (let i = 0; i < d.length; i += 4) l.push(d[i] + d[i + 1] + d[i + 2]);
+                const m = l.reduce((a, b) => a + b) / l.length;
+                return Math.sqrt(l.reduce((a, b) => a + (b - m) ** 2, 0) / l.length) < 12;
+            }).map(o => o.photo); }''')
+        self.assertEqual(max(art['largeur'] for art in page.evaluate('window.__galerie.oeuvres()')), 0, 'aucune vraie photo')
+        self.assertFalse(empty, empty)
+        context.close()
 
     def test_link_to_a_room(self):
         """« index.html#garde » ouvre la visite directement dans la salle La Garde."""

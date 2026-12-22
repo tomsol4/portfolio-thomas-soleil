@@ -1,7 +1,7 @@
 // L'interface : le cartel de la photo devant soi, le plan du musée, la visite guidée, la photo en grand ; et les
 // gestes (souris, doigt, clavier).
-import { calme } from './visite.js?v=27';
-import { telephone } from './musee.js?v=27';
+import { calme } from './visite.js?v=28';
+import { telephone } from './musee.js?v=28';
 
 const $ = id => document.getElementById(id);
 const IMG = '../../images/optimized/';

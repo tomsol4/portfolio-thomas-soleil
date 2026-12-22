@@ -194,7 +194,8 @@ ${TONS}
 ${LUMIERE}
 varying vec3 vP;
 varying vec2 vU, vL;
-uniform sampler2D tPhoto;
+uniform sampler2D tPhoto, tApercu;
+uniform vec4 part;              // la place de cette photo sur la planche des aperçus
 uniform vec2 demi, demiPhoto;   // demi-tailles : intérieur du cadre, photo (m)
 uniform vec3 passe, reference;
 uniform float voile, eclat;
@@ -212,11 +213,13 @@ void main() {
 	float ombre = exp( - max( demi.y - q.y, 0.0 ) / 0.011 ) * 0.55 + exp( - min( r.x, r.y ) / 0.007 ) * 0.22;
 	// un carton blanc reste blanc : il prend la force de la lumière, peu la couleur des murs
 	vec3 c = carton * mix( E, vec3( dot( E, vec3( 0.2126, 0.7152, 0.0722 ) ) ), 0.6 ) * ( 1.0 - ombre );
-	vec3 photo = texture2D( tPhoto, vec2( q.x, - q.y ) / ( 2.0 * demiPhoto ) + 0.5 ).rgb;
+	// l'aperçu est là dès l'entrée ; la vraie photo le remplace en fondu
+	vec2 uv = clamp( vec2( q.x, - q.y ) / ( 2.0 * demiPhoto ) + 0.5, 0.0, 1.0 );
+	vec3 photo = mix( texture2D( tApercu, part.xy + uv * part.zw ).rgb, texture2D( tPhoto, uv ).rgb, voile );
 	float Y = dot( E, vec3( 0.2126, 0.7152, 0.0722 ) ) / dot( reference, vec3( 0.2126, 0.7152, 0.0722 ) );
 	photo *= mix( 1.0, clamp( Y, 0.3, 1.0 ), 0.22 ) * eclat;      // à peine : aucun voile sur le tirage
 	photo *= 1.0 - 0.35 * exp( - max( demiPhoto.y - q.y, 0.0 ) / 0.005 );
-	float dedans = ( 1.0 - smoothstep( - fw * 0.5, fw * 0.5, bord ) ) * voile;
+	float dedans = ( 1.0 - smoothstep( - fw * 0.5, fw * 0.5, bord ) );
 	float calme = autour( vP );
 	c *= calme; photo *= calme;
 	if ( miroir > 0.5 ) { sortir( mix( c, photo * 0.8 / expo, dedans ), vP.y ); return; }
@@ -273,16 +276,19 @@ export class Musee {
     const depart = plan.salles[demande] ? demande : 'hall';
     for (const o of plan.oeuvres) if (o.salle === depart) fetch(`${IMG}${o.photo}-${this.largeurDe(o, telephone ? 480 : 960)}.webp`).then(r => r.blob()).catch(() => {});
     const motifs = [...new Set(Object.values(plan.matieres).map(m => m.motif).filter(Boolean))];
-    const total = motifs.length + Object.keys(plan.lumieres).length + 1;
+    const total = motifs.length + Object.keys(plan.lumieres).length + 2;
     let fait = 0;
     const pas = x => { avance.progres(++fait / total); return x; };
-    const [bin, cartes, textures] = await Promise.all([
+    const [bin, apercus, cartes, textures] = await Promise.all([
       fetch('musee.bin' + v).then(r => r.arrayBuffer()).then(pas),
+      this.image(plan.apercus + v).then(pas),      // toutes les photos en petit : aucun cadre n'est jamais vide
       Promise.all(Object.entries(plan.lumieres).map(async ([id, l]) => [id, pas(await this.image(l.legere + v, { lumiere: true }))])),
       Promise.all(motifs.map(async m => [m, pas(await this.image(`matieres/${m}.webp${v}`, { motif: true }))])),
     ]);
     this.cartes = Object.fromEntries(cartes.map(([id, t]) => [id, { tLum: { value: t }, K: { value: plan.lumieres[id].K }, cote: { value: t.image.width } }]));
     this.motifs = Object.fromEntries(textures);
+    this.apercus = apercus;
+    this.toutes = new Promise(r => { this.finies = r; });      // quand chaque photo est arrivée
     this.batir(bin);
     this.accrocher();
     this.poserObjets();
@@ -297,9 +303,17 @@ export class Musee {
 
   // Une image décodée hors du fil principal : la visite ne saccade pas pendant le chargement
   async image(url, { lumiere = false, motif = false } = {}) {
-    const reponse = await fetch(url);
-    if (!reponse.ok) throw new Error(`${url} : ${reponse.status}`);
-    const blob = await reponse.blob();
+    let blob;
+    for (let essai = 0; !blob; essai++) {      // le réseau d'un téléphone a des trous : on insiste un peu
+      try {
+        const reponse = await fetch(url);
+        if (!reponse.ok) throw Object.assign(new Error(`${url} : ${reponse.status}`), { definitif: reponse.status < 500 });
+        blob = await reponse.blob();
+      } catch (e) {
+        if (e.definitif || essai === 3) throw e;
+        await new Promise(r => setTimeout(r, 500 * 2 ** essai));
+      }
+    }
     const options = { premultiplyAlpha: 'none' };
     if (lumiere || motif) options.colorSpaceConversion = 'none';
     if (lumiere && telephone) Object.assign(options, { resizeWidth: 1024, resizeHeight: 1024, resizeQuality: 'high' });
@@ -321,6 +335,7 @@ export class Musee {
 
   // Une fois entré : la lumière complète, salle après salle, en commençant par celle où l'on est
   async preciser(depart) {
+    await Promise.race([this.toutes, new Promise(r => setTimeout(r, 20000))]);      // les photos passent d'abord
     for (const id of [depart, ...Object.keys(this.cartes).filter(id => id !== depart)]) {
       try {
         const t = await this.image(this.plan.lumieres[id].fichier + this.version, { lumiere: true }), c = this.cartes[id], avant = c.tLum.value, cote = t.image.width;      // lue avant l'envoi : ensuite l'image est libérée
@@ -393,7 +408,7 @@ export class Musee {
       g.setAttribute('uv1', new THREE.Float32BufferAttribute(o.uv1.flat(), 2));
       g.setIndex([0, 1, 2, 0, 2, 3]);
       const mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({ vertexShader: SOMMETS, fragmentShader: OEUVRE, uniforms: {
-        ...this.uniformesLumiere(o.salle), tPhoto: { value: vide }, demi: { value: new THREE.Vector2(dx, dy) }, demiPhoto: { value: new THREE.Vector2(o.w / 2, o.h / 2) },
+        ...this.uniformesLumiere(o.salle), tPhoto: { value: vide }, tApercu: { value: this.apercus }, part: { value: new THREE.Vector4(...o.apercu) }, demi: { value: new THREE.Vector2(dx, dy) }, demiPhoto: { value: new THREE.Vector2(o.w / 2, o.h / 2) },
         passe: { value: lineaire(plan.passe) }, reference: { value: new THREE.Vector3(...o.lumiere) }, voile: { value: 0 }, eclat: { value: 1 } } }));
       mesh.userData = { oeuvre: index, salle: o.salle };
       this.cibles.push(mesh);
@@ -528,9 +543,9 @@ export class Musee {
   // Le paysage derrière la grande baie : une photo de la série Montagne
   poserVue() {
     const v = this.plan.matieres.vue, g = new THREE.PlaneGeometry(v.x[1] - v.x[0] + 2, v.fenetre[1] - v.fenetre[0] + 2);      // plus grand que la baie : on n'en voit jamais le bord
-    const mat = new THREE.ShaderMaterial({ uniforms: { ...commun, tPhoto: { value: null }, pret: { value: 0 }, arc: { value: new THREE.Vector4(...v.centre, v.rayon, v.arc) }, bornes: { value: new THREE.Vector2(...v.y) } },
+    const mat = new THREE.ShaderMaterial({ uniforms: { ...commun, tPhoto: { value: this.apercus }, part: { value: new THREE.Vector4(...v.apercu) }, arc: { value: new THREE.Vector4(...v.centre, v.rayon, v.arc) }, bornes: { value: new THREE.Vector2(...v.y) } },
       vertexShader: 'varying vec2 vU; varying vec3 vP; void main() { vU = uv; vec4 p = modelMatrix * vec4( position, 1.0 ); vP = p.xyz; gl_Position = projectionMatrix * viewMatrix * p; }',
-      fragmentShader: `${TONS} uniform sampler2D tPhoto; uniform float pret; uniform vec4 arc; uniform vec2 bornes; varying vec3 vP;
+      fragmentShader: `${TONS} uniform sampler2D tPhoto; uniform vec4 arc, part; uniform vec2 bornes; varying vec3 vP;
         void main() {
           // où ce regard rencontre le paysage : un grand arc de cercle, pour que la vue glisse derrière la vitre
           vec3 d = vP - cameraPosition;
@@ -539,7 +554,7 @@ export class Musee {
           vec3 p = cameraPosition + d * t;
           vec2 uv = vec2( atan( p.x - arc.x, arc.y - p.z ) / arc.w + 0.5, 1.0 - ( p.y - bornes.x ) / ( bornes.y - bornes.x ) );
           vec3 brume = vec3( 0.66, 0.72, 0.78 );
-          vec3 c = mix( brume, texture2D( tPhoto, uv ).rgb, pret * smoothstep( - 0.02, 0.04, uv.y ) * smoothstep( 0.0, 0.03, uv.x ) * smoothstep( 1.0, 0.97, uv.x ) );
+          vec3 c = mix( brume, texture2D( tPhoto, part.xy + clamp( uv, 0.0, 1.0 ) * part.zw ).rgb, smoothstep( - 0.02, 0.04, uv.y ) * smoothstep( 0.0, 0.03, uv.x ) * smoothstep( 1.0, 0.97, uv.x ) );
           c = mix( c, vec3( 0.85, 0.89, 0.93 ), 0.18 );   // l'air entre les crêtes et la vitre
           if ( miroir > 0.5 ) gl_FragColor = vec4( c * 1.6 / expo, 1.0 ); else gl_FragColor = vec4( ecran( c * autour( vP ) ), 1.0 );
         }` });
@@ -549,7 +564,7 @@ export class Musee {
     this.scene.add(mesh);
     this.vue = mesh;
     const largeur = v.tailles.find(t => t >= (telephone ? 1200 : 2400)) ?? v.tailles.at(-1);
-    this.image(`${IMG}${v.photo}-${largeur}.webp`).then(t => { mat.uniforms.tPhoto.value = t; mat.uniforms.pret.value = 1; this.surChangement(); }).catch(() => {});
+    this.image(`${IMG}${v.photo}-${largeur}.webp`).then(t => { mat.uniforms.tPhoto.value = t; mat.uniforms.part.value.set(0, 0, 1, 1); this.surChangement(); }).catch(() => {});
   }
 
   // Le rai de soleil de La Garde : la lumière traversée par chaque regard, de la fenêtre au sol, et sa poussière
@@ -641,15 +656,16 @@ export class Musee {
     };
     requestAnimationFrame(pas);
   }
-  // D'abord toutes les photos en petit (la salle d'arrivée en premier), puis celles de la salle en grand
+  // La salle où l'on est d'abord, puis les autres de la plus proche à la plus lointaine, plusieurs à la fois
   async affiner(salle) {
     const tour = this.tour = (this.tour ?? 0) + 1;
     const ici = this.oeuvres.filter(o => o.salle === salle);
     await Promise.all(ici.map(o => this.montrer(o, telephone ? 480 : 960)));
-    for (const o of this.oeuvres) {
-      if (tour !== this.tour) return;
-      if (!o.demandee) await this.montrer(o, 480);
-    }
+    const milieu = ici.reduce((m, o) => m.addScaledVector(o.c, 1 / ici.length), new THREE.Vector3());
+    const suite = this.oeuvres.filter(o => !o.demandee).sort((a, b) => a.c.distanceTo(milieu) - b.c.distanceTo(milieu));
+    await Promise.all([1, 2, 3, 4, 5].map(async () => { while (suite.length && tour === this.tour) await this.montrer(suite.shift(), 480); }));
+    if (tour !== this.tour) return;
+    this.finies();
     // les salles quittées rendent leur mémoire : une vue légère suffit pour les voir par une porte
     for (const o of this.oeuvres) { if (tour !== this.tour) return; if (o.salle !== salle && o.demandee > this.largeurDe(o, 480)) await this.montrer(o, 480, true); }
   }

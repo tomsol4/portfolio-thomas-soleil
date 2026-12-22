@@ -6,6 +6,7 @@ scripts/galerie.py avec le Python livré dans Blender (numpy) et Pillow (.tools/
     musee.bin          géométrie, prête pour la carte graphique (rien à décoder dans la page)
     plan.json          salles, passages, photos, matières, lumières, textes ; où se trouve chaque morceau de musee.bin
     lumiere/*.webp     une carte de lumière par salle, sans perte
+    apercus.webp       toutes les photos en tout petit : aucun cadre n'est vide pendant que les vraies photos arrivent
     accrochage.json    photos accrochées (lu par build.py, qui garde leurs exports web)
 """
 import hashlib
@@ -102,6 +103,25 @@ def nettoyer(carte, plein, pans, cote):
         a, b = np.nonzero(change)
         propre[ys[a], xs[b]] = doux[a, b]
     return propre.astype(np.float32)
+
+
+def planche(photos, cellule=256, marge=8):
+    """Toutes les photos en tout petit sur une seule image. Renvoie la place de chacune (x, y, largeur, hauteur, de 0 à 1).
+    Le bord de chaque photo est prolongé jusqu'au bout de sa case : vue de loin, elle ne prend pas la couleur de sa voisine."""
+    colonnes = math.ceil(math.sqrt(len(photos)))
+    W, H = colonnes * cellule, math.ceil(len(photos) / colonnes) * cellule
+    feuille, places = Image.new('RGB', (W, H)), []
+    for i, photo in enumerate(photos):
+        vue = Image.open(ROOT / f'images/optimized/{photo}-{min(A.exports(photo)[0])}.webp').convert('RGB')
+        vue.thumbnail((cellule - 2 * marge,) * 2, Image.LANCZOS)
+        w, h = vue.size
+        x, y = (cellule - w) // 2, (cellule - h) // 2
+        case = np.pad(np.asarray(vue), ((y, cellule - h - y), (x, cellule - w - x), (0, 0)), 'edge')
+        X, Y = i % colonnes * cellule, i // colonnes * cellule
+        feuille.paste(Image.fromarray(case), (X, Y))
+        places.append([round(v, 6) for v in ((X + x + 0.5) / W, (Y + y + 0.5) / H, (w - 1) / W, (h - 1) / H)])
+    feuille.save(SITE / 'apercus.webp', quality=65, method=6)
+    return places
 
 
 def main():
@@ -207,14 +227,18 @@ def main():
     for infos in musee.salles.values():
         infos.pop('densite', None)
     vue = 'projet_perso_' + musee.choix['vue']
+    *places, place_vue = planche([o['photo'] for o in oeuvres] + [vue])
+    for o, place in zip(oeuvres, places):
+        o['apercu'] = place
     empreinte = hashlib.sha256(bytes(tampon))
+    empreinte.update((SITE / 'apercus.webp').read_bytes())
     for salle in musee.salles:
         empreinte.update((SITE / 'lumiere' / f'{salle}.webp').read_bytes())
     for f in sorted((SITE / 'matieres').glob('*.webp')):
         empreinte.update(f.read_bytes())
     plan = {'version': empreinte.hexdigest()[:10], 'visite': A.VISITE, 'oeil': A.OEIL, 'salles': musee.salles, 'passages': musee.passages,
-            'obstacles': musee.obstacles, 'lumieres': lumieres, 'sources': sources, 'soleil': arrondi_dict(musee.soleil), 'cadres': A.CADRES, 'passe': A.PASSE,
-            'matieres': {**{k: v for k, v in A.MATIERES.items()}, 'vue': {'photo': vue, 'tailles': A.exports(vue)[0], **musee.vue}},
+            'obstacles': musee.obstacles, 'lumieres': lumieres, 'apercus': 'apercus.webp', 'sources': sources, 'soleil': arrondi_dict(musee.soleil), 'cadres': A.CADRES, 'passe': A.PASSE,
+            'matieres': {**{k: v for k, v in A.MATIERES.items()}, 'vue': {'photo': vue, 'tailles': A.exports(vue)[0], 'apercu': place_vue, **musee.vue}},
             'maillages': maillages, 'objets': arrondi_liste(musee.objets), 'lueurs': arrondi_liste(musee.lueurs), 'textes': arrondi_liste(musee.textes), 'oeuvres': oeuvres}
     (SITE / 'plan.json').write_text(json.dumps(plan, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
     (SITE / 'accrochage.json').write_text(json.dumps([{'emplacement': o['id'], 'photo': o['photo'], 'tailles': o['tailles']} for o in oeuvres],

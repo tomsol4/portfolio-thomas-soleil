@@ -27,7 +27,7 @@ def main():
         page.goto(f'http://127.0.0.1:{serveur.server_port}/regards/galerie/index.html')
         page.wait_for_function("performance.getEntriesByName('galerie-prete').length > 0", timeout=180000)
         page.add_style_tag(content='#ui,#loading{display:none!important}')
-        page.wait_for_function("__galerie.oeuvres().filter(o => o.salle === 'hall').every(o => o.largeur >= 960) && __galerie.musee.vue.material.uniforms.pret.value === 1", timeout=60000)
+        page.wait_for_function("__galerie.oeuvres().filter(o => o.salle === 'hall').every(o => o.largeur >= 960) && __galerie.musee.vue.material.uniforms.part.value.z === 1", timeout=60000)
         page.wait_for_timeout(1500)
         page.screenshot(path=str(sortie), type='jpeg', quality=78)
         navigateur.close()

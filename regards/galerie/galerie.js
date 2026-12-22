@@ -2,9 +2,9 @@
 //   musee.js      murs, matières, photos, soleil        visite.js     marcher, regarder, dessiner
 //   interface.js  cartel, plan, visite guidée, photo en grand, gestes
 import * as THREE from 'three';
-import { Musee, telephone } from './musee.js?v=27';
-import { Visite } from './visite.js?v=27';
-import { Interface } from './interface.js?v=27';
+import { Musee, telephone } from './musee.js?v=28';
+import { Visite } from './visite.js?v=28';
+import { Interface } from './interface.js?v=28';
 
 const $ = id => document.getElementById(id);
 
@@ -24,8 +24,8 @@ async function ouvrir() {
   const demande = location.hash.slice(1), depart = musee.plan.salles[demande] ? demande : 'hall';
   visite.entrer(depart);
   await renderer.compileAsync(musee.scene, visite.camera);
-  // on n'ouvre la porte que sur une salle déjà accrochée
-  await Promise.race([Promise.all(musee.oeuvres.filter(o => o.salle === depart).map(o => musee.montrer(o, 480))), new Promise(r => setTimeout(r, 6000))]);
+  // on laisse aux photos de la salle le temps d'arriver nettes ; sinon leurs aperçus sont déjà au mur
+  await Promise.race([Promise.all(musee.oeuvres.filter(o => o.salle === depart).map(o => musee.montrer(o, 480))), new Promise(r => setTimeout(r, 2500))]);
   barre.style.width = '100%';
   visite.dessiner();
   renderer.setAnimationLoop(t => visite.pas(t));
