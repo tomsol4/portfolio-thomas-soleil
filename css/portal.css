@@ -64,13 +64,14 @@ html:has(.portal-page){scroll-padding-top:0}
 
 /* Sous les portes, en défilant : qui je suis (fond clair), puis comment me joindre (fond noir). */
 .portal-eyebrow{font-size:.75rem;text-transform:uppercase;letter-spacing:.17em;line-height:1.7;color:var(--muted)}
-.portal-about{--bg:#f3f0e9;--ink:#171717;--muted:#5a544d;--accent:#171717;--line:#0000001f;background:var(--bg);color:var(--ink);padding-block:clamp(56px,8vw,112px)}
-.portal-about-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr);gap:clamp(36px,7vw,100px);align-items:center}
-.portal-portrait img{width:100%;aspect-ratio:4/5;max-height:640px;object-fit:cover;object-position:center 30%}
+.portal-about{--bg:#f3f0e9;--ink:#171717;--muted:#5a544d;--accent:#171717;--line:#0000001f;background:var(--bg);color:var(--ink);padding-block:clamp(40px,4vw,56px)}
+.portal-about-grid{display:grid;grid-template-columns:280px minmax(0,56ch);gap:clamp(32px,5vw,72px);align-items:center;justify-content:center}
+.portal-portrait img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:center 30%}
 .portal-about-copy h2,.portal-contact h2{font:400 clamp(2.4rem,4.4vw,4.4rem)/1.1 "Cormorant Garamond",Georgia,serif;letter-spacing:.02em;margin:18px 0 28px;overflow-wrap:normal}
-.portal-about-copy>p:not(.portal-eyebrow):not(.portal-signature){font-size:.9375rem;line-height:1.9;color:var(--muted);margin-bottom:16px;max-width:56ch}
+.portal-about-copy h2{font-size:clamp(1.75rem,2.6vw,2.4rem);margin:0 0 16px}
+.portal-about-copy>p:not(.portal-eyebrow):not(.portal-signature){font-size:.9375rem;line-height:1.75;color:var(--muted);margin-bottom:12px;max-width:56ch}
 .portal-about-copy strong{font-weight:500;color:var(--ink)}
-.portal-signature{font:italic 400 1.7rem/1.2 "Cormorant Garamond",Georgia,serif;margin-top:26px}
+.portal-signature{font:italic 400 1.7rem/1.2 "Cormorant Garamond",Georgia,serif;margin-top:18px}
 .portal-actions{display:flex;align-items:center;gap:12px 28px;flex-wrap:wrap;margin-top:30px}
 .portal-actions .button{gap:12px;font-weight:500}
 /* Contact : centré et étroit ; le titre, puis nom, email et message. */
@@ -113,9 +114,10 @@ html:has(.portal-page){scroll-padding-top:0}
  .portal-name{font-size:clamp(1.25rem,6vw,1.5rem);letter-spacing:.06em}
  .portal-page .nav-links{gap:4px 14px}
  .portal-page .nav-links .portal-link{letter-spacing:.1em}
- .portal-about-grid{grid-template-columns:1fr;gap:32px}
- .portal-portrait img{aspect-ratio:1/1;max-height:420px}
- .portal-about-copy h2,.portal-contact h2{font-size:clamp(1.4rem,9vw,3rem);margin:14px 0 22px;overflow-wrap:anywhere}
+ .portal-about-grid{grid-template-columns:minmax(0,1fr);gap:24px}
+ .portal-portrait{width:min(200px,60vw)}
+ .portal-contact h2{font-size:clamp(1.4rem,9vw,3rem);margin:14px 0 22px;overflow-wrap:anywhere}
+ .portal-about-copy h2{overflow-wrap:anywhere}
  .portal-actions .button{white-space:normal;text-align:center}
  .contact-simple-end{flex-direction:column-reverse;align-items:stretch}
 }

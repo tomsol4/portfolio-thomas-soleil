@@ -43,14 +43,17 @@ html:has(.instants-de-vie-page){background:#fdfbf7}
 .life-hero{position:relative;height:100svh;min-height:420px;display:grid;place-items:center;overflow:hidden;background:#3a3a30}
 .life-hero-image{position:absolute;inset:0}
 .life-hero-image img{width:100%;height:100%;object-fit:cover;object-position:45% 20%;filter:brightness(.74)}
-.life-hero-image::after{content:"";position:absolute;inset:0 0 auto;height:11rem;background:linear-gradient(#000a,transparent)}
+.life-hero-image::after{content:"";position:absolute;inset:0;background:linear-gradient(#000a,transparent 11rem),linear-gradient(transparent 62%,#000a)}
+/* Titre posé sur la photo, comme le nom de la porte sur la page principale (css/portal.css). */
+.instants-de-vie-page .life-hero h1{position:absolute;left:clamp(20px,3.4vw,48px);right:clamp(20px,3.4vw,48px);bottom:clamp(28px,5.2vh,48px);color:#fff;font-size:clamp(2.5rem,5vw,4.5rem);font-weight:600;line-height:1;letter-spacing:0;text-shadow:0 2px 18px #0009}
+.life-hero h1 span{display:block;margin-top:.12em;font-size:.5em;letter-spacing:.02em}
 .titre{display:grid;grid-template-columns:minmax(0,1fr) 58vw;align-items:center;padding:8vw 0}
 .titre-photo img{display:block;width:100%;height:auto}
 .titre-copy{position:relative;min-width:0;overflow-wrap:anywhere;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:1rem 2rem;text-align:center}
 .titre-copy>*{max-width:100%}
 .titre-copy .filet{margin:1.9rem 0}
-.instants-de-vie-page .titre h1{margin-top:1.6rem;font-size:clamp(2.4rem,3.6vw,3.7rem)}
-.titre h1 em{display:block}
+.instants-de-vie-page .titre h2{margin-top:1.6rem;font-size:clamp(2.4rem,3.6vw,3.7rem)}
+.titre h2 em{display:block}
 .titre-copy .accent{margin-top:1rem}
 .travail{display:grid;grid-template-columns:1.02fr 1fr;gap:6vw;align-items:center;padding:1vw var(--marge) 7.3vw}
 .duo{position:relative;height:41vw}
@@ -116,7 +119,7 @@ html:has(.instants-de-vie-page){background:#fdfbf7}
 /* Ordinateur et tablette : le titre à gauche, la photo entière jusqu’au bord droit */
 @media(min-width:761px){
  .titre-copy{align-items:flex-start;padding:0 3vw 0 var(--marge);text-align:left}
- .instants-de-vie-page .titre h1{font-size:clamp(2.6rem,4.7vw,6.4rem);line-height:1.02}
+ .instants-de-vie-page .titre h2{font-size:clamp(2.6rem,4.7vw,6.4rem);line-height:1.02}
  .titre-copy .filet{width:90px;height:1px;margin:2.2vw 0;background:var(--or)}
 }
 

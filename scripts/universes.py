@@ -30,7 +30,7 @@ UNIVERSE_LINKS = {
                  ('concerts/contact.html', 'Contact')],
     'site': [('index.html#a-propos', 'À propos'), ('index.html#contact', 'Contact')],
 }
-UNIVERSE_LABELS = {'rugby': 'Sport', 'instants-de-vie': 'Mariage &amp; événements', 'concerts': 'Concerts'}
+UNIVERSE_LABELS = {'rugby': 'Sport', 'instants-de-vie': 'Mariages &amp; événements', 'concerts': 'Concerts'}
 THEME_COLORS = {'portal': '#000000', 'rugby': '#0b1622', 'instants-de-vie': '#f6f1e9', 'concerts': '#1b1013',
                 'regards': '#f5f4f1', 'site': '#f3f0e9'}
 # Pages habillées par css/mariage.css. L'album de baptême, protégé, garde css/instants-de-vie.css.
@@ -52,7 +52,7 @@ def standard_navigation(universe, path, prefix):
     links = [(section_home, 'Accueil'), *UNIVERSE_LINKS[universe]]
     nav = '\n'.join(f'<a href="{prefix}{href}"' + (' class="nav-contact"' if label == 'Contact' else '') +
                     (' aria-current="page"' if href == path else '') + f'>{label}</a>' for href, label in links)
-    label = 'Mariage' if path in WEDDING_PAGES else UNIVERSE_LABELS.get(universe, 'Photographe')
+    label = 'Mariages' if path in WEDDING_PAGES else UNIVERSE_LABELS.get(universe, 'Photographe')
     brand = (f'<img class="brand-mark" src="{prefix}{LOGO}" width="56" height="56" alt="">'
              f'<span class="brand-copy"><strong>Thomas Soleil</strong><span>{label}</span></span>')
     return f'''<nav class="site-nav" aria-label="Navigation principale">
@@ -124,7 +124,7 @@ def footer(prefix):
 def wedding_footer(prefix):
     """Pages mariage : le pied de page vert, le nom et une seule ligne de liens."""
     life = prefix + 'instants-de-vie/'
-    return (f'<footer class="site-footer pied"><p class="pied-nom">Thomas Soleil</p><p>Photographe de mariage, Toulouse et Castres</p>'
+    return (f'<footer class="site-footer pied"><p class="pied-nom">Thomas Soleil</p><p>Photographe de mariages, Toulouse et Castres</p>'
             f'<div class="pied-liens"><a href="{life}prestations.html">Tarifs</a><a href="{life}contact.html">Contact</a>'
             f'<a href="{INSTAGRAM}" target="_blank" rel="noopener noreferrer">Instagram<span class="sr-only"> (nouvel onglet)</span></a>'
             f'<a href="{prefix}mentions.html">Mentions légales</a></div>'
@@ -370,7 +370,7 @@ def build_universes(albums, picture, write, home_cover, asset):
         portal = portal.replace('{{' + token + '}}', home_picture(asset, slide['horizontale'], slide['verticale'], slide['texte']))
     # « À propos » et « Contact » sont deux sections sous les portes.
     portal = portal.replace('{{PORTRAIT}}', picture('images/portrait.jpg', 'Thomas Soleil, photographe à Toulouse et Castres',
-                            loading='lazy', sizes='(max-width: 760px) calc(100vw - 40px), 40vw'))
+                            loading='lazy', sizes='(max-width: 760px) 200px, 280px'))
     portal = portal.replace('{{CONTACT}}', home_contact())
     write('index.html', shell(portal, 'Thomas Soleil | Photographe à Toulouse et Castres',
           'Thomas Soleil, photographe à Toulouse et Castres : mariages et événements, rugby, concerts et projets personnels.',
@@ -462,10 +462,10 @@ LIFE_OFFERS = [('Reportage de mariage — cérémonie', 'mariage_ceremonie'), ('
 
 
 def services_description():
-    """Description de la page des tarifs « Mariage & événements », reprise par Google."""
+    """Description de la page des tarifs « Mariages & événements », reprise par Google."""
     couple, family = PRICES['seance_couple'], PRICES['seance_famille']
     sessions = f'Couple et famille : {euros(couple)}' if couple == family else f'Couple : {euros(couple)}. Famille : {euros(family)}'
-    return (f'Mariage : {euros(PRICES["mariage_ceremonie"])}, {euros(PRICES["mariage_demi_journee"])} ou {euros(PRICES["mariage_journee"])}. '
+    return (f'Mariages : {euros(PRICES["mariage_ceremonie"])}, {euros(PRICES["mariage_demi_journee"])} ou {euros(PRICES["mariage_journee"])}. '
             f'Baptême : à partir de {euros(PRICES["bapteme"])}. Fiançailles : {euros(PRICES["fiancailles"])}. {sessions}. '
             'Photos retouchées, livrées dans une galerie privée.')
 
@@ -547,8 +547,8 @@ def build_life_universe(albums, picture, write, asset):
         others.append(f'<p class="bapteme-lien"><a class="collection-link" href="../albums/{album["id"]}.html"{locked_link(album)}>'
                       f'{lock_badge(album)}<span>{escape(album["title"])}</span></a></p>')
     body = body.replace('{{BAPTEME}}', ''.join(others))
-    write('instants-de-vie/index.html', shell(body, 'Mariage & événements | Thomas Soleil, Toulouse & Castres',
-          f'Photographe de mariage et de baptême à Toulouse et Castres. Mariage à partir de {euros(WEDDING_FROM)}, photos livrées dans une galerie privée.',
+    write('instants-de-vie/index.html', shell(body, 'Mariages & événements | Thomas Soleil, Toulouse & Castres',
+          f'Photographe de mariages et de baptêmes à Toulouse et Castres. Mariages à partir de {euros(WEDDING_FROM)}, photos livrées dans une galerie privée.',
           'instants-de-vie/index.html', 'instants-de-vie', '../', cover, ('mariage.js',)))
 
     content = template('life-services.html').replace('{{FORMULES}}', wedding_formulas())
@@ -559,7 +559,7 @@ def build_life_universe(albums, picture, write, asset):
     for token, entry in zip(('BAPTISM_CEREMONY', 'BAPTISM_DETAIL'), photos['tarifs_bapteme']):
         content = content.replace('{{' + token + '}}', page_picture(picture, albums, entry, loading='lazy',
                                   sizes='(max-width: 760px) 90vw, 40vw'))
-    write('instants-de-vie/prestations.html', shell(content, 'Tarifs Mariage & événements | Thomas Soleil',
+    write('instants-de-vie/prestations.html', shell(content, 'Tarifs Mariages & événements | Thomas Soleil',
           services_description(), 'instants-de-vie/prestations.html', 'instants-de-vie', '../', cover,
           schema_extra=offers([(name, PRICES[key]) for name, key in LIFE_OFFERS], starting=('Reportage de baptême',))))
 

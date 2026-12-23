@@ -15,9 +15,9 @@ ROOT = Path(__file__).resolve().parents[1]
 FORM_ACTION = 'https://formspree.io/f/xblwgnop'
 
 # Types de projet de la liste « Votre projet » (valeur envoyée, nom affiché).
-PROJECTS = [('mariage', 'Mariage'), ('evenement', 'Événement'), ('portrait', 'Portrait'), ('sport', 'Sport'),
+PROJECTS = [('mariage', 'Mariages'), ('evenement', 'Événement'), ('portrait', 'Portrait'), ('sport', 'Sport'),
             ('concert', 'Concert'), ('autre', 'Autre projet ou question')]
-LIFE_PROJECTS = [('mariage', 'Mariage'), ('evenement', 'Événement'), ('bapteme', 'Baptême'), ('fiancailles', 'Fiançailles'),
+LIFE_PROJECTS = [('mariage', 'Mariages'), ('evenement', 'Événement'), ('bapteme', 'Baptême'), ('fiancailles', 'Fiançailles'),
                  ('couple', 'Couple'), ('famille', 'Famille'), ('autre', 'Autre projet ou question')]
 INTRO = 'Indiquez la date et le lieu, c’est ce qu’il me faut pour vous répondre.'
 MESSAGE_HINT = 'Votre projet, vos questions…'

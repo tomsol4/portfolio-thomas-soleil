@@ -498,7 +498,7 @@ class BrowserTests(unittest.TestCase):
                     page.evaluate('document.documentElement.style.fontSize="200%"')
                     page.evaluate('document.fonts.ready')
                     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'), (path, width, 'le texte à 200 % déborde')
-                    selector = '.home-door-label, .site-nav' if path == 'index.html' else '.titre-copy h1'
+                    selector = '.home-door-label, .site-nav' if path == 'index.html' else '.life-hero h1, .titre-copy h2'
                     assert page.locator(selector).count(), (path, 'titre introuvable')
                     for element in page.locator(selector).all():
                         assert element.evaluate('''el => {
