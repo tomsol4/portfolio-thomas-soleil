@@ -65,7 +65,7 @@ def portal_navigation():
     """Bandeau de l'accueil, posé sur les quatre portes : le nom du photographe à gauche ; « À propos », « Contact »
     et Instagram à droite."""
     return f'''<header class="site-nav" id="haut">
-<h1 class="portal-name" id="home-title">Thomas Soleil<span class="sr-only">, photographe à Toulouse et Castres</span></h1>
+<h1 class="portal-name" id="home-title">Thomas Soleil<span class="sr-only">, </span><span class="portal-job">Photographe<span class="sr-only"> à Toulouse et Castres</span></span></h1>
 <div class="nav-links" id="navigation"><a class="portal-link" href="#a-propos">À propos</a><a class="portal-link" href="#contact">Contact</a><a class="portal-instagram" href="{INSTAGRAM}" target="_blank" rel="noopener noreferrer" aria-label="Instagram de Thomas Soleil (nouvel onglet)">{INSTAGRAM_ICON}</a></div></header>'''
 
 
