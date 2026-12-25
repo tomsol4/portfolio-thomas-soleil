@@ -41,6 +41,10 @@ canvas.glisse{cursor:grabbing}
 #cartel a{display:flex;align-items:center;padding:0 20px 0 0;font-size:.76rem;color:var(--gris);white-space:nowrap;text-decoration-thickness:1px;text-underline-offset:5px}
 #cartel-voir{padding:0 22px;background:var(--encre);color:var(--papier);font-size:.8rem;white-space:nowrap}
 .sombre #cartel-voir{color:#201b17}
+#cartel-salle{display:none;padding:0 16px;border-left:1px solid var(--trait);font-size:.8rem;white-space:nowrap}
+@media (pointer:coarse){#cartel #cartel-album{display:none}#cartel-salle{display:block}}
+/* téléphone : tant qu'on n'est devant aucune photo, un seul grand bouton pour commencer */
+#commencer,.court{display:none}
 
 /* le nom de la salle où l'on entre : une étiquette, lisible sur tous les murs */
 #titre{position:absolute;left:var(--bord);bottom:max(20px,env(safe-area-inset-bottom));max-width:min(15ch,70vw);padding:14px 24px 17px;background:var(--papier);font:400 clamp(2.1rem,3.6vw,3.2rem)/1 var(--serif);text-wrap:balance;pointer-events:none;opacity:0;transition:opacity .7s}
@@ -113,15 +117,23 @@ canvas.glisse{cursor:grabbing}
   .outils{top:max(12px,env(safe-area-inset-top));right:12px}
   .bouton{padding:0 13px;letter-spacing:.08em}
   .long{display:none}
+  .court{display:inline}
+  .pas button:not(#lieu){font-size:1.7rem}
+  #cartel #cartel-album{display:none}
+  #cartel-salle{display:block}
+  #commencer{display:block;position:absolute;left:12px;right:12px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 71px);min-height:56px;background:var(--encre);color:var(--papier);font-size:.95rem}
+  .sombre #commencer{color:#201b17}
   #lieu strong{font-size:1.08rem;line-height:1.05;text-wrap:balance}
-  .pas{left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));grid-template-columns:84px minmax(0,1fr) 84px}
-  #cartel{left:12px;right:12px;max-width:none;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 59px);min-height:54px}
+  .pas{left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));grid-template-columns:92px minmax(0,1fr) 92px;min-height:64px}
+  #cartel{left:12px;right:12px;max-width:none;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 65px);min-height:56px}
   #cartel>div{flex:1;min-width:0;padding-inline:16px 10px}
-  #cartel a{padding-right:14px}
   #cartel-voir{padding:0 15px}
+  #cartel.muet>div{display:none}
+  #cartel.muet button{flex:1;border:0}
   #titre{display:none}      /* la barre du bas dit déjà le nom de la salle */
   #hint{top:calc(max(12px,env(safe-area-inset-top)) + 58px);bottom:auto;width:max-content}
-  #plan{top:calc(max(12px,env(safe-area-inset-top)) + 45px);right:12px;width:calc(100vw - 24px);max-height:calc(100dvh - 150px);padding:16px 16px 8px}
+  #salles button{min-height:50px;font-size:1.2rem}
+  #plan{z-index:2;top:auto;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 65px);right:12px;width:calc(100vw - 24px);max-height:calc(100dvh - 150px);padding:16px 16px 8px}
   #carte text{font-size:28px}
   #viewer figure{padding:62px 0 10px}
   #viewer footer{grid-template-columns:1fr auto;padding:8px 18px calc(max(10px,env(safe-area-inset-bottom)) + 74px);gap:4px 16px}
@@ -133,11 +145,15 @@ canvas.glisse{cursor:grabbing}
 }
 @media (max-width:360px){.outils .bouton{padding:0 10px;letter-spacing:.04em}}
 @media (max-height:480px) and (min-width:560px){
-  .pas,#cartel,#titre{bottom:10px}
+  .pas,#cartel{bottom:10px}
+  #titre{display:none}
   .pas{left:auto;right:12px;grid-template-columns:76px 176px 76px;min-height:50px}
   #cartel{left:12px;right:auto;max-width:calc(100vw - 364px);min-height:50px}
-  #cartel a{display:none}
-  #plan{max-height:calc(100dvh - 70px)}
+  .pas .long{display:none}
+  .pas button:not(#lieu){font-size:1.6rem}
+  #commencer{display:block;position:absolute;left:12px;right:auto;bottom:10px;min-height:50px;padding:0 22px;background:var(--encre);color:var(--papier);font-size:.85rem}
+  .sombre #commencer{color:#201b17}
+  #plan{z-index:2;max-height:calc(100dvh - 70px)}
   #viewer figure{padding:10px 70px 4px}
   #viewer footer{padding-bottom:10px}
   #viewer-prev,#viewer-next{top:calc(50% - 40px);bottom:auto;width:64px;background:none}

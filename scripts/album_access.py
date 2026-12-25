@@ -183,7 +183,7 @@ def protect_page(page, album, cover, previous='', assets=None):
 <header class="collection-gallery-header"><a href="{return_href}">Les reportages</a><h1>{escape(album['title'])}</h1></header>
 <div class="album-access-cover">{cover}</div>
 <div class="album-access-intro"><p>Ce reportage est accessible avec un mot de passe.</p><button type="button" class="button" id="album-access-open">{LOCK_ICON} Ouvrir l’album</button></div>
-<noscript><p class="album-access-note">Activez JavaScript dans votre navigateur pour saisir le mot de passe et ouvrir cet album.</p></noscript>
+<noscript><p class="album-access-note">Activez JavaScript dans votre navigateur pour saisir le mot de passe et ouvrir cet album.</p><style>.album-access-dialog,#album-access-open{{display:none}}</style></noscript>
 {access_dialog(escape(album['title']), on_arrival=True)}<script id="album-encrypted-data" type="application/json" data-masonry="../js/masonry.js" data-gallery="../js/gallery.js">{json.dumps(payload, separators=(',', ':'))}</script>
 </main>'''
     page = page[:start] + gate + page[end:]

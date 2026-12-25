@@ -11,7 +11,7 @@ html:has(.portal-page){scroll-padding-top:0}
 .portal-page .site-nav>*{pointer-events:auto}
 .portal-name{font:600 clamp(1.875rem,2.9vw,2.75rem)/1.1 "Cormorant Garamond",Georgia,serif;letter-spacing:.08em;margin:0;text-shadow:0 2px 14px #0008}
 /* Le métier, en petit sous le nom, dans l'écriture des liens du bandeau. */
-.portal-job{display:block;margin-top:.7em;font:500 .75rem/1.2 Montserrat,Arial,sans-serif;letter-spacing:.18em;text-transform:uppercase;text-shadow:0 1px 10px #000a}
+.portal-job{display:block;margin-top:.7em;font:500 .75rem/1.2 Montserrat,'Montserrat Repli',Arial,sans-serif;letter-spacing:.18em;text-transform:uppercase;text-shadow:0 1px 10px #000a}
 .portal-page .nav-links{gap:26px;padding:0;width:auto;flex-wrap:wrap;justify-content:flex-end}
 .portal-page .nav-links .portal-link{font-size:.75rem;font-weight:500;letter-spacing:.18em;text-transform:uppercase;text-decoration:none;text-shadow:0 1px 10px #000a}
 .portal-page .nav-links .portal-link:hover{text-decoration:underline;text-underline-offset:.4em}
@@ -27,10 +27,11 @@ html:has(.portal-page){scroll-padding-top:0}
 .home-door:last-child{margin-right:calc(-1 * var(--slant))}
 
 /* Porte fermée : photo assombrie, nom réduit. Porte ouverte (survolée, choisie au clavier, sinon la dernière ouverte) :
-   plus large, en pleine lumière, nom en grand. */
-.home-door,
+   plus large, en pleine lumière, nom en grand. Les règles « :has » sont à part : un navigateur ancien ignore toute
+   règle qui en contient une, et les portes disparaissaient. */
+.home-door{--grow:1;--closed:1;--name-scale:var(--name-ratio)}
 .home-doors:has(.home-door:focus-visible) .home-door{--grow:1;--closed:1;--name-scale:var(--name-ratio)}
-.home-door.is-open,
+.home-door.is-open{--grow:var(--grow-open);--closed:0;--name-scale:1}
 .home-doors:has(.home-door:focus-visible) .home-door:focus-visible{--grow:var(--grow-open);--closed:0;--name-scale:1}
 @media(hover:hover){
  .home-doors:has(.home-door:hover) .home-door{--grow:1;--closed:1;--name-scale:var(--name-ratio)}
@@ -86,7 +87,7 @@ html:has(.portal-page){scroll-padding-top:0}
 .portal-contact .page-header{max-width:none;margin-bottom:clamp(40px,5vw,56px);text-align:center}
 .portal-contact .page-header h2{margin-bottom:0}
 .contact-simple-end{display:flex;justify-content:space-between;align-items:center;gap:18px 24px;margin-top:6px}
-.contact-simple-end .form-note{margin:0;font-size:.75rem;line-height:1.6}
+.contact-simple-end .form-note{margin:0;font-size:.875rem;line-height:1.6}
 .contact-simple .button{flex:none;justify-content:center;letter-spacing:.12em;text-transform:uppercase}
 .portal-page input,.portal-page textarea,.portal-page select{border-color:#6f6a63;background:#141414;color-scheme:dark}
 .portal-page input::placeholder,.portal-page textarea::placeholder{color:var(--muted);opacity:1}
@@ -116,9 +117,9 @@ html:has(.portal-page){scroll-padding-top:0}
 }
 /* Téléphone : bandeau compact. */
 @media(max-width:760px){
- .portal-page .site-nav{padding:14px var(--stage-side) 40px;gap:4px 12px}
+ .portal-page .site-nav{padding:14px var(--stage-side) 40px;gap:4px 12px;background:linear-gradient(#000000c7,#0000009e 55%,#0000)}
  .portal-name{font-size:clamp(1.25rem,6vw,1.5rem);letter-spacing:.06em}
- .portal-job{margin-top:.5em;font-size:.6875rem;letter-spacing:.14em}
+ .portal-job{margin-top:.5em;font-size:.75rem;letter-spacing:.12em}
  .portal-page .nav-links{gap:4px 14px}
  .portal-page .nav-links .portal-link{letter-spacing:.1em}
  .portal-about-grid{grid-template-columns:minmax(0,1fr);gap:24px}

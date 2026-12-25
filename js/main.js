@@ -77,7 +77,8 @@
     document.addEventListener('keydown', e => {
         if (e.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') setMenu(false, true);
     });
-    document.addEventListener('click', e => { if (!nav.contains(e.target)) setMenu(false); });
+    // « pointerdown » : sur iPhone, toucher une zone vide n'envoie pas toujours de clic.
+    document.addEventListener('pointerdown', e => { if (!nav.contains(e.target)) setMenu(false); });
     nav.addEventListener('focusout', () => {
         requestAnimationFrame(() => { if (!nav.contains(document.activeElement)) setMenu(false); });
     });

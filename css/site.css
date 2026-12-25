@@ -7,7 +7,7 @@ html:has(.site-page){background:#f3f0e9}
 .site-lead{max-width:56ch;margin-top:20px;font-size:.9375rem;line-height:1.9;color:var(--muted)}
 .site-actions{display:flex;align-items:center;flex-wrap:wrap;gap:16px 28px;padding-bottom:clamp(56px,8vw,112px)}
 .site-actions .button{font-weight:500}
-.site-actions .text-link{display:inline-flex;align-items:center;min-height:44px;font-size:.8125rem}
+.site-actions .text-link{display:inline-flex;align-items:center;min-height:44px;font-size:.875rem}
 .legal{max-width:760px;padding-bottom:clamp(56px,8vw,112px)}
 .legal h2{margin:40px 0 14px;font:400 clamp(1.6rem,2.4vw,2rem)/1.2 "Cormorant Garamond",Georgia,serif;letter-spacing:.01em}
 .legal p{margin-bottom:14px;font-size:.9375rem;line-height:1.9;color:var(--muted)}

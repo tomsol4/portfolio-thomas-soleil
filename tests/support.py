@@ -30,6 +30,10 @@ OUT = ROOT / 'test-results'
 OUT.mkdir(exist_ok=True)
 
 
+# Plusieurs navigateurs à la fois : sans une file assez longue, Windows refuse des connexions et des fichiers manquent.
+http.server.ThreadingHTTPServer.request_queue_size = 128
+
+
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass

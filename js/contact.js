@@ -24,6 +24,7 @@
         project.addEventListener('change', updateOffer);
         form.addEventListener('reset', () => requestAnimationFrame(updateOffer));
         updateOffer();
+        window.addEventListener('pageshow', updateOffer);   // retour en arrière : le navigateur remet les anciens choix
     }
     const status = document.getElementById('form-status');
     const submit = form.querySelector('[type="submit"]');
@@ -41,6 +42,8 @@
         delete status.dataset.state;
         const payload = new FormData(form);
         const submittedValues = JSON.stringify([...payload]);
+        const changed = () => JSON.stringify([...new FormData(form)]) !== submittedValues;
+        let edited = false;
         const controller = new AbortController();
         const timeout = setTimeout(() => controller.abort(), 20000);
         try {
@@ -48,16 +51,18 @@
                 method: 'POST', body: payload, headers: { Accept: 'application/json' },
                 signal: controller.signal
             });
-            if (!response.ok) throw new Error('submission-failed');
-            const edited = JSON.stringify([...new FormData(form)]) !== submittedValues;
+            if (!response.ok) throw new Error(response.status === 422 ? 'refused' : 'submission-failed');
+            edited = changed();
             if (!edited) form.reset();
             status.textContent = form.dataset.successMessage || 'Message bien reçu, merci ! Je vous réponds sous 48 h.';
             if (edited) status.textContent += ' Vos modifications récentes sont conservées dans le formulaire et n’ont pas été envoyées.';
             status.dataset.state = 'success';
         } catch (error) {
+            edited = changed();
             status.textContent = error.name === 'AbortError'
                 ? 'La confirmation prend trop de temps. Votre message a peut-être été envoyé. Vous pouvez me contacter sur Instagram.'
-                : 'L’envoi n’a pas pu être confirmé. Votre texte est conservé : réessayez ou contactez-moi sur Instagram.';
+                : error.message === 'refused' ? 'Votre message n’est pas parti. Vérifiez votre adresse email, puis réessayez.'
+                : 'L’envoi n’a pas pu être confirmé. Votre texte est conservé : réessayez, ou écrivez-moi par email ou sur Instagram.';
             status.dataset.state = 'error';
         } finally {
             clearTimeout(timeout);
@@ -65,7 +70,8 @@
             submit.disabled = false;
             submit.textContent = submitLabel;
             form.removeAttribute('aria-busy');
-            if (!form.contains(document.activeElement) || document.activeElement === submit) status.focus();
+            // Le résultat vient toujours à l'écran, sauf si la personne est déjà en train de récrire son message.
+            if (!edited || !form.contains(document.activeElement)) status.focus();
         }
     });
 })();

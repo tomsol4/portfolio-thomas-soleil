@@ -212,6 +212,43 @@ class GalleryInBrowser(unittest.TestCase):
         context.close()
         self.assertFalse(errors, errors)
 
+    def test_phone_gestures(self):
+        """Sur un téléphone : un bouton pour commencer, balayer change de photo, toucher à côté recule pour voir la
+        salle, toucher la photo l'agrandit."""
+        context = offline(self.browser.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True))
+        page = context.new_page()
+        errors = []
+        watch_errors(page, self.base, errors)
+        page.goto(self.base + '/regards/galerie/index.html')
+        page.wait_for_function("performance.getEntriesByName('galerie-prete').length > 0", timeout=120000)
+        touch = context.new_cdp_session(page)
+
+        def swipe(start, end):
+            touch.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': start, 'y': 400}]})
+            for step in range(1, 5):
+                touch.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': [{'x': start + (end - start) * step / 4, 'y': 400}]})
+            touch.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
+
+        def arrived(expected):
+            page.wait_for_function(f'!window.__galerie.visite.trajet && window.__galerie.visite.face === {expected}', timeout=30000)
+        photos = page.evaluate('window.__galerie.visite.parSalle.hall')
+        page.locator('#commencer').tap()
+        arrived(photos[0])
+        expect(page.locator('#commencer')).to_be_hidden()
+        swipe(300, 100)
+        arrived(photos[1])
+        swipe(100, 300)
+        arrived(photos[0])
+        page.touchscreen.tap(195, 660)
+        arrived('null')
+        expect(page.locator('#commencer')).to_be_visible()
+        page.locator('#commencer').tap()
+        arrived(photos[0])
+        page.touchscreen.tap(195, 360)
+        expect(page.locator('#viewer')).to_be_visible()
+        context.close()
+        self.assertFalse(errors, errors)
+
     def test_walk_like_a_game(self):
         """Comme dans un jeu : la touche Z (W en QWERTY) fait marcher, on s'arrête en douceur en la lâchant,
         on ne traverse pas le banc du hall ; seules les photos de la salle où l'on est passent en grand."""

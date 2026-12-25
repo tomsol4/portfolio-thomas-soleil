@@ -25,7 +25,8 @@ PAGES = ['index.html', 'rugby/index.html', 'rugby/contact.html', 'rugby/tarifs.h
          'instants-de-vie/prestations.html', 'instants-de-vie/contact.html', 'concerts/index.html',
          'concerts/contact.html', 'regards/index.html', *(['regards/tirages.html'] if PRINTS_ONLINE else []),
          'mentions.html', '404.html']
-WIDTHS = [320, 390, 768, 1440]
+# LARGEURS=320 (par exemple) : une seule largeur, pour partager ce long test entre plusieurs lancements.
+WIDTHS = [int(w) for w in os.environ.get('LARGEURS', '320,390,768,1440').split(',')]
 ENDPOINT = 'https://formspree.io/f/xblwgnop'
 CORS = {'Access-Control-Allow-Origin': '*'}
 PHOTOS_TO_LOAD = '.home-door img,.life-hero-image img, .scene-photos figure:not([hidden]) img, #presentation img, .concert-reportages img'
@@ -376,7 +377,7 @@ class BrowserTests(unittest.TestCase):
                 check_masonry(page)
 
     def test_viewer_keyboard_and_focus(self):
-        """Visionneuse : clavier, retour à la première photo après la dernière, focus gardé dans la fenêtre."""
+        """Visionneuse : clavier, retour à la première photo après la dernière, page ramenée à la dernière photo vue, focus gardé dans la fenêtre."""
         page = self.open(self.rugby_page, 390, 844)
         count = self.rugby_count
         first = page.locator('.photo-link').first
@@ -389,7 +390,8 @@ class BrowserTests(unittest.TestCase):
             page.keyboard.press('ArrowRight')
         expect(page.locator('#photo-counter')).to_have_text(f'{steps + 1} / {count}')
         page.keyboard.press('Escape')
-        expect(first).to_be_focused()
+        expect(page.locator('.photo-link').nth(steps)).to_be_focused()   # la dernière photo vue
+        expect(page.locator('.photo-link').nth(steps)).to_be_in_viewport()
         page.locator('.photo-link').last.click()
         expect(page.locator('#photo-counter')).to_have_text(f'{count} / {count}')
         page.keyboard.press('ArrowRight')
@@ -407,6 +409,70 @@ class BrowserTests(unittest.TestCase):
         page.set_viewport_size({'width': 390, 'height': 844})
         page.keyboard.press('Escape')
         expect(page.locator('.photo-link').last).to_be_focused()
+
+    def test_viewer_zoom_with_mouse(self):
+        """Visionneuse, sur ordinateur : un clic agrandit la photo, un autre la remet ; changer de photo annule l'agrandissement."""
+        page = self.open(self.rugby_page, 1440, 900)
+        page.locator('.photo-link').nth(1).click()
+        photo = page.locator('#lightbox img')
+        expect(photo).to_be_visible()
+        width = photo.bounding_box()['width']
+        for zoomed in (True, False, True):
+            photo.click()
+            page.wait_for_function(
+                '([small, zoomed]) => (document.querySelector("#lightbox img").getBoundingClientRect().width > small * 1.5) === zoomed',
+                arg=[width, zoomed])
+        page.keyboard.press('ArrowRight')
+        expect(page.locator('#photo-counter')).to_have_text(f'3 / {self.rugby_count}')
+        expect(page.locator('#lightbox')).not_to_have_class('lightbox is-lively is-zoomed')
+        page.keyboard.press('Escape')
+        expect(page.locator('.photo-link').nth(2)).to_be_focused()   # la dernière photo vue
+
+    def test_viewer_double_click_and_reload(self):
+        """Visionneuse : un double clic ouvre la photo sans la refermer ; « avancer » la rouvre ; recharger n'ajoute pas d'étape."""
+        page = self.open(self.rugby_page, 1280, 800)
+        album = page.url
+        page.locator('.photo-link').first.dblclick()
+        expect(page.locator('#lightbox')).to_be_visible()
+        expect(page.locator('#lightbox')).not_to_have_class('lightbox is-lively is-zoomed')
+        page.go_back()
+        expect(page.locator('#lightbox')).to_be_hidden()
+        page.go_forward()
+        expect(page.locator('#photo-counter')).to_have_text(f'1 / {self.rugby_count}')
+        # Après « avancer », la dernière photo vue reste à l'écran une fois la photo fermée.
+        for _ in range(20):
+            page.keyboard.press('ArrowRight')
+        page.keyboard.press('Escape')
+        expect(page.locator('#lightbox')).to_be_hidden()
+        page.wait_for_timeout(700)
+        expect(page.locator('.photo-link').nth(20)).to_be_in_viewport()
+        page.locator('.photo-link').nth(20).click()
+        expect(page.locator('#photo-counter')).to_have_text(f'21 / {self.rugby_count}')
+        steps = page.evaluate('history.length')
+        page.reload()
+        expect(page.locator('#lightbox')).to_be_visible()
+        assert page.evaluate('history.length') == steps, 'Recharger la page n’ajoute pas d’étape au bouton « retour »'
+        page.keyboard.press('Escape')
+        expect(page).to_have_url(album)
+
+    def test_photo_has_its_own_address(self):
+        """Album public : l'adresse suit la photo ouverte, s'ouvre directement et redevient celle de l'album à la fermeture."""
+        page = self.open(self.rugby_page, 1440, 900)
+        album = page.url
+        page.locator('.photo-link').nth(4).click()
+        expect(page).to_have_url(album + '#photo-5')
+        page.keyboard.press('ArrowRight')
+        expect(page).to_have_url(album + '#photo-6')
+        expect(page.get_by_role('button', name='Partager')).to_be_visible()
+        page.keyboard.press('Escape')
+        expect(page).to_have_url(album)
+        page.goto('about:blank')
+        page.goto(album + '#photo-9')
+        expect(page.locator('#photo-counter')).to_have_text(f'9 / {self.rugby_count}')
+        page.go_back()
+        expect(page.locator('#lightbox')).to_be_hidden()
+        expect(page).to_have_url(album)
+        expect(page.locator('.photo-link').nth(8)).to_be_in_viewport()
 
     def test_viewer_recovers_from_missing_photo(self):
         page = self.open(self.rugby_page, 390, 844)
@@ -439,7 +505,12 @@ class BrowserTests(unittest.TestCase):
         self.fill_form('Test local', 'Message de test intercepté, sans envoi réel.')
         page.route(ENDPOINT, lambda route: route.fulfill(status=422, headers=CORS, content_type='application/json', body='{"errors":[]}'))
         page.get_by_role('button', name='Envoyer').click()
+        expect(page.locator('#form-status')).to_contain_text('Vérifiez votre adresse email')
+        page.unroute(ENDPOINT)
+        page.route(ENDPOINT, lambda route: route.fulfill(status=500, headers=CORS, content_type='application/json', body='{}'))
+        page.locator('#email').press('Enter')   # envoi au clavier : le résultat vient quand même à l'écran
         expect(page.locator('#form-status')).to_contain_text('n’a pas pu être confirmé')
+        expect(page.locator('#form-status')).to_be_in_viewport()
         expect(page.locator('#message')).not_to_have_value('')
         expect(page.get_by_role('button', name='Envoyer')).to_be_enabled()
         page.unroute(ENDPOINT)

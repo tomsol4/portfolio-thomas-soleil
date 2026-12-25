@@ -9,7 +9,7 @@ import json
 from pathlib import Path
 import re
 from urllib.parse import quote
-from site_metadata import structured_data, public_url, offers, BASE, INSTAGRAM, PHOTO_DESCRIPTIONS
+from site_metadata import breadcrumb, structured_data, public_url, offers, BASE, INSTAGRAM, PHOTO_DESCRIPTIONS
 from prints import build_prints, PRINTS_ONLINE
 from album_access import lock_badge, locked_link, access_dialog
 from contact_form import contact_aside, contact_form, contact_page, home_contact, LIFE_PROJECTS
@@ -114,6 +114,10 @@ def art_navigation(path, prefix):
             f'{links}</nav>')
 
 
+# Les quatre univers, dans l'ordre des portes de l'accueil.
+UNIVERSES = [('instants-de-vie', 'Mariages'), ('rugby', 'Sport'), ('concerts', 'Concerts'), ('regards', 'Perso')]
+
+
 def footer(prefix):
     return (f'<footer class="site-footer"><div class="frame footer-inner"><p>© <span id="footer-year">{date.today().year}</span> '
             f'Thomas Soleil · Toulouse &amp; Castres</p><div class="footer-links"><a href="{prefix}index.html#haut">Accueil</a>'
@@ -163,6 +167,18 @@ def stylesheets(universe, path, prefix, locked):
     return '\n'.join(f'<link rel="stylesheet" href="{prefix}css/{name}.css">' for name in names)
 
 
+# La page visée par un lien se prépare dès que la souris ou le doigt s'en approche : elle s'ouvre aussitôt.
+PREFETCH = ('<script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},'
+            '{"not":{"href_matches":"/images/*"}}]},"eagerness":"moderate"}]}</script>')
+
+
+def font_preloads(prefix, universe, wedding):
+    """Polices demandées dès l'arrivée : celles que la page montre en premier (Rugby n'écrit qu'en Montserrat)."""
+    fonts = ['CormorantGaramond-normal-latin'] if wedding else ['Montserrat-latin-0'] if universe == 'rugby' else [
+        'CormorantGaramond-normal-latin', 'Montserrat-latin-0']
+    return '\n'.join(f'<link rel="preload" href="{prefix}fonts/{font}.woff2" as="font" type="font/woff2" crossorigin>' for font in fonts)
+
+
 def shell(body, title, description, path, universe, prefix='', cover='', scripts=(), schema_extra=(), noindex=False):
     """Page complète : en-tête, menu de l'univers, contenu et pied de page."""
     url = public_url(path)
@@ -171,13 +187,22 @@ def shell(body, title, description, path, universe, prefix='', cover='', scripts
     if locked:
         scripts = (*scripts, 'album-lock.js')
     wedding = path in WEDDING_PAGES
-    tags = '\n'.join(f'<script src="{prefix}js/{script}" defer></script>' for script in ('main.js', *scripts))
+    if wedding:
+        # Pas de couleur d'attente ici : elle teinterait le cadre blanc de certaines photos.
+        body = re.sub(r' style="background-color:#[0-9a-f]{6}"', '', body)
+        body = re.sub(r' style="background-color:#[0-9a-f]{6};', ' style="', body)
     if universe == 'portal':
         navigation = portal_navigation()
     elif universe == 'regards':
         navigation = art_navigation(path, prefix)
     else:
         navigation = standard_navigation(universe, path, prefix)
+    # Le menu du téléphone est replié dès le premier affichage (sinon la page saute quand main.js arrive) ; si main.js
+    # ne se charge pas, la classe est retirée et le menu reste ouvert, donc utilisable.
+    menu = 'class="menu-toggle"' in navigation
+    tags = "<script>document.documentElement.classList.add('js')</script>\n" if menu else ''
+    tags += f'<script src="{prefix}js/main.js" defer' + (' onerror="document.documentElement.classList.remove(\'js\')"' if menu else '') + '></script>'
+    tags += ''.join(f'\n<script src="{prefix}js/{script}" defer></script>' for script in scripts)
     # Les projets personnels n'ont qu'une ligne discrète en bas ; le grand pied de page reste pour la page des tirages.
     page_footer = art_footer(prefix) if universe == 'regards' and path != 'regards/tirages.html' else footer(prefix)
     if wedding:
@@ -185,6 +210,13 @@ def shell(body, title, description, path, universe, prefix='', cover='', scripts
     # Retour en haut : seulement sur les pages d'album.
     top_link = '\n<a class="back-to-top" href="#contenu" hidden>Retour en haut</a>' if path.startswith('albums/') else ''
     robots = '<meta name="robots" content="noindex, follow">\n' if noindex else ''
+    trail = [('Accueil', public_url('index.html'))]
+    if universe in dict(UNIVERSES):
+        trail.append((dict(UNIVERSES)[universe], public_url(f'{universe}/index.html')))
+    if trail[-1][1] != url:
+        trail.append((title.split(' | ')[0], url))
+    if len(trail) > 1:
+        schema_extra = (*schema_extra, breadcrumb(*trail))
     schema = '' if noindex else structured_data(title, description, url, cover,
                                                 'CollectionPage' if path.startswith('albums/') else 'WebPage', schema_extra)
     dialog = '\n' + access_dialog(locked[1], on_arrival=False) if locked else ''
@@ -197,7 +229,7 @@ def shell(body, title, description, path, universe, prefix='', cover='', scripts
 {robots}<link rel="canonical" href="{url}">
 <link rel="icon" type="image/png" sizes="32x32" href="{prefix}images/favicon-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="{prefix}images/apple-touch-icon.png">
-<link rel="preload" href="{prefix}fonts/CormorantGaramond-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+{font_preloads(prefix, universe, wedding)}
 {stylesheets(universe, path, prefix, locked)}
 <meta property="og:type" content="website"><meta property="og:locale" content="fr_FR">
 <meta property="og:site_name" content="Thomas Soleil — Photographe">
@@ -206,6 +238,7 @@ def shell(body, title, description, path, universe, prefix='', cover='', scripts
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="{escape(title, quote=True)}"><meta name="twitter:card" content="summary_large_image">
 {schema}
+{PREFETCH}
 {tags}</head><body class="{universe}-page{' home' if universe == 'portal' else ''}">
 <a class="skip-link" href="#contenu">Aller au contenu</a>
 {navigation}
@@ -353,7 +386,7 @@ def home_picture(asset, wide, tall, alt):
             f'sizes="{tall_sizes}" width="{portrait["width"]}" height="{portrait["height"]}">'
             f'<img src="{quote(landscape["variants"][0][0], safe="/")}" srcset="{candidates(landscape)}" '
             f'sizes="min(100vw, 320px)" width="{landscape["width"]}" height="{landscape["height"]}" '
-            f'alt="{escape(alt, quote=True)}" decoding="async"></picture>')
+            f'alt="{escape(alt, quote=True)}" style="background-color:{landscape["couleur"]}" decoding="async"></picture>')
 
 
 # Portes de l'accueil : jeton du modèle et rubrique de data/photos-des-pages.json, dans l'ordre des univers.

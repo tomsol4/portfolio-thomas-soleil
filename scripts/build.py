@@ -11,6 +11,23 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / '.tools/python'))
 import json
+
+
+def plain_error(kind, error, trace):
+    """Une erreur de saisie s'affiche en une phrase, sans le détail du programme."""
+    if isinstance(error, json.JSONDecodeError):
+        lines = error.doc.splitlines() or ['']
+        error = (f'un fichier de data/ est mal écrit, vers la ligne {error.lineno} : {lines[min(error.lineno, len(lines)) - 1].strip()[:90]}\n'
+                 'Regardez cette ligne et celle d’avant : virgule oubliée ou en trop, guillemet " manquant, « \\ » au lieu de « / ».')
+    elif isinstance(error, UnicodeDecodeError):
+        error = 'un fichier de data/ n’est pas enregistré en UTF-8 (Bloc-notes : Enregistrer sous, Encodage : UTF-8).'
+    elif not isinstance(error, (ValueError, OSError)):
+        return sys.__excepthook__(kind, error, trace)
+    print(f'\nFABRICATION ARRÊTÉE. À corriger : {error}', file=sys.stderr)
+
+
+if __name__ == '__main__':
+    sys.excepthook = plain_error
 import hashlib
 import re
 import shutil
@@ -19,12 +36,12 @@ from html import escape
 from urllib.parse import quote
 from PIL import Image, ImageOps
 from universes import build_universes, shell, personal_projects_href, PAGE_PHOTOS, LOGO, WEDDING_PAGES
-from site_metadata import public_url, PHOTO_DESCRIPTIONS, BASE, INSTAGRAM, legal_data, protected
+from site_metadata import photo_credits, public_url, PHOTO_DESCRIPTIONS, BASE, INSTAGRAM, legal_data, protected
 from gallery_markup import lightbox_markup
 from album_access import protect_page, expand_protected_page, has_password, PRIVATE_EXPORTS
 from navigation_icons import render_navigation_arrows
 from prices import price_tokens
-from album_list import load_albums, page_photos, public_photos
+from album_list import check_albums, load_albums, page_photos, public_photos
 from prints import PRINTS_ONLINE
 
 ALBUMS = load_albums()
@@ -158,6 +175,7 @@ def asset(src, large=False):
                 wanted = QUALITY_LARGE if size == width or (high_resolution and size >= 1600) else QUALITY
             fresh = exported and target.stat().st_mtime >= path.stat().st_mtime and qualities.get(str(size), LEGACY_QUALITY) == wanted
             if not fresh:
+                entry.pop('couleur', None)
                 if wanted == 'original':
                     shutil.copyfile(path, target)
                 else:
@@ -171,7 +189,10 @@ def asset(src, large=False):
         elif not exported:
             raise ValueError(f'Export web manquant ({target.name}) et original absent : {src}')
         variants.append((f'images/optimized/{target.name}', size))
-    result = {'width': width, 'height': height, 'variants': variants}
+    if 'couleur' not in entry:      # couleur moyenne : montrée à la place de la photo tant qu'elle n'est pas arrivée
+        with Image.open(export_path(src, f'{key}-{min(sizes[0], width)}.webp')) as small:
+            entry['couleur'] = '#%02x%02x%02x' % small.convert('RGB').resize((1, 1), Image.Resampling.BOX).getpixel((0, 0))
+    result = {'width': width, 'height': height, 'variants': variants, 'couleur': entry['couleur']}
     CACHE[cache_key] = result
     return result
 
@@ -191,7 +212,10 @@ def variant_key(src):
 
 
 def known(src):
-    return (ROOT / src).is_file() or 'width' in MANIFEST.get(src, {})
+    path = ROOT / src
+    if path.is_file():      # Windows accepte « A.jpg » pour « a.jpg », pas le site en ligne
+        return path.resolve().parts[-2:] == path.parts[-2:]
+    return 'width' in MANIFEST.get(src, {})
 
 
 def picture(src, alt, prefix='', loading='lazy', sizes='(max-width: 760px) 45vw, 30vw', css='', hero=False, large=False):
@@ -202,7 +226,7 @@ def picture(src, alt, prefix='', loading='lazy', sizes='(max-width: 760px) 45vw,
     return (f'<img src="{prefix}{quote(variants[0][0], safe="/")}" srcset="{srcset}" sizes="{e(sizes)}" '
             f'width="{a["width"]}" height="{a["height"]}" alt="{e(alt)}" '
             f'loading="{loading}" decoding="async"' + (' fetchpriority="high"' if hero else '') +
-            (f' style="--source-width:{a["width"]}px"' if hero else '') +
+            f' style="background-color:{a["couleur"]}' + (f';--source-width:{a["width"]}px' if hero else '') + '"' +
             (f' class="{css}"' if css else '') + '>')
 
 
@@ -336,27 +360,43 @@ def prune_optimized_images():
     print(f'Nettoyage des exports web : {removed} fichiers inutilisés supprimés ({size / 1048576:.1f} Mo).')
 
 
+# La visionneuse d'abord : masonry.js fait apparaître les photos, qui sont alors déjà cliquables.
+ALBUM_SCRIPTS = ('gallery.js', 'masonry.js')
+# Largeur réelle d'une photo dans un album (4 colonnes, 3 pour les projets personnels, 2 sur téléphone) : le navigateur
+# prend le bon fichier, ni flou ni trop lourd. À revoir si les colonnes de css/gallery.css changent.
+ALBUM_SIZES = {4: '(max-width: 760px) calc(50vw - 25px), (max-width: 1000px) calc(25vw - 26px), (max-width: 1456px) calc(25vw - 36px), (max-width: 1700px) 328px, (max-width: 2250px) calc(20vw - 12px), 438px',
+               3: '(max-width: 760px) calc(50vw - 25px), (max-width: 1000px) calc(33.4vw - 29px), (max-width: 1456px) calc(33.4vw - 42px), (max-width: 1700px) 443px, (max-width: 2250px) calc(26.7vw - 10px), 590px'}
+
+
 def build():
+    check_albums(ALBUMS)
     ids = [a['id'] for a in ALBUMS]
-    if len(ids) != len(set(ids)):
-        raise ValueError('Deux albums ont le même id dans data/albums.json')
+    removed_albums = [page.name for page in sorted((ROOT / 'albums').glob('*.html')) if page.stem not in ids]
+    if removed_albums:
+        raise ValueError('Ces pages n’ont plus d’album dans data/albums.json, mais seraient encore en ligne ; supprimez-les du '
+                         'dossier albums : ' + ', '.join(removed_albums))
     for a in ALBUMS:
-        if not a['photos'] or len(a['photos']) != len(set(a['photos'])):
-            raise ValueError(f'Album vide ou photo en double : {a["id"]}')
         if a.get('password_protected') and not has_password(a['id']):
-            if not (ROOT / f'albums/{a["id"]}.html').is_file():
-                raise ValueError(f'Album protégé sans mot de passe local ni page existante : {a["id"]}')
+            page = ROOT / f'albums/{a["id"]}.html'
+            if not page.is_file() or 'album-encrypted-data' not in page.read_text(encoding='utf-8'):
+                raise ValueError(f'album « {a["id"]} » protégé, mais sans mot de passe sur cet ordinateur. '
+                                 f'Enregistrez-le : python scripts/album_access.py {a["id"]}')
             FROZEN.add(a['id'])
             GENERATED_PAGES.add(ROOT / f'albums/{a["id"]}.html')
             print(f'ATTENTION : album protégé « {a["id"]} » non régénéré (mot de passe absent sur cette machine).')
         for src in [a['cover']] if a['id'] in FROZEN else [a['cover'], *a['photos']]:
             if not known(src):
-                raise ValueError(f'Photo introuvable : {src}')
+                raise ValueError(f'Photo introuvable (vérifiez les majuscules) : {src}')
     public = public_photos(ALBUMS, page_photos())
     HIGH_RES_SOURCES.update(src for a in ALBUMS if not a.get('password_protected') for src in a['photos'])
     HIGH_RES_SOURCES.update(page_photos())
     PRIVATE_SOURCES.update(src for a in ALBUMS if a.get('password_protected') and a['id'] not in FROZEN
                            for src in a['photos'] if src not in public)
+    names = {}
+    for src in sorted(public | PRIVATE_SOURCES):
+        other = names.setdefault(variant_key(src), src)
+        if other != src:
+            raise ValueError(f'Deux photos ont le même nom et se mélangeraient, renommez-en une : {other} et {src}')
     favicon_source = ROOT / 'images/favicon1.png'
     if favicon_source.is_file():
         with Image.open(favicon_source) as icon:
@@ -374,15 +414,17 @@ def build():
           'mentions.html', 'site', cover=home_og))
 
     dialog = lightbox_markup()
+    sitemap_photos = {}   # album public → adresses de ses photos, pour Google Images
     for a in ALBUMS:
         if a['id'] in FROZEN:
             continue
         print(f'Album {a["id"]} : {len(a["photos"])} photos', flush=True)
-        items = []
+        items, credits = [], []
         path = f'albums/{a["id"]}.html'
         # Album de mariage : une photo par rangée sur téléphone.
         wedding = path in WEDDING_PAGES
-        layout = {'sizes': '(max-width: 760px) 100vw, 32vw'} if wedding else {}
+        columns = 4 if a['category'] in ('Rugby', 'Concerts') else 3
+        layout = {'sizes': '(max-width: 760px) 100vw, 32vw' if wedding else ALBUM_SIZES[columns]}
         for i, src in enumerate(a['photos']):
             alt = a.get('photo_alts', {}).get(src, PHOTO_DESCRIPTIONS.get(src, f'{a["title"]} — photographie {i + 1}'))
             viewer = asset(src, large=True)
@@ -390,9 +432,16 @@ def build():
             candidates = viewer['variants']
             largest = quote(candidates[-1][0], safe="/")
             viewer_srcset = ', '.join(f'../{quote(p, safe="/")} {w}w' for p, w in candidates)
+            credits.append((largest, alt))
             ratio = viewer['width'] / viewer['height']
             print_attribute = f' data-print-reference="{print_references[src]}"' if src in print_references else ''
             items.append(f'<li style="--photo-ratio:{ratio:.6f}"><a class="photo-link" href="../{e(largest)}" data-viewer-src="../{e(largest)}" data-viewer-srcset="{e(viewer_srcset)}"{print_attribute} aria-label="Agrandir : {e(alt)}">{img}</a></li>')
+        # Un album protégé ne dit rien de ses photos : ni crédits dans la page, ni adresses dans sitemap.xml.
+        if a.get('password_protected'):
+            credits = []
+        else:
+            sitemap_photos[path] = [address for address, _ in credits]
+        schema = photo_credits(credits)
         description = a['description']
         date_prefix = e(a['date']) + ' · ' if a.get('date') else ''
         # Album de mariage : la description ne sert qu'aux moteurs de recherche et aux partages.
@@ -401,22 +450,22 @@ def build():
         og = social_image(a['cover'], a['id'])
         if a['category'] == 'Rugby':
             body = f'''<main id="contenu"><div class="frame"><header class="rugby-gallery-header"><a href="../rugby/index.html#reportages">Les reportages rugby</a><h1>{e(a['title'].removeprefix('Rugby — '))}</h1><p class="gallery-description">{e(description)}</p></header><ul class="photo-grid" aria-label="Photographies du reportage">{''.join(items)}</ul><div class="gallery-end"><a href="../rugby/index.html#reportages">Les reportages</a><a class="button outline" href="../rugby/contact.html">Demander un reportage sport</a></div></div></main>{dialog}'''
-            write(path, shell(body, a['title'].removeprefix('Rugby — ') + ' | Thomas Soleil Rugby', description, path, 'rugby', '../', og, ('masonry.js', 'gallery.js')))
+            write(path, shell(body, a['title'].removeprefix('Rugby — ') + ' | Thomas Soleil Rugby', description, path, 'rugby', '../', og, ALBUM_SCRIPTS, schema))
         elif a['category'] in ('Argentique', 'Autres regards'):
             gallery_label = 'Photographies individuelles' if a.get('presentation') == 'individual' else 'Photographies de la série'
             # Même titre que dans le diaporama des projets personnels : « Couvent », pas « Argentique — Couvent ».
             title = a['title'].removeprefix('Argentique — ')
             body = f'''<main id="contenu" class="frame art-gallery"><header class="art-gallery-header"><h1>{e(title)}</h1>{context}</header><ul class="photo-grid" aria-label="{gallery_label}">{''.join(items)}</ul><div class="gallery-end"><a href="../{personal_projects_href(a['id'])}">Perso</a></div></main>{dialog}'''
-            write(path, shell(body, title + ' | Thomas Soleil', description, path, 'regards', '../', og, ('masonry.js', 'gallery.js')))
+            write(path, shell(body, title + ' | Thomas Soleil', description, path, 'regards', '../', og, ALBUM_SCRIPTS, schema))
         elif wedding:
             body = f'''<main id="contenu" class="album-mariage"><header class="album-mariage-header"><h1>{e(a['title'])}</h1><span class="filet"></span>{context}</header><ul class="photo-grid" aria-label="Photographies du reportage">{''.join(items)}</ul><div class="gallery-end"><a href="../instants-de-vie/index.html">Retour à la page Mariages</a><a class="button" href="../instants-de-vie/contact.html">Me contacter</a><a href="../instants-de-vie/prestations.html">Voir les tarifs</a></div></main>{dialog}'''
-            write(path, shell(body, a['title'] + ' | Thomas Soleil', description, path, 'instants-de-vie', '../', og, ('masonry.js', 'gallery.js')))
+            write(path, shell(body, a['title'] + ' | Thomas Soleil', description, path, 'instants-de-vie', '../', og, ALBUM_SCRIPTS, schema))
         elif a['category'] in ('Mariage', 'Concerts'):
             universe = 'instants-de-vie' if a['category'] == 'Mariage' else 'concerts'
             contact_href = f'../{universe}/contact.html'
             return_href = f'../{universe}/index.html' + ('#reportages' if a['category'] == 'Concerts' else '')
             body = f'''<main id="contenu" class="frame"><header class="collection-gallery-header"><a href="{return_href}">Les reportages</a><h1>{e(a['title'])}</h1>{context}</header><ul class="photo-grid" aria-label="Photographies du reportage">{''.join(items)}</ul><div class="gallery-end"><a href="{return_href}">Les reportages</a><a href="{contact_href}">Contact</a></div></main>{dialog}'''
-            write(path, shell(body, a['title'] + ' | Thomas Soleil', description, path, universe, '../', og, ('masonry.js', 'gallery.js')))
+            write(path, shell(body, a['title'] + ' | Thomas Soleil', description, path, universe, '../', og, ALBUM_SCRIPTS, schema))
         else:
             raise ValueError(f'Catégorie d’album inconnue : « {a["category"]} » ({a["id"]}). '
                              'Catégories possibles : Rugby, Mariage, Concerts, Argentique, Autres regards.')
@@ -437,10 +486,12 @@ def build():
         digest = hashlib.sha256((ROOT / page).read_bytes().replace(b'\r\n', b'\n')).hexdigest()[:16]
         if dates.get(page, {}).get('hash') != digest:
             dates[page] = {'hash': digest, 'date': date.today().isoformat()}
-        entries.append(f'<url><loc>{public_url(page)}</loc><lastmod>{dates[page]["date"]}</lastmod></url>')
+        entries.append(f'<url><loc>{public_url(page)}</loc><lastmod>{dates[page]["date"]}</lastmod>'
+                       + ''.join(f'<image:image><image:loc>{BASE}/{e(photo)}</image:loc></image:image>' for photo in sitemap_photos.get(page, ()))
+                       + '</url>')
     listed = {url or 'index.html' for url in urls}
     SITEMAP_DATES_PATH.write_text(json.dumps({page: dates[page] for page in sorted(listed)}, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
-    write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + '\n'.join(entries) + '\n</urlset>\n')
+    write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' + '\n'.join(entries) + '\n</urlset>\n')
     write('robots.txt', 'User-agent: *\nAllow: /\nSitemap: ' + BASE + '/sitemap.xml\n')
     for src in gallery_photos():   # visite en 3D : en grand jusqu'à 2560 px, comme dans les albums
         HIGH_RES_SOURCES.add(src)

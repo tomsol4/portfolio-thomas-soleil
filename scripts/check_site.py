@@ -134,8 +134,9 @@ def check():
     # cache un album protégé (data/ est visible sur GitHub).
     descriptions = photo_descriptions(ROOT)
     public = public_photos(albums, page_photos(ROOT))
+    reserved = {src.rsplit('/', 1)[0] for a in albums if a.get('password_protected') for src in a['photos']}   # y compris les photos retirées de l'album
     for src in descriptions:
-        if src not in public and any(src in a['photos'] for a in albums if a.get('password_protected')):
+        if src not in public and src.rsplit('/', 1)[0] in reserved:
             errors.append(f'Description publiée d’une photo d’album protégé (elle dirait ce que l’album cache) : {src}')
     # Une description dont la photo a été supprimée n'apparaît nulle part : on l'ignore.
     for src, alt in descriptions.items():

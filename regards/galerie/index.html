@@ -8,12 +8,12 @@
 <meta name="robots" content="noindex, follow">
 <meta name="theme-color" content="#1d1a16">
 <link rel="icon" type="image/png" sizes="32x32" href="../../images/favicon-32.png">
-<link rel="stylesheet" href="style.css?v=28">
+<link rel="stylesheet" href="style.css?v=29">
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 <link rel="modulepreload" href="lib/three.module.min.js">
-<link rel="modulepreload" href="musee.js?v=28">
-<link rel="modulepreload" href="visite.js?v=28">
-<link rel="modulepreload" href="interface.js?v=28">
+<link rel="modulepreload" href="musee.js?v=29">
+<link rel="modulepreload" href="visite.js?v=29">
+<link rel="modulepreload" href="interface.js?v=29">
 <link rel="preload" as="image" href="accueil.jpg">
 <script>if (location.protocol !== 'file:') { window.planGalerie = fetch('plan.json', { cache: 'no-cache' }); window.planGalerie.catch(() => {}); }</script>
 </head>
@@ -24,7 +24,7 @@
   <a class="bouton retour" href="../index.html">← Retour<span class="long"> au site</span></a>
   <div class="outils">
     <button type="button" class="bouton" id="guide" aria-pressed="false"><span>Visite guidée</span></button>
-    <button type="button" class="bouton" id="rooms" aria-expanded="false" aria-controls="plan">Plan<span class="long"> des salles</span></button>
+    <button type="button" class="bouton" id="rooms" aria-expanded="false" aria-controls="plan"><span class="long">Plan des salles</span><span class="court">Salles</span></button>
   </div>
   <section id="plan" aria-label="Plan de la galerie" hidden>
     <svg id="carte" viewBox="-186 -146 372 240" aria-hidden="true"></svg>
@@ -36,12 +36,14 @@
   <section id="cartel" aria-label="Photo devant vous" inert>
     <div><h2 id="cartel-serie"></h2><p id="cartel-texte"></p><p class="cache" id="cartel-description"></p></div>
     <a id="cartel-album" hidden>Toute la série</a>
+    <button type="button" id="cartel-salle">Voir la salle</button>
     <button type="button" id="cartel-voir">Voir en grand</button>
   </section>
+  <button type="button" id="commencer">Voir les photos une par une</button>
   <nav class="pas" aria-label="Photo par photo">
-    <button type="button" id="prev" aria-label="Photo précédente">← Photo</button>
+    <button type="button" id="prev" aria-label="Photo précédente">←<span class="long"> Photo</span></button>
     <button type="button" id="lieu" title="Choisir une salle"><strong id="room-title">Hall</strong><span id="numero"></span></button>
-    <button type="button" id="next" aria-label="Photo suivante">Photo →</button>
+    <button type="button" id="next" aria-label="Photo suivante"><span class="long">Photo </span>→</button>
   </nav>
   <p class="cache" id="annonce" aria-live="polite"></p>
 </div>
@@ -81,6 +83,6 @@ if (location.protocol === 'file:') {
   document.getElementById('loading-text').innerHTML = 'La galerie ne s’ouvre pas en double-cliquant sur le fichier. Lancez apercu.bat, puis <a href="http://localhost:8765/regards/galerie/index.html">ouvrez la galerie ici</a>.';
 }
 </script>
-<script type="module" src="galerie.js?v=28"></script>
+<script type="module" src="galerie.js?v=29"></script>
 </body>
 </html>

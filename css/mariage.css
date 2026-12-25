@@ -46,7 +46,7 @@ html:has(.instants-de-vie-page){background:#fdfbf7}
 .life-hero-image::after{content:"";position:absolute;inset:0;background:linear-gradient(#000a,transparent 11rem),linear-gradient(transparent 50%,#000c)}
 /* Titre posé en bas de la photo, centré : le même texte que la porte de la page principale, dans le style des titres de cette page. */
 .instants-de-vie-page .life-hero h1{position:absolute;left:var(--marge);right:var(--marge);bottom:clamp(36px,7vh,72px);display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 .24em;color:#fff;font-size:clamp(min(3.4rem,14.5vw),7vw,7rem);font-weight:400;line-height:1;letter-spacing:-.015em;text-align:center;text-shadow:0 2px 30px #000a}
-.life-hero h1 span{color:var(--sable);font-style:italic;font-weight:300}
+.life-hero h1 span{font-style:italic;font-weight:300}
 .titre{display:grid;grid-template-columns:minmax(0,1fr) 58vw;align-items:center;padding:8vw 0}
 .titre-photo img{display:block;width:100%;height:auto}
 .titre-copy{position:relative;min-width:0;overflow-wrap:anywhere;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:1rem 2rem;text-align:center}

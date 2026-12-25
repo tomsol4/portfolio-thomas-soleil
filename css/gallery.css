@@ -2,6 +2,8 @@
 .photo-grid li{min-width:0;background:var(--line)}
 .photo-grid.is-masonry{display:block;height:var(--gallery-height)}
 .photo-grid.is-masonry>li{position:absolute;top:0;left:0;width:var(--gallery-item-width);transform:translate(var(--gallery-x),var(--gallery-y))}
+/* Hors mariage : placées sans « transform », les photos encore hors de l'écran attendent leur tour pour se charger. */
+body:not(.instants-de-vie-page) .photo-grid.is-masonry>li{left:var(--gallery-x);top:var(--gallery-y);transform:none}
 /* La grille reste cachée pendant que masonry.js range les photos, puis apparaît d'un léger fondu : les photos ne sautent plus.
    Sans JavaScript, elle apparaît quand même après 2 s. */
 .photo-grid:not(.is-ready){opacity:0;animation:photo-grid-show 0s 2s forwards}
@@ -13,8 +15,8 @@
 .photo-link img{width:100%;height:auto;transition:filter .2s}
 .photo-link:hover img{filter:brightness(.96)}
 .gallery-description{max-width:65ch;margin-top:20px;font-size:.95rem;line-height:1.8;color:var(--muted)}
-.gallery-meta{font-size:.8rem;color:var(--muted);margin-block:12px 0}
-.gallery-end{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;padding-bottom:64px;font-size:.85rem}
+.gallery-meta{font-size:.875rem;color:var(--muted);margin-block:12px 0}.instants-de-vie-page .gallery-meta{font-size:.8rem}
+.gallery-end{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;padding-bottom:64px;font-size:.9375rem}.instants-de-vie-page .gallery-end{font-size:.85rem}
 .gallery-end a{display:inline-flex;align-items:center;min-height:44px}
 .art-gallery-header .gallery-description{margin-inline:auto}
 .lightbox{padding:0;border:0;width:100%;max-width:none;height:100%;max-height:none;background:#121212;color:#f7f5f0;overflow:hidden}
@@ -31,8 +33,11 @@
 .lightbox-prev{left:16px}.lightbox-next{right:16px}
 .photo-status{position:absolute;inset:45% 80px auto;text-align:center;font-size:.9rem;color:#eee}
 .lightbox-bottom a{display:inline-flex;align-items:center;min-height:44px;color:#fff}
-.lightbox-hint{font-size:.8rem;color:#d2ccc5}
-body:has(dialog[open]){overscroll-behavior:none}
+.lightbox-hint{font-size:.8rem;color:#d2ccc5}.lightbox:not(.is-lively) .lightbox-zoom-hint{display:none}
+.lightbox-share{min-height:44px;margin-left:auto;padding:0 18px;border:1px solid #ffffff80;border-radius:22px;background:#222;color:#fff;font:500 .875rem/1 Montserrat,'Montserrat Repli',Arial,sans-serif;cursor:pointer}.lightbox-share[hidden]{display:none}
+:is(html,body):has(dialog[open]){overscroll-behavior:none}
+/* Téléphone couché avec encoche : les bords de l'écran restent sombres autour de la photo. */
+:is(html,body):has(.lightbox.is-lively[open]){background:#121212}
 @media(max-width:760px){
  .photo-grid{--gallery-columns:2;--gallery-gap:10px}
  .lightbox-stage{padding:0 12px}.lightbox-prev{left:10px}.lightbox-next{right:10px}
@@ -40,6 +45,18 @@ body:has(dialog[open]){overscroll-behavior:none}
  .lightbox-hint{display:none}.lightbox-top,.lightbox-bottom{padding-inline:16px}
  .photo-status{left:65px;right:65px}
 }
+/* Téléphone couché (hors mariage) : la photo prend tout l'écran, les boutons se posent dessus. */
+@media(max-height:520px) and (orientation:landscape){
+ body:not(.instants-de-vie-page) .lightbox[open]{grid-template-rows:minmax(0,1fr)}body:not(.instants-de-vie-page) .lightbox-stage{padding:0}
+ body:not(.instants-de-vie-page) :is(.lightbox-top,.lightbox-bottom){position:absolute;z-index:2;inset:0 0 auto;pointer-events:none;text-shadow:0 1px 4px #000}body:not(.instants-de-vie-page) .lightbox-bottom{inset:auto 0 0}
+ body:not(.instants-de-vie-page) :is(.lightbox-top,.lightbox-bottom)>*{pointer-events:auto}body:not(.instants-de-vie-page) .lightbox-hint{display:none}
+}
+/* Hors mariage : le doigt fait glisser la photo (deux doigts zooment) ; à la souris, un clic agrandit la photo. */
+.is-lively .lightbox-stage{touch-action:manipulation}
+@media(hover:none){.is-lively .lightbox-hint{visibility:hidden}}
+@media(hover:hover) and (pointer:fine){.is-lively .lightbox-stage img{cursor:zoom-in;transition:transform .25s ease-out}.is-lively.is-zoomed .lightbox-stage img{cursor:zoom-out}}
+.is-lively.is-zoomed .lightbox-stage{overflow:hidden}.is-lively :is(.lightbox-prev,.lightbox-next){z-index:1}
+@media(prefers-reduced-motion:reduce){.is-lively .lightbox-stage img{transition:none!important}}
 /* Retour en haut */
 .back-to-top{position:fixed;bottom:calc(20px + var(--footer-overlap,0px));right:20px;z-index:50;display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:48px;padding:8px 22px 8px 18px;border:0;border-radius:24px;background:var(--ink);color:var(--bg,var(--paper));font-size:.8rem;font-weight:500;text-decoration:none;box-shadow:0 0 0 1px #ffffff59,0 4px 18px #0004;animation:back-to-top-in .25s ease-out}
 .back-to-top::before{content:"";width:9px;height:9px;margin-top:5px;border:solid currentColor;border-width:2px 0 0 2px;transform:rotate(45deg);transition:margin .2s}

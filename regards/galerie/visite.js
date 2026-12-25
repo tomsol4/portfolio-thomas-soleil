@@ -1,7 +1,7 @@
 // Le visiteur : où il est, où il regarde, comment il marche. Et l'image : reflets du sol, œil qui s'habitue, finesse
 // réglée sur la puissance de l'appareil. On ne redessine que si quelque chose a bougé.
 import * as THREE from 'three';
-import { commun, telephone } from './musee.js?v=28';
+import { commun, telephone } from './musee.js?v=29';
 
 export const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const MARGE = 0.34, PAS = 0.2, TAU = Math.PI * 2;
@@ -147,6 +147,9 @@ export class Visite {
       const s = this.plan.salles[id], c = this.sol.salles.find(v => v.id === id).centre;
       const angle = (x, z) => Math.atan2(z - c[1], x - c[0]), a0 = angle(s.entree[0], s.entree[1]);
       const la = this.musee.oeuvres.filter(o => o.salle === id).map(o => [((angle(o.c.x, o.c.z) - a0) % TAU + TAU) % TAU, o]).sort((a, b) => a[0] - b[0]).map(v => v[1]);
+      // sur un téléphone, le tour commence par la photo que l'on a devant soi en entrant : la maîtresse, ou le mur du fond du hall
+      const k = telephone ? la.findIndex(o => id === 'hall' ? o.n.z > 0.9 : o.id === s.maitresse) : 0;
+      if (k > 0) la.push(...la.splice(0, k));
       this.parSalle[id] = la.map(o => o.index);
       this.ordre.push(...this.parSalle[id]);
     }
@@ -178,23 +181,37 @@ export class Visite {
   }
   // devant une photo : le regard à la hauteur de son centre, bien en face, pour que le cadre soit parfaitement droit
   placer(p) { this.poser(p.x, p.z, p.cap, 0, p.y); this.face = p.oeuvre; this.changer(true); }
-  // en arrivant dans une salle : toute la salle ; sur un téléphone tenu debout, sa photo maîtresse (le hall, lui, se voit en entier)
+  // en arrivant dans une salle : toute la salle ; sur un téléphone tenu debout, face à sa photo maîtresse (le hall, lui, se voit en entier)
   arrivee(id) {
     const s = this.plan.salles[id], o = id !== 'hall' && this.camera.aspect < 0.8 && this.musee.oeuvres.find(o => o.id === s.maitresse);
-    if (o) { const p = this.devantPhoto(o.index, 1.12); return { x: p.x, z: p.z, cap: p.cap, y: Math.min(p.y, 1.75) }; }
+    if (o) return this.devantPhoto(o.index);
     const [x, z, cap] = s.entree;
     return { x, z, cap, y: this.plan.oeil };
   }
-  entrer(id) { const a = this.arrivee(id); this.poser(a.x, a.z, a.cap, 0, a.y, true); this.changer(true); }
+  entrer(id) { const a = this.arrivee(id); if (a.oeuvre !== undefined) this.placer(a); else { this.poser(a.x, a.z, a.cap, 0, a.y, true); this.changer(true); } }
+  // quelques pas en arrière depuis une photo, toujours face à elle, pour voir la salle
+  recul(index) {
+    const o = this.musee.oeuvres[index], cap = Math.atan2(o.n.x, o.n.z);
+    for (let d = 8; d > 1; d -= 0.1) {
+      const x = o.c.x + o.n.x * d, z = o.c.z + o.n.z * d;
+      if (this.sol.libre(x, z) && this.sol.salleEn(x, z) === o.salle) return { x, z, cap, y: this.plan.oeil };
+    }
+    const [x, z, c] = this.plan.salles[o.salle].entree;
+    return { x, z, cap: c, y: this.plan.oeil };
+  }
+  // la photo devant laquelle on est posé, ou vers laquelle on marche
+  get posee() { return this.trajet && !this.trajet.libre ? this.trajet.oeuvre : this.face; }
+  // le regard suit un peu le doigt, sans quitter la photo ; 0 : on revient bien en face
+  pencher(d) { if (this.trajet || this.face === null) return; const n = this.musee.oeuvres[this.face].n; this.vise.cap = this.pose.cap + ecartAngle(this.pose.cap, Math.atan2(n.x, n.z)) + borne(d, -0.5, 0.5); this.salir(); }
 
-  marcher(x, z, { cap = null, tangage = 0, oeuvre = null, y = this.plan.oeil, seuil = false } = {}) {
+  marcher(x, z, { cap = null, tangage = 0, oeuvre = null, y = this.plan.oeil, seuil = false, reculer = false } = {}) {
     const p = this.pose.pos, pts = this.sol.chemin([p.x, p.z], [x, z]);
     if (!pts) return false;
     const cumul = [0];
     for (let i = 1; i < pts.length; i++) cumul.push(cumul[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
     const long = cumul.at(-1), tour = cap === null ? 0 : Math.abs(ecartAngle(this.pose.cap, cap));
     this.vel.set(0, 0, 0); this.face = null; this.seuil = seuil;
-    this.trajet = { y0: this.pose.pos.y, y, pts, cumul, long, t: 0, duree: borne(Math.max(long / 2.4, tour * 0.75) + 0.6, 0.9, 7), cap0: this.pose.cap, tan0: this.pose.tangage, cap, tangage, oeuvre, libre: cap === null };
+    this.trajet = { y0: this.pose.pos.y, y, pts, cumul, long, t: 0, duree: borne(Math.max(long / (telephone ? 3 : 2.4), tour * 0.75) + 0.6, 0.9, 7), cap0: this.pose.cap, tan0: this.pose.tangage, cap, tangage, oeuvre, reculer, libre: cap === null };
     this.salir();
     return true;
   }
@@ -227,12 +244,38 @@ export class Visite {
     if (this.trajet) this.trajet.libre = true;
     this.seuil = false; this.face = null;
     this.vise.cap += dcap;
-    this.vise.tangage = borne(this.vise.tangage + dtan, -1.15, 1.25);
+    this.vise.tangage = borne(this.vise.tangage + dtan, telephone ? -0.6 : -1.15, telephone ? 0.7 : 1.25);
     this.salir();
   }
   arreter() { this.trajet = null; this.vise.cap = this.pose.cap; this.vise.tangage = this.pose.tangage; }
 
   // ---------- Ce que l'on touche ----------
+  // Au doigt, on vise large : le cadre et ses abords comptent pour la photo, et toucher un mur fait avancer vers lui
+  viserDoigt(px, py) {
+    const q = this.viser(px, py);
+    if (q?.genre === 'oeuvre' || q?.genre === 'salle') return q;
+    let mieux = null, note = 24;
+    for (const i of this.parSalle[this.salle] ?? []) {
+      const o = this.musee.oeuvres[i], xs = [], ys = [];
+      if (o.n.dot(this.camera.position.clone().sub(o.c)) < 0.1) continue;
+      for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+        const p = o.c.clone().addScaledVector(o.droite, a * o.cadre[0] / 2).setY(o.c.y + b * o.cadre[1] / 2).applyMatrix4(this.camera.matrixWorldInverse);
+        if (p.z > -0.1) break;
+        p.applyMatrix4(this.camera.projectionMatrix);
+        xs.push((p.x + 1) / 2 * innerWidth); ys.push((1 - p.y) / 2 * innerHeight);
+      }
+      if (xs.length < 4) continue;
+      const d = Math.hypot(Math.max(Math.min(...xs) - px, px - Math.max(...xs), 0), Math.max(Math.min(...ys) - py, py - Math.max(...ys), 0));
+      if (d < note) { note = d; mieux = i; }
+    }
+    if (mieux !== null) return { genre: 'oeuvre', index: mieux };
+    if (q) return q;
+    const t = this.rayon.intersectObjects(this.musee.cibles, false)[0], v = this.rayon.ray.direction, l = Math.hypot(v.x, v.z), { x, z } = this.pose.pos;
+    if (l < 0.2) return null;
+    let d = 0;
+    for (const max = Math.min(5, t ? t.distance * l - 1 : 5); d + 0.1 <= max && this.sol.libre(x + v.x / l * (d + 0.1), z + v.z / l * (d + 0.1));) d += 0.1;
+    return d < 0.5 ? null : { genre: 'sol', x: x + v.x / l * d, z: z + v.z / l * d };
+  }
   viser(px, py) {
     this.rayon.setFromCamera(new THREE.Vector2(px / innerWidth * 2 - 1, 1 - py / innerHeight * 2), this.camera);
     const t = this.rayon.intersectObjects(this.musee.cibles, false)[0];
@@ -268,7 +311,7 @@ export class Visite {
     if (this.seuil) mieux = null;      // on vient d'entrer : la salle d'abord
     else if (this.face !== null) mieux = this.face;
     else if (this.trajet?.oeuvre != null) mieux = this.trajet.oeuvre;
-    else {
+    else if (!telephone) {      // sur un téléphone, l'étiquette ne vient que si l'on est posé devant la photo : balayer passe alors à la suivante
       let note = Infinity;
       const vx = -Math.sin(this.pose.cap), vz = -Math.cos(this.pose.cap);
       for (const i of this.parSalle[this.salle] ?? []) {
@@ -314,7 +357,7 @@ export class Visite {
       if (!T.libre) {
         let cap = T.cap0;
         const but = T.cap0 + ecartAngle(T.cap0, T.cap);
-        if (T.long > 3) {
+        if (T.long > 3 && !T.reculer) {      // en reculant, on garde les yeux sur la photo
           const p = this.surLeChemin(Math.min(T.long, s + 1.5)), d = Math.hypot(p[0] - x, p[1] - z);
           if (d > 0.3) T.route = Math.atan2(x - p[0], z - p[1]);
           cap += ecartAngle(cap, T.route ?? T.cap) * doux(0, 0.3, u);

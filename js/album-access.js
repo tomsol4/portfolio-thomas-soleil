@@ -30,12 +30,14 @@
     const known = remembered()[payload.id];
     function openDialog() {
         document.documentElement.classList.remove('album-opening');
-        if (!dialog.open) dialog.showModal();
+        if (!dialog.showModal) dialog.setAttribute('open', '');   // Safari avant 15.4
+        else if (!dialog.open) dialog.showModal();
         field.focus();
     }
+    const closeDialog = () => { if (dialog.close) dialog.close(); else dialog.removeAttribute('open'); };
     dialog.removeAttribute('open');
     opener.addEventListener('click', openDialog);
-    form.querySelector('.album-access-cancel').addEventListener('click', () => dialog.close());
+    form.querySelector('.album-access-cancel').addEventListener('click', closeDialog);
     dialog.addEventListener('close', () => opener.focus({ preventScroll: true }));
     if (location.protocol === 'file:') {
         // Un fichier ouvert directement depuis le disque ne peut pas lire les images chiffrées.
@@ -154,7 +156,7 @@
     async function showAlbum(markup) {
         const template = document.createElement('template');
         template.innerHTML = markup;
-        dialog.close();
+        closeDialog();
         const content = template.content.getElementById('contenu');
         const imageKey = content.dataset.imageKey;
         content.removeAttribute('data-image-key');

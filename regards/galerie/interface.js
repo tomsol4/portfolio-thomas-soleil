@@ -1,7 +1,7 @@
 // L'interface : le cartel de la photo devant soi, le plan du musée, la visite guidée, la photo en grand ; et les
 // gestes (souris, doigt, clavier).
-import { calme } from './visite.js?v=28';
-import { telephone } from './musee.js?v=28';
+import { calme } from './visite.js?v=29';
+import { telephone } from './musee.js?v=29';
 
 const $ = id => document.getElementById(id);
 const IMG = '../../images/optimized/';
@@ -47,17 +47,20 @@ export class Interface {
   }
   cartel(i) {
     const c = $('cartel');
+    if (i !== null) this.quittee = i;
     this.courante = i;
     this.numero();
+    $('commencer').hidden = i !== null;
     c.classList.toggle('visible', i !== null);
     c.inert = i === null;
     if (i === null) return;
     $('titre').classList.remove('visible');
-    this.aider();
+    if (telephone && this.pret && !this.guide) this.conseillerBalayage(); else this.aider();
     const o = this.oeuvres[i], s = this.plan.salles[o.salle], [titre, detail] = this.legende(o);
     $('cartel-serie').textContent = titre;
     $('cartel-texte').textContent = detail;
     $('cartel-texte').hidden = !detail;
+    c.classList.toggle('muet', titre === s.titre && !detail);      // rien de plus que le nom de la salle : sur un téléphone, on ne l'écrit pas deux fois
     $('cartel-description').textContent = o.description;      // pour les lecteurs d'écran : ce que montre la photo
     this.lien($('cartel-album'), s);
   }
@@ -78,17 +81,27 @@ export class Interface {
   }
   allerSalle(id) {
     this.fermerPlan();
-    const { x, z, cap, y } = this.v.arrivee(id);
+    const { x, z, cap, y, oeuvre = null } = this.v.arrivee(id);
     if (calme || this.v.longueurVers(x, z) > 13) this.fondu(() => { this.v.entrer(id); if (this.guide) this.attendre(1800); });
-    else this.v.marcher(x, z, { cap, y, seuil: true });
+    else this.v.marcher(x, z, { cap, y, oeuvre, seuil: oeuvre === null });
   }
   allerPhoto(i) {
     const p = this.v.devantPhoto(i);
     if (calme || this.v.longueurVers(p.x, p.z) > 15) this.fondu(() => { this.v.placer(p); if (this.guide) this.attendre(); });
     else this.v.marcher(p.x, p.z, p);
   }
+  // reculer pour voir la salle, et revenir à la photo que l'on regardait
+  voirSalle() {
+    const i = this.v.posee ?? this.courante;
+    if (i === null || i === undefined) return;
+    this.arreterGuide(); this.aider();
+    const p = this.v.recul(i);
+    if (calme) this.v.poser(p.x, p.z, p.cap, 0, p.y, true); else this.v.marcher(p.x, p.z, { ...p, seuil: true, reculer: true });
+  }
+  voirPhotos() { this.aider(); this.allerPhoto(this.derniereIci() ?? this.v.parSalle[this.v.salle][0]); }
+  derniereIci() { return this.quittee !== undefined && this.oeuvres[this.quittee].salle === this.v.salle ? this.quittee : null; }
   voisine(sens) {
-    const { ordre, parSalle, salle } = this.v, ici = this.v.trajet?.oeuvre ?? this.courante;
+    const { ordre, parSalle, salle } = this.v, ici = this.v.trajet?.oeuvre ?? this.courante ?? this.derniereIci();
     if (ici === null || ici === undefined) { const l = parSalle[salle]; return sens > 0 ? l[0] : l.at(-1); }
     return ordre[(ordre.indexOf(ici) + sens + ordre.length) % ordre.length];
   }
@@ -140,9 +153,25 @@ export class Interface {
   ouvrirPlan() { $('plan').hidden = false; $('rooms').setAttribute('aria-expanded', 'true'); this.point(); this.aider(); }
   fermerPlan() { $('plan').hidden = true; $('rooms').setAttribute('aria-expanded', 'false'); }
 
-  // la consigne d'arrivée, puis une seconde dès que l'on a regardé autour de soi
+  // la consigne : un geste à la fois, au moment où il sert
+  conseiller(texte, ms) {
+    clearTimeout(this.minuteConseil);
+    $('hint').textContent = texte;
+    $('hint').classList.remove('gone');
+    this.minuteConseil = setTimeout(() => this.aider(), ms);
+  }
+  conseillerBalayage() {
+    if (this.balayage) return this.balayage === 'su' && this.aider();
+    this.balayage = 'dit';
+    this.conseiller('Balayez pour changer de photo, touchez-la pour l’agrandir', 8000);
+  }
+  accueillir() {
+    if (!telephone) this.conseiller('Glissez pour regarder, cliquez sur le sol ou une photo pour avancer', 20000);
+    else if (this.courante !== null) this.conseillerBalayage();
+    else this.conseiller('Touchez une photo pour vous en approcher', 20000);
+  }
   aider(geste) {
-    if (geste && !this.regarde) { this.regarde = true; $('hint').textContent = `${telephone ? 'Touchez' : 'Cliquez sur'} une photo pour vous en approcher`; return; }
+    if (geste && !telephone && !this.regarde) { this.regarde = true; $('hint').textContent = 'Cliquez sur une photo pour vous en approcher'; return; }
     if (!geste) $('hint').classList.add('gone');
   }
 
@@ -154,6 +183,8 @@ export class Interface {
     $('plan-fermer').onclick = () => { this.fermerPlan(); $('rooms').focus(); };
     $('guide').onclick = () => this.guide ? this.arreterGuide() : this.demarrerGuide();
     $('cartel-voir').onclick = () => this.ouvrir(this.courante);
+    $('cartel-salle').onclick = () => this.voirSalle();
+    $('commencer').onclick = () => this.voirPhotos();
     addEventListener('hashchange', () => { const id = location.hash.slice(1); if (this.plan.salles[id] && id !== this.v.salle) this.allerSalle(id); });
     addEventListener('contextmenu', e => { if (e.target.closest('canvas, #viewer')) e.preventDefault(); });
     addEventListener('dragstart', e => e.preventDefault());
@@ -162,13 +193,16 @@ export class Interface {
   // ---------- Souris et doigt ----------
   gestes() {
     const c = this.v.canvas, doigts = new Map();
-    let prise = null, survol = 0;
+    let prise = null, survol = 0, ecart = 0;
+    const distance = () => { const [a, b] = [...doigts.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); };
     const sensible = () => (this.v.camera.fov * Math.PI / 180) / innerHeight * (telephone ? 1.25 : 1.1);
     c.addEventListener('pointerdown', e => {
       if (e.button > 0) return;
       c.setPointerCapture(e.pointerId);
       doigts.set(e.pointerId, [e.clientX, e.clientY]);
-      prise = doigts.size === 1 ? { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: performance.now(), glisse: false } : null;
+      prise = doigts.size === 1 ? { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: performance.now(), glisse: false, vx: 0, tx: performance.now(),
+        posee: e.pointerType !== 'mouse' && this.v.posee !== null } : null;      // au doigt, devant une photo : balayer change de photo
+      if (doigts.size === 2) { ecart = distance(); this.v.pencher(0); }
       if (!$('plan').hidden) { this.fermerPlan(); prise && (prise.perdu = true); }
     });
     c.addEventListener('pointermove', e => {
@@ -182,14 +216,17 @@ export class Interface {
         return;
       }
       doigts.set(e.pointerId, [e.clientX, e.clientY]);
+      if (doigts.size === 2 && this.ouverte === null && this.courante !== null && distance() > ecart * 1.15 + 10) return this.ouvrir(this.courante);      // écarter deux doigts agrandit la photo
       if (!prise) return;
-      if (!prise.glisse && Math.hypot(e.clientX - prise.x0, e.clientY - prise.y0) > (e.pointerType === 'mouse' ? 4 : 9)) {
+      if (!prise.glisse && Math.hypot(e.clientX - prise.x0, e.clientY - prise.y0) > (e.pointerType === 'mouse' ? 4 : 12)) {
         prise.glisse = true; prise.x = e.clientX; prise.y = e.clientY;
         c.classList.add('glisse'); this.v.montrerRepere(null); this.arreterGuide(); this.aider('regarder');
       }
       if (!prise.glisse) return;
-      const s = sensible();
-      this.v.regarder((e.clientX - prise.x) * s, (e.clientY - prise.y) * s);
+      const s = sensible(), t = performance.now(), dx = e.clientX - prise.x;
+      if (prise.posee) this.v.pencher((e.clientX - prise.x0) * s * 0.7);
+      else this.v.regarder(dx * s * (telephone ? 1.3 : 1), (e.clientY - prise.y) * s * (telephone ? 0.6 : 1));
+      prise.vx = prise.vx * 0.4 + dx / Math.max(4, t - prise.tx) * 0.6; prise.tx = t;
       prise.x = e.clientX; prise.y = e.clientY;
     });
     const fin = e => {
@@ -197,14 +234,28 @@ export class Interface {
       c.classList.remove('glisse');
       const p = prise;
       prise = null;
-      if (!p || p.glisse || p.perdu || e.type !== 'pointerup' || performance.now() - p.t > 600) return;
-      const q = this.v.viser(e.clientX, e.clientY);
+      if (!p || p.perdu) return;
+      const doigt = e.pointerType !== 'mouse';
+      if (p.glisse) {
+        const dx = e.clientX - p.x0, dy = e.clientY - p.y0;
+        if (p.posee) {
+          if (e.type === 'pointerup' && Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy)) { this.balayage = 'su'; this.suivante(dx < 0 ? 1 : -1); }
+          else this.v.pencher(0);
+        } else if (telephone) {      // le regard finit sur son élan, et se remet droit s'il ne visait ni le plafond ni le sol
+          const elan = performance.now() - p.tx < 60 ? Math.max(-0.9, Math.min(0.9, p.vx * sensible() * 200)) : 0, t = this.v.vise.tangage;
+          this.v.regarder(elan, Math.abs(t) < 0.28 ? -t : 0);
+        }
+        return;
+      }
+      if (e.type !== 'pointerup' || performance.now() - p.t > (doigt ? 900 : 600)) return;
+      const q = doigt ? this.v.viserDoigt(e.clientX, e.clientY) : this.v.viser(e.clientX, e.clientY);
+      if (p.posee && !(q && q.genre !== 'sol')) return this.voirSalle();      // toucher à côté de la photo : on recule
       if (!q) return;
       this.arreterGuide(); this.aider(); this.v.montrerRepere(null);
       if (q.genre === 'oeuvre') { if (q.index === this.courante && !this.v.trajet) this.ouvrir(q.index); else this.allerPhoto(q.index); }
       else if (q.genre === 'salle') this.allerSalle(q.id);
       else if (calme) this.v.poser(q.x, q.z, this.v.pose.cap, this.v.pose.tangage);
-      else this.v.marcher(q.x, q.z);
+      else { this.v.marcher(q.x, q.z); if (telephone) this.v.vise.tangage = 0; }
     };
     c.addEventListener('pointerup', fin);
     c.addEventListener('pointercancel', fin);
@@ -338,7 +389,8 @@ export class Interface {
       if (!seul || !p) return;
       prise = null;
       if (e.type !== 'pointerup') return;
-      const dx = e.clientX - p.x0;
+      const dx = e.clientX - p.x0, dy = e.clientY - p.y0;
+      if (p.bouge && this.zoom.k === 1 && e.pointerType !== 'mouse' && dy > 70 && dy > Math.abs(dx) * 1.4) return this.fermer();      // tirer vers le bas referme
       if (p.bouge) { if (this.zoom.k === 1 && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(e.clientY - p.y0) * 1.4) this.glisser(dx < 0 ? 1 : -1); return; }
       if (!p.sur) this.fermer();
       else this.zoomer(this.zoom.k > 1 ? 1 : 2.4, e.clientX, e.clientY);

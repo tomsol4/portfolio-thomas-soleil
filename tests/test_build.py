@@ -128,6 +128,42 @@ class AlbumFolders(unittest.TestCase):
             self.assertEqual(load_albums(root)[0]['photos'], folder_album['photos'])
 
 
+class AlbumMistakes(unittest.TestCase):
+    """Les erreurs faciles à faire dans data/albums.json arrêtent la fabrication avec un message clair."""
+
+    def test_messages(self):
+        from album_list import check_albums
+        good = {'id': 'ete', 'title': 'Été', 'category': 'Concerts', 'description': 'Un concert.', 'date': '2026', 'photos': ['a.jpg']}
+        check_albums([good])
+        for change, message in [({'id': 'été'}, 'sans accent'), ({'title': ''}, 'title'), ({'description': None}, 'description'),
+                                ({'date': 2026}, 'guillemets'), ({'category': 'Rugbi'}, 'catégorie inconnue'), ({'photos': []}, 'aucune photo'), ({'photos': ['a.jpg', 'a.jpg']}, 'deux fois')]:
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, message):
+                check_albums([{**good, **change}])
+
+    def test_two_albums_cannot_share_an_id(self):
+        from album_list import check_albums
+        good = {'id': 'ete', 'title': 'Été', 'category': 'Concerts', 'description': 'Un concert.', 'photos': ['a.jpg']}
+        with self.assertRaisesRegex(ValueError, 'déjà pris'):
+            check_albums([good, {**good, 'id': 'Ete'}])
+
+    def test_skipped_photo_must_exist(self):
+        from album_list import load_albums
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / 'images/ete').mkdir(parents=True)
+            (root / 'images/ete/a.jpg').write_bytes(b'')
+            (root / 'data').mkdir()
+            (root / 'data/albums.json').write_text(json.dumps([{'id': 'ete', 'dossier': 'images/ete', 'sauf': ['A.jpg']}]), encoding='utf-8')
+            with self.assertRaisesRegex(ValueError, 'sauf'):
+                load_albums(root)
+            for change, message in [({'photos': ['images/ete/a.jpg']}, 'pas les deux'), ({'dossier': 'C:/ete'}, 'commencer par images/'),
+                                    ({'sauf': 'a.jpg'}, 'crochets'), ({'cover': 'images/autre.jpg'}, 'couverture')]:
+                album = {'id': 'ete', 'dossier': 'images/ete', **change}
+                (root / 'data/albums.json').write_text(json.dumps([album]), encoding='utf-8')
+                with self.subTest(change=change), self.assertRaisesRegex(ValueError, message):
+                    load_albums(root)
+
+
 class ProtectedPhotosOnPages(unittest.TestCase):
     """Une photo d'album protégé choisie pour une page devient publique ; dans la mosaïque des concerts, son lien
     demande le mot de passe de l'album."""

@@ -5,7 +5,7 @@ html:has(.concerts-page){background:#110b0e;scroll-padding-top:calc(var(--concer
 .concerts-page .logo strong,.concerts-page .button{font-weight:400}.concerts-page .logo span{color:var(--accent)}
 .concerts-page .nav-links .nav-contact{border-color:var(--accent)}
 .concerts-page .site-nav .nav-links a{font-size:.85rem}
-.concerts-page .site-footer{font-size:.8rem}
+.concerts-page .site-footer{font-size:.8125rem}
 .js .concerts-page .nav-links{max-height:calc(100dvh - var(--concert-nav-height,var(--nav-height)) - 8px)}
 
 /* Menu de la page d'accueil des concerts : le lambrequin de velours */
@@ -14,12 +14,13 @@ html:has(.concerts-page){background:#110b0e;scroll-padding-top:calc(var(--concer
 .js .concerts-page:has([data-theatre]) .site-nav:not(.scrolled):not(.menu-open){background:transparent;border-bottom-color:transparent}
 .js .concerts-page:has([data-theatre]) .site-nav.scrolled{box-shadow:0 4px 24px #0003}
 .concerts-page:has([data-theatre]) .site-nav .brand-copy strong{color:#fff}
+.js .concerts-page:has([data-theatre]) .site-nav:not(.scrolled):not(.menu-open) .logo span{color:#fff}
 .concerts-page:has([data-theatre]) .site-nav .nav-links a{font-size:.85rem;font-weight:500;text-shadow:0 2px 8px #000;transition:color .2s}
 .concerts-page:has([data-theatre]) .site-nav .nav-links a:hover{color:#ead5ae;text-decoration:none}
 
 /* Ouverture : la photo remplit la scène, le titre est en bas (le centre de la photo reste dégagé). Le rideau de velours (dessiné par theatre.js) s'ouvre
    sur les côtés ; le menu est posé sur son lambrequin. */
-.concert-opening{position:relative;min-height:max(100svh,560px);display:grid;place-items:end center;padding:calc(var(--concert-nav-height,var(--nav-height)) + 40px) 20px clamp(36px,8svh,84px);text-align:center;color:#f8eedb;overflow:hidden;background:#140806}
+.concert-opening{position:relative;min-height:max(100vh,560px);min-height:max(100svh,560px);display:grid;place-items:end center;padding:calc(var(--concert-nav-height,var(--nav-height)) + 40px) 20px 0;padding-bottom:clamp(36px,8vh,84px);padding-bottom:clamp(36px,8svh,84px);text-align:center;color:#f8eedb;overflow:hidden;background:#140806}
 .concert-cover{position:absolute;inset:0;margin:0}
 .concert-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 60%}
 .concert-opening::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 60% 40% at 50% 80%,#000000b3 0%,#0000 100%),radial-gradient(ellipse at 50% 55%,#0000 0%,#00000066 70%),linear-gradient(180deg,#000a,#0000 30%,#0000 60%,#000c)}
@@ -27,7 +28,7 @@ html:has(.concerts-page){background:#110b0e;scroll-padding-top:calc(var(--concer
 .concerts-page .concert-opening h1{font:400 min(clamp(2.8rem,6.4vw,6.2rem),13vw)/1 "Bodoni MT","Bodoni 72",Didot,"Cormorant Garamond",serif;letter-spacing:.01em;text-shadow:0 6px 40px #000c;overflow-wrap:anywhere}
 .concert-opening h1 em{display:block;font-style:italic;font-size:.42em;line-height:1.2;letter-spacing:.02em;margin-top:.5em}
 .concert-hero-actions{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:14px 28px;margin-top:6px}
-.concert-hero-cta{display:inline-flex;align-items:center;min-height:48px;padding:12px 26px;border:1px solid #e6c27a;background:#140806b3;color:#f8eedb;font:400 .8rem/1 "Gill Sans MT","Gill Sans Nova","Gill Sans",Montserrat,sans-serif;letter-spacing:.2em;text-transform:uppercase;text-decoration:none;transition:background-color .2s,color .2s}
+.concert-hero-cta{display:inline-flex;align-items:center;min-height:48px;padding:12px 26px;border:1px solid #e6c27a;background:#140806b3;color:#f8eedb;font:400 .8rem/1 "Gill Sans MT","Gill Sans Nova","Gill Sans",Montserrat,'Montserrat Repli',sans-serif;letter-spacing:.2em;text-transform:uppercase;text-decoration:none;transition:background-color .2s,color .2s}
 .concert-hero-cta:hover,.concert-hero-cta:focus-visible{background:#e6c27a;color:#140806}.concert-hero-rule{width:120px;height:9px;background:radial-gradient(circle,#e6c27a 0 2.5px,#0000 3px) center/9px 9px no-repeat,linear-gradient(#e6c27a,#e6c27a) center/100% 1px no-repeat}
 .concert-curtain{display:none;position:absolute;inset:0;z-index:4;pointer-events:none}
 .js .concert-curtain{display:block}
@@ -41,7 +42,7 @@ html:has(.concerts-page){background:#110b0e;scroll-padding-top:calc(var(--concer
 .concert-extracts{padding-top:104px}
 .concert-section-heading{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px 24px;padding-bottom:22px;margin-bottom:44px;background:linear-gradient(90deg,var(--accent) 0 72px,var(--line) 72px) bottom/100% 1px no-repeat}
 .concert-section-heading h2{font-size:clamp(2.4rem,4vw,3.6rem);line-height:1.05}
-.concert-section-meta{font-size:.75rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.concert-section-meta{font-size:.8125rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 
 /* Les reportages : des billets */
 .concerts-page .concert-reportages{grid-template-columns:1fr;gap:28px;padding-bottom:0}
@@ -55,14 +56,14 @@ html:has(.concerts-page){background:#110b0e;scroll-padding-top:calc(var(--concer
 .concert-entry-meta::before,.concert-entry-meta::after,.concert-booking-stub::before,.concert-booking-stub::after{content:"";position:absolute;left:-9px;width:17px;height:17px;border-radius:50%;background:var(--bg)}
 .concert-entry-meta::before,.concert-booking-stub::before{top:calc(-8px - var(--ticket-pad))}
 .concert-entry-meta::after,.concert-booking-stub::after{bottom:calc(-8px - var(--ticket-pad))}
-.concert-ticket-stub-label{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase}
-.concert-ticket-stub-brand{font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;text-align:center;max-width:8ch;margin-top:12px}
+.concert-ticket-stub-label{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase}
+.concert-ticket-stub-brand{font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;text-align:center;max-width:8ch;margin-top:12px}
 .concert-entry-number{font:400 3.4rem/1 "Cormorant Garamond",Georgia,serif;color:var(--accent)}
 .concert-entry-year{text-align:center}
-.concert-entry-kind{font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:12px}
+.concert-entry-kind{font-size:.8125rem;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:12px}
 .concert-ticket h3{font-size:clamp(1.9rem,2.8vw,2.7rem);line-height:1.12}
 .concert-entry-facts{display:flex;flex-wrap:wrap;gap:10px 32px;margin:20px 0 0;padding-top:16px;border-top:1px solid var(--line)}
-.concert-entry-facts dt{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.concert-entry-facts dt{font-size:.8125rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .concert-entry-facts dd{margin:2px 0 0;font:400 1.35rem/1.2 "Cormorant Garamond",Georgia,serif}
 .concert-entry-open{display:inline-flex;align-items:center;gap:14px;min-height:44px;margin-top:14px;font-size:.875rem;color:var(--accent);text-decoration:underline;text-underline-offset:.4em}
 .concerts-page .collection-image{aspect-ratio:auto;background:transparent;border:1px solid #d3bc9233;padding:8px;transition:border-color .25s}
@@ -130,7 +131,10 @@ html:has(.concerts-page){background:#110b0e;scroll-padding-top:calc(var(--concer
 /* Pages de galerie et visionneuse */
 .concerts-page .collection-gallery-header{padding-block:64px 48px;border-bottom:1px solid var(--line);margin-bottom:40px}
 .concerts-page .collection-gallery-header h1{max-width:22ch}.concerts-page .collection-gallery-header>a{color:var(--accent)}
-.concerts-page .lightbox,.concerts-page .lightbox::backdrop{background:#120b0d}.concerts-page .lightbox-close,.concerts-page .lightbox-prev,.concerts-page .lightbox-next{background:var(--bg);border-color:var(--line);color:var(--accent)}
+.concerts-page .lightbox,.concerts-page .lightbox::backdrop{background:#120b0d}.concerts-page .lightbox-close,.concerts-page .lightbox-prev,.concerts-page .lightbox-next{background:var(--bg);border-color:#ffffff80;color:var(--accent)}
+
+.concerts-page .concert-reportages .collection-link:focus-visible{outline-color:#d3bc92}
+@media(forced-colors:active){.concert-faq-item summary::after{background:none;border:solid ButtonText;border-width:0 2px 2px 0;width:9px;height:9px;transform:rotate(45deg)}}
 
 /* Apparition au défilement (ajoutée par theatre.js, jamais sans JavaScript) */
 .theatre-reveal{opacity:0;translate:0 28px;transition:opacity .8s,translate .8s,transform .25s}
@@ -189,6 +193,7 @@ html:has(.concerts-page){background:#110b0e;scroll-padding-top:calc(var(--concer
  .concert-faq-item p{padding-bottom:22px;font-size:1rem;line-height:1.75}
  .concerts-page .collection-gallery-header{padding-block:32px;margin-bottom:24px}
 }
+@media(max-height:520px) and (orientation:landscape){.concert-opening{min-height:max(100svh,340px);padding-block:calc(var(--concert-nav-height,var(--nav-height)) + 12px) 22px}}
 @media(prefers-reduced-motion:reduce){
  .theatre-reveal{opacity:1;translate:none;transition:none}
 }

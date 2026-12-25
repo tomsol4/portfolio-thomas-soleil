@@ -2,9 +2,9 @@
 //   musee.js      murs, matières, photos, soleil        visite.js     marcher, regarder, dessiner
 //   interface.js  cartel, plan, visite guidée, photo en grand, gestes
 import * as THREE from 'three';
-import { Musee, telephone } from './musee.js?v=28';
-import { Visite } from './visite.js?v=28';
-import { Interface } from './interface.js?v=28';
+import { Musee } from './musee.js?v=29';
+import { Visite } from './visite.js?v=29';
+import { Interface } from './interface.js?v=29';
 
 const $ = id => document.getElementById(id);
 
@@ -42,8 +42,7 @@ async function ouvrir() {
   setTimeout(() => $('loading').remove(), 1300);
   ui.pret = true;
   ui.titre(depart);
-  $('hint').textContent = `Glissez pour regarder, ${telephone ? 'touchez' : 'cliquez sur'} le sol ou une photo pour avancer`;
-  setTimeout(() => ui.aider(), 20000);
+  ui.accueillir();
   canvas.focus({ preventScroll: true });
   musee.preciser(depart);
 

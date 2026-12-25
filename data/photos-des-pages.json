@@ -97,7 +97,7 @@
       "mariage": "images/mariage/mariage_argentique (28).jpg",
       "fiancailles": "images/mariage/mariage_argentique (21).jpg",
       "bapteme": {
-        "photo": "images/bapteme/Aribastire-8443.jpg",
+        "photo": "images/bapteme/bapteme-8443.jpg",
         "texte": "Une médaille dorée tenue entre les doigts, près de la main d’un bébé"
       }
     },
@@ -105,11 +105,11 @@
     "tarifs": "images/mariage/mariage_argentique (23).jpg",
     "tarifs_bapteme": [
       {
-        "photo": "images/bapteme/Aribastire-8289.jpg",
+        "photo": "images/bapteme/bapteme-8289.jpg",
         "texte": "Une main bénit un bébé en tenue blanche pendant son baptême, en noir et blanc"
       },
       {
-        "photo": "images/bapteme/Aribastire-8443.jpg",
+        "photo": "images/bapteme/bapteme-8443.jpg",
         "texte": "Une médaille dorée tenue entre les doigts, près de la main d’un bébé"
       }
     ],

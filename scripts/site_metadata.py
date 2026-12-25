@@ -86,6 +86,21 @@ def structured_data(title, description, url, cover, page_type='WebPage', extra=(
     return '<script type="application/ld+json">' + payload.replace('<', '\\u003c') + '</script>'
 
 
+def photo_credits(photos):
+    """Auteur et crédit de chaque photo d'un album public, que Google Images peut afficher : (adresse, description)."""
+    author = {'@id': BASE + '/#photographer'}
+    return [{'@type': 'ImageObject', 'contentUrl': f'{BASE}/{path}', 'caption': caption, 'creator': author,
+             'creditText': 'Thomas Soleil', 'copyrightNotice': '© Thomas Soleil',
+             'license': BASE + '/mentions.html#photographies', 'acquireLicensePage': BASE + '/#contact'} for path, caption in photos]
+
+
+def breadcrumb(*steps):
+    """Chemin de la page (Accueil › Concerts › Album), que Google affiche à la place de l'adresse."""
+    return {'@type': 'BreadcrumbList', 'itemListElement': [
+        {'@type': 'ListItem', 'position': position, 'name': name, 'item': url}
+        for position, (name, url) in enumerate(steps, 1)]}
+
+
 def offers(items, area='Toulouse, Castres et Occitanie', starting=()):
     """Prestations à prix affiché, telles qu'elles figurent sur la page ; `starting` : celles « à partir de »."""
     def offer(name, price):
