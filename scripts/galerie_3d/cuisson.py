@@ -1,9 +1,17 @@
-"""Calcule dans Blender la lumière du musée (architecture.py), salle par salle. Lancé par scripts/galerie.py.
+"""Calcule dans Blender la lumière de la maison (architecture.py), une salle à la fois. Lancé par scripts/galerie.py.
 
-    blender -b --factory-startup -P scripts/galerie_3d/cuisson.py -- <dossier> <côté> <échantillons> [salle,salle…]
+    blender -b --factory-startup -P scripts/galerie_3d/cuisson.py -- <dossier> <réduction> <rayons> <salle> [vues]
 
-Pour chaque salle, <dossier>/<salle>.npy : ce que reçoit chaque point de ses murs, de son sol, de ses photos, soleil,
-ciel, projecteurs et rebonds compris (Cycles), puis débruité (Open Image Denoise) sans perdre les ombres nettes.
+Dans <dossier> :
+  <salle>_jour.npy     ce que reçoit chaque point des murs, du sol, des photos, de la lumière du dehors : soleil, ciel et
+                       rebonds (Cycles), puis débruité (Open Image Denoise) sans perdre les ombres nettes ;
+  <salle>_lampes.npy   la même chose pour les seules lampes, en deux fois plus petit : la page allume et éteint les deux ;
+  <salle>_plein.npy    les points réellement calculés ;
+  <salle>_objets.npy   la lumière reçue par chaque sommet des objets (poutres, arbre, mobilier), jour et lampes ;
+  <salle>_feuilles.npy celle de chaque feuille ;
+  hall_eau.npy         l'endroit où le soleil renvoyé par l'eau touche les voûtes.
+
+`vues` : photographies rapides de la salle, pour régler la lumière avant le grand calcul : nom=x,z,cap,tangage,hauteur[,angle].
 """
 import math
 import os
@@ -17,8 +25,10 @@ from mathutils import Matrix, Vector
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import architecture as A
 
-DOSSIER, COTE, ECHANTILLONS, *RESTE = sys.argv[sys.argv.index('--') + 1:]
-COTE, ECHANTILLONS, DOSSIER = int(COTE), int(ECHANTILLONS), os.path.abspath(DOSSIER)
+DOSSIER, REDUCTION, ECHANTILLONS, SALLE, *VUES = sys.argv[sys.argv.index('--') + 1:]
+REDUCTION, ECHANTILLONS, DOSSIER = float(REDUCTION), int(ECHANTILLONS), os.path.abspath(DOSSIER)
+CIEL = str(A.ROOT / '.tools' / 'hdri' / 'kloofendal_48d_partly_cloudy_puresky_2k.hdr')
+LUMA = np.array([0.2126, 0.7152, 0.0722], np.float32)
 os.makedirs(DOSSIER, exist_ok=True)
 
 
@@ -26,23 +36,32 @@ def B(p):
     return Vector((p[0], -p[2], p[1]))
 
 
-def matiere(nom, albedo):
+def matiere(nom, albedo, feuille=False):
     mat = bpy.data.materials.get(nom)
     if mat:
         return mat
     mat = bpy.data.materials.new(nom)
     mat.use_nodes = True
-    nodes = mat.node_tree.nodes
+    nodes, liens = mat.node_tree.nodes, mat.node_tree.links
     nodes.clear()
     bsdf, out = nodes.new('ShaderNodeBsdfDiffuse'), nodes.new('ShaderNodeOutputMaterial')
     bsdf.inputs['Color'].default_value = (*albedo, 1)
-    mat.node_tree.links.new(bsdf.outputs[0], out.inputs['Surface'])
+    if feuille:      # une feuille laisse passer un peu de soleil
+        trans, mix = nodes.new('ShaderNodeBsdfTranslucent'), nodes.new('ShaderNodeMixShader')
+        trans.inputs['Color'].default_value = (albedo[0] * 1.3, albedo[1] * 1.5, albedo[2] * 0.6, 1)
+        mix.inputs[0].default_value = 0.35
+        liens.new(bsdf.outputs[0], mix.inputs[1])
+        liens.new(trans.outputs[0], mix.inputs[2])
+        liens.new(mix.outputs[0], out.inputs['Surface'])
+    else:
+        liens.new(bsdf.outputs[0], out.inputs['Surface'])
     return mat
 
 
-def maillage(nom, sommets, faces, mats, indices=None, uv=None):
+def maillage(nom, sommets, faces, mats, indices=None, uv=None, normales=None):
     me = bpy.data.meshes.new(nom)
-    me.from_pydata([B(p) for p in sommets], [], faces)
+    P = np.array(sommets, np.float32)
+    me.from_pydata(np.stack([P[:, 0], -P[:, 2], P[:, 1]], 1).tolist(), [], faces)
     for m in mats:
         me.materials.append(m)
     if indices:
@@ -51,26 +70,13 @@ def maillage(nom, sommets, faces, mats, indices=None, uv=None):
         couche = me.uv_layers.new(name='lumiere')
         couche.data.foreach_set('uv', [c for f in faces for i in f for c in uv[i]])
     me.update()
+    if normales:
+        me.shade_smooth()
+        N = np.array(normales, np.float32)
+        me.normals_split_custom_set_from_vertices(np.stack([N[:, 0], -N[:, 2], N[:, 1]], 1).tolist())
     obj = bpy.data.objects.new(nom, me)
     bpy.context.collection.objects.link(obj)
     return obj
-
-
-def polygones(listes):
-    base, faces = 0, []
-    for q in listes:
-        faces.append(tuple(range(base, base + len(q))))
-        base += len(q)
-    return faces
-
-
-def boite(nom, o, ex, ey, ez, mat):
-    """Boîte de coin o et d'arêtes ex, ey, ez."""
-    s = [o]
-    s = s + [A.add(p, ex) for p in s]
-    s = s + [A.add(p, ey) for p in s]
-    s = s + [A.add(p, ez) for p in s]
-    maillage(nom, s, [(0, 2, 3, 1), (4, 5, 7, 6), (0, 1, 5, 4), (2, 6, 7, 3), (0, 4, 6, 2), (1, 3, 7, 5)], [mat])
 
 
 def viser(obj, depuis, vers, haut=None):
@@ -82,102 +88,131 @@ def viser(obj, depuis, vers, haut=None):
     obj.matrix_world = Matrix.Translation(B(depuis)) @ Matrix((x, z.cross(x), z)).transposed().to_4x4()
 
 
-def au_soleil(p, musee):
-    """Vrai pour les surfaces où le soleil peut se poser : le sol de la salle au rai de lumière, le tour de sa fenêtre."""
-    s, f = musee.soleil, musee.soleil['fenetre']
-    if p['salle'] != s['salle']:
-        return False
-    dedans = lambda v: f['x'][0] - 0.01 <= v[0] <= f['x'][1] + 0.01 and v[1] > 1 and v[2] >= f['z'][0] - 1e-6
-    return all(abs(v[1]) < 1e-6 and v[2] <= f['z'][0] + 1e-6 for v in p['sommets']) or all(map(dedans, p['sommets']))
+def lampe(nom, genre):
+    data = bpy.data.lights.new(nom, genre)
+    obj = bpy.data.objects.new(nom, data)
+    bpy.context.collection.objects.link(obj)
+    return data, obj
 
 
-def scene_musee(musee):
-    salles = {}
+def scene_salle(musee, salle):
+    """Une salle seule : ses surfaces, ses objets, ses lampes et son soleil. Des écrans noirs ferment ses portes."""
     noms = list(A.MATIERES)
-    mats = [matiere(n, A.MATIERES[n]['albedo']) for n in noms] + [matiere('oeuvre', (0.5, 0.49, 0.47))]
-    for salle in musee.salles:
-        s, f, idx, uv = [], [], [], []
-        soleil = [p for p in musee.pans if p['salle'] == salle and au_soleil(p, musee)]
-        for p in musee.pans:
-            if p['salle'] == salle and p not in soleil:
-                base = len(s)
-                s += p['sommets']
-                uv += p['uv1']
-                f += [tuple(base + i for i in t) for t in p['faces']]
-                idx += [noms.index(p['matiere'])] * len(p['faces'])
-        for o in musee.oeuvres:
-            if o['salle'] != salle:
-                continue
-            style = A.CADRES[salle]
-            ep, bag, n, d = style['epaisseur'], style['baguette'], o['normale'], o['droite']
-            W, H = o['w'] + 2 * o['marge'], o['h'] + 2 * o['marge']
-            at = lambda a, b, c: A.add(A.add(A.add(o['centre'], d, a), A.HAUT, b), n, c)
+    mats = [matiere(n, A.MATIERES[n]['albedo']) for n in noms] + [matiere('oeuvre', (0.42, 0.41, 0.39))]
+    s, f, idx, uv, nor = [], [], [], [], []
+    for p in musee.pans:
+        if p['salle'] == salle:
             base = len(s)
-            s += [at(-W / 2, -H / 2, ep - 0.014), at(W / 2, -H / 2, ep - 0.014), at(W / 2, H / 2, ep - 0.014), at(-W / 2, H / 2, ep - 0.014)]
-            uv += o['uv1']
-            f += [(base, base + 1, base + 2), (base, base + 2, base + 3)]
-            idx += [len(noms)] * 2
-            cadre = matiere('cadre_' + salle, [min(c, 0.5) for c in style['couleur']])
-            v = lambda k, vec: tuple(k * c for c in vec)
-            for a, b, la, lb in ((-W / 2 - bag, -H / 2 - bag, W + 2 * bag, bag), (-W / 2 - bag, H / 2, W + 2 * bag, bag),
-                                 (-W / 2 - bag, -H / 2, bag, H), (W / 2, -H / 2, bag, H)):
-                boite('cadre', at(a, b, 0.001), v(la, d), v(lb, A.HAUT), v(ep, n), cadre)
-        salles[salle] = [maillage(salle, s, f, mats, idx, uv)]
-        if soleil:
-            base = np.cumsum([0] + [len(p['sommets']) for p in soleil]).tolist()
-            salles[salle].append(maillage(salle + '_soleil', [v for p in soleil for v in p['sommets']], [tuple(b + i for i in t) for b, p in zip(base, soleil) for t in p['faces']], mats,
-                                          [noms.index(p['matiere']) for p in soleil for _ in p['faces']], [v for p in soleil for v in p['uv1']]))
-    noir = mats[noms.index('noir')]
-    teinte = lambda o: mats[noms.index(o['matiere'])]
-    maillage('doublures', [p for q in musee.dos for p in q], polygones(musee.dos), [noir])
-    for o in musee.objets:
-        if 'quad' in o:
-            q = o['quad']      # prolongé derrière le mur : aucune lumière du dehors ne passe par la fente
-            maillage('joint', [A.add(q[0], A.HAUT, -0.1), A.add(q[1], A.HAUT, -0.1), A.add(q[2], A.HAUT, 0.2), A.add(q[3], A.HAUT, 0.2)] if 'fond' in o else q, [(0, 1, 2, 3)], [noir if 'fond' in o else teinte(o)])
-        elif 'boite' in o:
-            x0, y0, z0, x1, y1, z1 = o['boite']
-            boite('barre', (x0, y0, z0), (x1 - x0, 0, 0), (0, y1 - y0, 0), (0, 0, z1 - z0), teinte(o))
-    # derrière les vitres, un volet noir : le soleil n'entre que par la fenêtre de La Garde
-    for l in musee.lueurs:
-        if l['salle'] in ('garde', 'couvent'):
+            s += p['sommets']
+            uv += p['uv1']
+            nor += p['normales']
+            f += [tuple(base + i for i in t) for t in p['faces']]
+            idx += [noms.index(p['matiere'])] * len(p['faces'])
+    cadres = [[], []]
+    for o in musee.oeuvres:
+        if o['salle'] != salle:
             continue
-        p = l['points']
-        n = A.norm(A.cross(A.sub(p[1], p[0]), A.sub(p[2], p[0])))
-        c = tuple(sum(q[i] for q in p) / len(p) for i in range(3))
-        salle = musee.salles[l['salle']]['contour']
-        dedans = (sum(q[0] for q in salle) / len(salle), 1.5, sum(q[1] for q in salle) / len(salle))
-        k = 0.06 if A.dot(n, A.sub(dedans, c)) < 0 else -0.06
-        grand = [A.add(q, A.norm(A.sub(q, c)), 0.35) for q in p]      # plus large que la vitre : le soleil, oblique, passerait sur les côtés
-        maillage('volet', [A.add(q, n, k) for q in grand], [tuple(range(len(p)))], [noir])
-    # un écran dans l'épaisseur du mur sud de La Garde : le soleil ne passe que par sa fenêtre
-    f = musee.soleil['fenetre']
-    (a0, a1), (b0, b1), z = f['x'], f['y'], sum(f['z']) / 2
-    for x0, x1, y0, y1 in ((-30, a0, 2.7, 30), (a1, 40, 2.7, 30), (a0, a1, 2.7, b0), (a0, a1, b1, 30)):
-        maillage('ecran', [(x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z)], [(0, 1, 2, 3)], [noir])
+        style = A.CADRES[salle]
+        ep, bag, n, d = style['epaisseur'], style['baguette'], o['normale'], o['droite']
+        W, H = o['w'] + 2 * o['marge'], o['h'] + 2 * o['marge']
+        at = lambda a, b, c: A.add(A.add(A.add(o['centre'], d, a), A.HAUT, b), n, c)
+        base = len(s)
+        s += [at(-W / 2, -H / 2, ep - 0.014), at(W / 2, -H / 2, ep - 0.014), at(W / 2, H / 2, ep - 0.014), at(-W / 2, H / 2, ep - 0.014)]
+        uv += o['uv1']
+        nor += [n] * 4
+        f += [(base, base + 1, base + 2), (base, base + 2, base + 3)]
+        idx += [len(noms)] * 2
+        for a, b, la, lb in ((-W / 2 - bag, -H / 2 - bag, W + 2 * bag, bag), (-W / 2 - bag, H / 2, W + 2 * bag, bag), (-W / 2 - bag, -H / 2, bag, H), (W / 2, -H / 2, bag, H)):
+            k = len(cadres[0])
+            cadres[0] += [at(a + i * la, b + j * lb, 0.001 + e * ep) for e in (0, 1) for j in (0, 1) for i in (0, 1)]
+            cadres[1] += [tuple(k + i for i in q) for q in ((0, 2, 3, 1), (4, 5, 7, 6), (0, 1, 5, 4), (2, 6, 7, 3), (0, 4, 6, 2), (1, 3, 7, 5))]
+    murs = maillage(salle, s, f, mats, idx, uv, nor)
+    if cadres[0]:
+        maillage('cadres', *cadres, [matiere('cadre', [min(c, 0.5) for c in A.CADRES[salle]['couleur']])])
+    noir = mats[noms.index('noir')]
+    for c in musee.caches:
+        if c['salle'] == salle:
+            maillage('cache', c['points'], [tuple(range(len(c['points'])))], [noir])
+    for k, v in enumerate(v for v in musee.volets if v['salle'] == salle):
+        obj = maillage('volet', v['points'], [(0, 1, 2, 3)], [noir])
+        obj.visible_camera, obj['volet'] = False, True      # il ne sert qu'à tailler la lumière des projecteurs
+    joints = [j for j in musee.joints if j['salle'] == salle]
+    if joints:
+        maillage('joints', [p for j in joints for p in j['quad']], [tuple(range(4 * k, 4 * k + 4)) for k in range(len(joints))], [noir])
+    pieces, s, f, idx, nor = [p for p in musee.pieces if p['salle'] == salle], [], [], [], []
+    for p in pieces:
+        base = len(s)
+        s += p['sommets']
+        nor += p['normales']
+        f += [tuple(base + i for i in t) for t in p['faces']]
+        idx += [noms.index(p['matiere'])] * len(p['faces'])
+    objets = maillage('objets', s, f, mats, idx, None, nor) if s else None
+    feuilles = [q for q in musee.feuilles if q['salle'] == salle]
+    ramure = None
+    if feuilles:
+        s, f = [], []
+        for q in feuilles:
+            b, m = len(s), A.add(q['p'], q['axe'], q['long'] * 0.45)
+            s += [q['p'], A.add(m, q['cote'], q['large']), A.add(q['p'], q['axe'], q['long']), A.add(m, q['cote'], -q['large'])]
+            f.append((b, b + 1, b + 2, b + 3))
+        verts = [matiere('feuille', (0.15, 0.185, 0.095), True), matiere('feuille_verte', (0.10, 0.155, 0.045), True), matiere('fleur', (0.56, 0.075, 0.25), True), matiere('feuille_citron', (0.075, 0.13, 0.032), True)]
+        ramure = maillage('feuilles', s, f, verts, [q.get('genre', 0) for q in feuilles])
     for l in musee.lumieres:
-        genre = 'AREA' if l['type'] == 'aire' else 'SPOT'
-        lampe = bpy.data.lights.new(l['nom'], genre)
-        lampe.energy, lampe.color = l['puissance'], l['couleur']
-        obj = bpy.data.objects.new(l['nom'], lampe)
-        bpy.context.collection.objects.link(obj)
-        if genre == 'AREA':
-            lampe.shape, (lampe.size, lampe.size_y) = 'RECTANGLE', l['taille']
-            lampe.spread = math.radians(l['ouverture'])
+        if l['salle'] != salle:
+            continue
+        data, obj = lampe(l['nom'], {'aire': 'AREA', 'spot': 'SPOT', 'point': 'POINT'}[l['type']])
+        data.energy, data.color, obj['jour'] = l['puissance'], l['couleur'], l['jour']
+        if l['type'] == 'point':
+            data.shadow_soft_size = l['rayon']
+            obj.location = B(l['centre'])
+        elif l['type'] == 'aire':
+            data.shape, (data.size, data.size_y) = 'RECTANGLE', l['taille']
+            data.spread = math.radians(l['ouverture'])
             viser(obj, l['centre'], l['vers'], l['haut'])
         else:
-            lampe.spot_size, lampe.spot_blend, lampe.shadow_soft_size = 2 * l['demi_angle'], l['flou'], l['rayon']
+            data.spot_size, data.spot_blend, data.shadow_soft_size = 2 * l['demi_angle'], l['flou'], l['rayon']
             viser(obj, l['centre'], A.sub(l['cible'], l['centre']))
-    soleil = bpy.data.lights.new('soleil', 'SUN')
-    soleil.energy, soleil.color, soleil.angle = musee.soleil['force'], musee.soleil['couleur'], math.radians(0.7)
-    obj = bpy.data.objects.new('soleil', soleil)
-    bpy.context.collection.objects.link(obj)
-    viser(obj, (0, 30, 30), tuple(-c for c in musee.soleil['vers']))
-    eclaire = bpy.data.collections.new('au_soleil')        # il n'éclaire que le sol et l'encadrement de la fenêtre : jamais un tirage
-    eclaire.objects.link(salles[musee.soleil['salle']][1])
-    obj.light_linking.receiver_collection = eclaire
-    return salles
+    for l in musee.soleils:
+        if l['salle'] == salle:
+            data, obj = lampe('soleil', 'SUN')
+            obj['jour'] = True
+            data.energy, data.color, data.angle = l['force'], l['couleur'], math.radians(l['angle'])
+            viser(obj, (0, 30, 0), tuple(-c for c in l['vers']))
+    if musee.salles[salle].get('ciel'):
+        ciel(musee, next(l for l in musee.soleils if l['salle'] == salle))
+    return murs, objets, ramure
 
 
+def ciel(musee, soleil):
+    """Le vrai ciel photographié éclaire la cour ; son soleil est bridé, puisque le nôtre brille déjà."""
+    monde = bpy.context.scene.world
+    monde.use_nodes = True
+    nodes, liens = monde.node_tree.nodes, monde.node_tree.links
+    nodes.clear()
+    coord, tourne, tex = nodes.new('ShaderNodeTexCoord'), nodes.new('ShaderNodeMapping'), nodes.new('ShaderNodeTexEnvironment')
+    borne, fond, out = nodes.new('ShaderNodeVectorMath'), nodes.new('ShaderNodeBackground'), nodes.new('ShaderNodeOutputWorld')
+    tex.image = bpy.data.images.load(CIEL)
+    # azimut du soleil : dans l'image (colonne 0,5947) et dans la maison
+    dans_image = math.atan2(*reversed(direction(0.5947)))
+    v = B(soleil['vers'])
+    tourne.inputs['Rotation'].default_value = (0, 0, dans_image - math.atan2(v.y, v.x))
+    borne.operation = 'MINIMUM'
+    borne.inputs[1].default_value = (5, 5, 5)
+    fond.inputs['Strength'].default_value = A.CIEL
+    liens.new(coord.outputs['Generated'], tourne.inputs['Vector'])
+    liens.new(tourne.outputs[0], tex.inputs['Vector'])
+    liens.new(tex.outputs['Color'], borne.inputs[0])
+    liens.new(borne.outputs[0], fond.inputs['Color'])
+    liens.new(fond.outputs[0], out.inputs['Surface'])
+
+
+def direction(u):
+    """Direction horizontale (x, y de Blender) de la colonne u d'une image panoramique."""
+    a = (0.5 - u) * 2 * math.pi
+    return math.cos(a), math.sin(a)
+
+
+# ---------- Cartes ----------
 def etendre(rgb, plein, pas):
     """Prolonge la lumière au-delà du bord de chaque pan (moyenne des voisins connus)."""
     rgb, plein = rgb.copy(), plein.copy()
@@ -202,7 +237,7 @@ def ebarber(rgb, plein):
     for dy in range(-2, 3):
         for dx in range(-2, 3):
             interieur &= p[2 + dy:2 + dy + h, 2 + dx:2 + dx + w]
-    lum, n = rgb @ np.array([0.2126, 0.7152, 0.0722], np.float32), 0
+    lum, n = rgb @ LUMA, 0
     for y, x in np.argwhere(plein & ~interieur):
         zone = np.s_[max(y - 4, 0):y + 5, max(x - 4, 0):x + 5]
         niveau = 1.6 * np.median(lum[zone][plein[zone]]) + 0.02
@@ -283,6 +318,82 @@ def debruiter(rgb, nom):
     return net.reshape(h, w, 4)[..., :3]
 
 
+def choisir(obj):
+    bpy.ops.object.select_all(action='DESELECT')
+    obj.select_set(True)
+    bpy.context.view_layer.objects.active = obj
+
+
+def cuire_carte(obj, cote, passes):
+    image = bpy.data.images.new('carte', cote, cote, float_buffer=True, alpha=True)
+    noeuds = []
+    for slot in obj.material_slots:      # la carte où écrire, dans chaque matière
+        node = slot.material.node_tree.nodes.new('ShaderNodeTexImage')
+        node.image = image
+        slot.material.node_tree.nodes.active = node
+        noeuds.append((slot.material, node))
+    choisir(obj)
+    bpy.ops.object.bake(type='DIFFUSE', pass_filter=passes, margin=0, use_clear=True, uv_layer='lumiere')
+    for mat, node in noeuds:
+        mat.node_tree.nodes.remove(node)
+    px = np.empty(cote * cote * 4, np.float32)
+    image.pixels.foreach_get(px)
+    bpy.data.images.remove(image)
+    px = px.reshape(cote, cote, 4)
+    return px[..., :3], px[..., 3] > 0.5
+
+
+def cuire_sommets(obj):
+    """La lumière reçue par chaque sommet."""
+    me = obj.data
+    attribut = me.color_attributes.new('lumiere', 'FLOAT_COLOR', 'POINT')
+    me.color_attributes.active_color = attribut
+    choisir(obj)
+    bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT'}, target='VERTEX_COLORS')
+    v = np.empty(len(me.vertices) * 4, np.float32)
+    me.color_attributes['lumiere'].data.foreach_get('color', v)
+    return v.reshape(-1, 4)[:, :3]
+
+
+# ---------- Photographies d'essai ----------
+def photographier(musee, salle):
+    scene = bpy.context.scene
+    c = scene.cycles
+    c.use_denoising, c.denoiser = True, 'OPENIMAGEDENOISE'
+    c.use_adaptive_sampling, c.adaptive_threshold = True, 0.05
+    scene.render.resolution_x, scene.render.resolution_y = 800, 450
+    scene.view_settings.view_transform, scene.view_settings.look = 'AgX', 'AgX - Medium High Contrast'
+    scene.view_settings.exposure = math.log2(musee.salles[salle]['expo'][0])
+    for l in musee.lueurs:      # les vitres, allumées, invisibles pour le calcul
+        if l['salle'] == salle:
+            mat = bpy.data.materials.new('vitre')
+            mat.use_nodes = True
+            nodes = mat.node_tree.nodes
+            nodes.clear()
+            emi, out = nodes.new('ShaderNodeEmission'), nodes.new('ShaderNodeOutputMaterial')
+            emi.inputs['Color'].default_value = (*[v / 3.14 for v in l['bas']], 1)
+            mat.node_tree.links.new(emi.outputs[0], out.inputs['Surface'])
+            obj = maillage('vitre', l['points'], [tuple(range(len(l['points'])))], [mat])
+            obj.visible_diffuse = obj.visible_glossy = obj.visible_shadow = obj.visible_transmission = False
+    for vue in VUES:
+        nom, v = vue.split('=')
+        x, z, cap, tangage, y, *angle = map(float, v.split(','))
+        cam = bpy.data.cameras.new(nom)
+        cam.sensor_fit, cam.angle = 'VERTICAL', math.radians(angle[0] if angle else 58)
+        cam.clip_start = 0.05
+        obj = bpy.data.objects.new(nom, cam)
+        scene.collection.objects.link(obj)
+        a, b = math.radians(cap), math.radians(tangage)
+        viser(obj, (x, y, z), (-math.sin(a) * math.cos(b), math.sin(b), -math.cos(a) * math.cos(b)))
+        scene.camera = obj
+        reglages = scene.render.image_settings
+        reglages.file_format, reglages.quality = 'JPEG', 90
+        scene.render.filepath = os.path.join(DOSSIER, f'{salle}_{nom}.jpg')
+        t = time.time()
+        bpy.ops.render.render(write_still=True)
+        print(f'VUE {salle} {nom} : {time.time() - t:.0f} s', flush=True)
+
+
 def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
@@ -290,46 +401,69 @@ def main():
     c = scene.cycles
     c.device, c.samples = 'CPU', ECHANTILLONS
     c.use_adaptive_sampling = False
-    c.max_bounces = c.diffuse_bounces = 10
+    c.max_bounces = c.diffuse_bounces = 8
     c.sample_clamp_indirect = 4
     c.caustics_reflective = c.caustics_refractive = False
     scene.world = bpy.data.worlds.new('dehors')
-    musee = A.cartes(A.Musee(), COTE, bord=4 if COTE >= 2048 else 3)
-    salles = scene_musee(musee)
-    demandees = RESTE[0].split(',') if RESTE else list(musee.salles)
-    for nom in demandees:
-        debut, objets = time.time(), salles[nom]
-        image = bpy.data.images.new('carte_' + nom, COTE, COTE, float_buffer=True, alpha=True)
-        noeuds = []
-        for slot in objets[0].material_slots:      # la carte où écrire, dans chaque matière
-            node = slot.material.node_tree.nodes.new('ShaderNodeTexImage')
-            node.image = image
-            slot.material.node_tree.nodes.active = node
-            noeuds.append((slot.material, node))
-        bpy.ops.object.select_all(action='DESELECT')
-        for obj in objets:
-            obj.select_set(True)
-        bpy.context.view_layer.objects.active = objets[0]
-        bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT'}, margin=0, use_clear=True, uv_layer='lumiere')
-        for mat, node in noeuds:
-            mat.node_tree.nodes.remove(node)
-        px = np.empty(COTE * COTE * 4, np.float32)
-        image.pixels.foreach_get(px)
-        bpy.data.images.remove(image)
-        px = px.reshape(COTE, COTE, 4)
-        plein = px[..., 3] > 0.5
-        net, eclats = ebarber(px[..., :3], plein)
-        brut = etendre(reborder(net, plein), plein, 8)
+    musee = A.cartes(A.Musee(), REDUCTION)
+    murs, objets, ramure = scene_salle(musee, SALLE)
+    if VUES:
+        photographier(musee, SALLE)
+        return
+    lampes = [o for o in scene.objects if o.type == 'LIGHT']
+    ciel_, nuit = scene.world, bpy.data.worlds.new('nuit')
+    sommets, feuillage = [], []
+    for couche in ('jour', 'lampes'):
+        for l in lampes:
+            l.hide_render = bool(l.get('jour')) != (couche == 'jour')
+        for o in bpy.data.objects:
+            if o.get('volet'):
+                o.hide_render = couche == 'jour'
+        scene.world = ciel_ if couche == 'jour' else nuit
+        cote, debut = musee.salles[SALLE]['cote'] // (1 if couche == 'jour' else 2), time.time()
+        c.samples = ECHANTILLONS
+        brut, plein = cuire_carte(murs, cote, {'DIRECT', 'INDIRECT'})
+        net, eclats = ebarber(brut, plein)
+        net = etendre(reborder(net, plein), plein, 8)
         cuit = time.time()
-        net = np.maximum(debruiter(brut, nom), 0)
-        net = np.maximum(debruiter(net, nom), 0)      # deux passes : la première laisse des plaques de grain
-        net = etendre(net, plein, 8)
-        np.save(os.path.join(DOSSIER, f'{nom}.npy'), net.astype(np.float32))
-        np.save(os.path.join(DOSSIER, f'{nom}_plein.npy'), plein)
-        lum = net[plein] @ np.array([0.2126, 0.7152, 0.0722], np.float32)
+        net = np.maximum(debruiter(net, SALLE), 0)
+        net = np.maximum(debruiter(net, SALLE), 0)      # deux passes : la première laisse des plaques de grain
+        np.save(os.path.join(DOSSIER, f'{SALLE}_{couche}.npy'), etendre(net, plein, 8).astype(np.float32))
+        np.save(os.path.join(DOSSIER, f'{SALLE}_{couche}_plein.npy'), plein)
+        fini = time.time()
+        c.samples = max(192, ECHANTILLONS * 3)
+        if objets:
+            sommets.append(cuire_sommets(objets))
+        if ramure:
+            c.samples = max(32, ECHANTILLONS // 2)
+            feuillage.append(cuire_sommets(ramure).reshape(-1, 4, 3).mean(1))
+        lum = net[plein] @ LUMA
         q = np.percentile(lum, [5, 50, 95, 99.9])
-        print(f'LUMIERE {nom} : {cuit - debut:.0f} s de calcul, {time.time() - cuit:.0f} s de débruitage ; {eclats} éclats ôtés ; '
+        print(f'LUMIERE {SALLE} {couche} ({cote} px) : {cuit - debut:.0f} s de calcul, {fini - cuit:.0f} s de débruitage, {time.time() - fini:.0f} s pour les objets ; {eclats} éclats ôtés ; '
               f'médiane {q[1]:.3f}, 5 % {q[0]:.3f}, 95 % {q[2]:.2f}, max {q[3]:.2f}', flush=True)
+    if sommets:
+        np.save(os.path.join(DOSSIER, f'{SALLE}_objets.npy'), np.stack(sommets, 1))
+    if feuillage:
+        np.save(os.path.join(DOSSIER, f'{SALLE}_feuilles.npy'), np.stack(feuillage, 1))
+    if SALLE == 'hall':      # le même soleil, renvoyé par l'eau : il monte à travers le bassin et touche les voûtes
+        s, cote = next(l for l in musee.soleils if l['salle'] == 'hall'), musee.salles['hall']['cote'] // 2
+        for obj in list(scene.objects):
+            if obj.type == 'LIGHT':
+                bpy.data.objects.remove(obj)
+        scene.world = bpy.data.worlds.new('nuit')
+        eau = [p for p in murs.data.polygons if murs.data.materials[p.material_index].name == 'eau']
+        import bmesh
+        bm = bmesh.new()
+        bm.from_mesh(murs.data)
+        bm.faces.ensure_lookup_table()
+        bmesh.ops.delete(bm, geom=[bm.faces[p.index] for p in eau], context='FACES')
+        bm.to_mesh(murs.data)
+        data, obj = lampe('reflet', 'SUN')
+        data.energy, data.angle = 1.0, math.radians(2.6)
+        viser(obj, (0, -30, 0), (-s['vers'][0], s['vers'][1], -s['vers'][2]))
+        c.samples = 24
+        masque, plein = cuire_carte(murs, cote, {'DIRECT'})
+        np.save(os.path.join(DOSSIER, 'hall_eau.npy'), etendre(masque, plein, 6)[..., 0].astype(np.float32))
 
 
 main()

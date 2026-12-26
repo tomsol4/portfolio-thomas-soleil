@@ -1,10 +1,11 @@
-// Le visiteur : où il est, où il regarde, comment il marche. Et l'image : reflets du sol, œil qui s'habitue, finesse
-// réglée sur la puissance de l'appareil. On ne redessine que si quelque chose a bougé.
+// Le visiteur : où il est, où il regarde, comment il marche. Et l'image : reflets, œil qui s'habitue, nuages qui
+// passent, finesse réglée sur la puissance de l'appareil.
 import * as THREE from 'three';
-import { commun, telephone } from './musee.js?v=29';
+import { commun, telephone } from './musee.js?v=30';
+import { Pellicule } from './pellicule.js?v=30';
 
 export const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const MARGE = 0.34, PAS = 0.2, TAU = Math.PI * 2;
+const MARGE = 0.36, PAS = 0.2, TAU = Math.PI * 2, HAUT_PORTE = 3.05;
 const borne = (v, a, b) => Math.min(b, Math.max(a, v));
 const doux = (a, b, x) => { const t = borne((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const ecartAngle = (a, b) => { const d = (b - a) % TAU; return d > Math.PI ? d - TAU : d < -Math.PI ? d + TAU : d; };
@@ -12,64 +13,87 @@ const ecartAngle = (a, b) => { const d = (b - a) % TAU; return d > Math.PI ? d -
 // ---------- Où l'on peut marcher ----------
 class Sol {
   constructor(plan) {
-    this.salles = Object.entries(plan.salles).map(([id, s]) => {
-      const pts = s.contour, c = pts.reduce((a, p) => [a[0] + p[0] / pts.length, a[1] + p[1] / pts.length], [0, 0]);
+    this.zones = Object.entries(plan.salles).flatMap(([id, s]) => s.zones.map(pts => {
+      const c = pts.reduce((a, p) => [a[0] + p[0] / pts.length, a[1] + p[1] / pts.length], [0, 0]);
       const bords = pts.map((p, i) => {     // droites du contour, normale vers l'intérieur
         const q = pts[(i + 1) % pts.length], l = Math.hypot(q[0] - p[0], q[1] - p[1]);
         let n = [-(q[1] - p[1]) / l, (q[0] - p[0]) / l];
         if ((c[0] - p[0]) * n[0] + (c[1] - p[1]) * n[1] < 0) n = [-n[0], -n[1]];
         return [n[0], n[1], n[0] * p[0] + n[1] * p[1]];
       });
-      return { id, bords, centre: c };
-    });
-    this.passages = plan.passages.map(p => p.rect).map(([x0, x1, z0, z1]) => this.traverse(x0, x1, z0, z1)
-      ? [x0, x1, z0 + MARGE, z1 - MARGE] : [x0 + MARGE, x1 - MARGE, z0, z1]);
-    this.obstacles = plan.obstacles.map(([x0, x1, z0, z1]) => [x0 - 0.3, x1 + 0.3, z0 - 0.3, z1 + 0.3]);
-    this.x0 = -21; this.z0 = -17.4; this.nx = Math.ceil(42 / PAS); this.nz = Math.ceil(27 / PAS);
-    this.grille = new Uint8Array(this.nx * this.nz);
-    for (let j = 0; j < this.nz; j++) for (let i = 0; i < this.nx; i++) this.grille[j * this.nx + i] = this.libre(this.x0 + i * PAS, this.z0 + j * PAS) ? 1 : 0;
+      return { id, bords };
+    }));
+    this.passages = plan.passages.map(({ rect: [x0, x1, z0, z1], axe }) => axe === 'x' ? [x0, x1, z0 + 0.3, z1 - 0.3] : [x0 + 0.3, x1 - 0.3, z0, z1]);
+    // les portes entre deux salles : un rectangle debout au milieu du mur
+    this.portes = plan.passages.filter(p => p.salles[0] !== p.salles[1]).map(({ salles, axe, rect: [x0, x1, z0, z1] }) => ({ salles, axe, a0: axe === 'x' ? z0 : x0, a1: axe === 'x' ? z1 : x1, d: axe === 'x' ? (x0 + x1) / 2 : (z0 + z1) / 2 }));
+    this.obstacles = plan.obstacles;
+    const xs = Object.values(plan.salles).flatMap(s => s.zones.flat().map(p => p[0])), zs = Object.values(plan.salles).flatMap(s => s.zones.flat().map(p => p[1]));
+    this.x0 = Math.min(...xs) - 0.2; this.z0 = Math.min(...zs) - 0.2;
+    this.nx = Math.ceil((Math.max(...xs) - this.x0) / PAS) + 2; this.nz = Math.ceil((Math.max(...zs) - this.z0) / PAS) + 2;
+    const { nx, nz } = this, g = this.grille = new Uint8Array(nx * nz);
+    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) g[j * nx + i] = this.libre(this.x0 + i * PAS, this.z0 + j * PAS) ? 1 : 0;
+    // l'aisance : à combien de cases du premier mur (7 au plus) ; on marche au milieu, on ne s'arrête pas le nez contre un mur
+    const a = this.aise = new Uint8Array(nx * nz);
+    let bord = [];
+    for (let k = 0; k < g.length; k++) if (!g[k]) bord.push(k);
+    const vu = new Uint8Array(g.length);
+    for (const k of bord) vu[k] = 1;
+    for (let d = 1; d <= 7; d++) {
+      const suite = [];
+      for (const k of bord) for (const v of [k - 1, k + 1, k - nx, k + nx]) if (v >= 0 && v < g.length && !vu[v]) { vu[v] = 1; a[v] = d; suite.push(v); }
+      bord = suite;
+    }
+    for (let k = 0; k < g.length; k++) if (g[k] && !a[k]) a[k] = 8;
   }
-  // un passage suit x s'il relie deux salles côte à côte : ses deux bouts sont alors dans des salles, à gauche et à droite
-  traverse(x0, x1, z0, z1) {
-    const z = (z0 + z1) / 2;
-    return !!(this.salleEn(x0 + 0.05, z) && this.salleEn(x1 - 0.05, z)) && this.salleEn(x0 + 0.05, z) !== this.salleEn(x1 - 0.05, z);
-  }
-  salleEn(x, z, marge = 0) { return this.salles.find(s => s.bords.every(b => b[0] * x + b[1] * z - b[2] >= marge))?.id; }
+  salleEn(x, z, marge = 0) { return this.zones.find(s => s.bords.every(b => b[0] * x + b[1] * z - b[2] >= marge))?.id; }
   libre(x, z) {
     if (this.obstacles.some(o => x > o[0] && x < o[1] && z > o[2] && z < o[3])) return false;
     return !!this.salleEn(x, z, MARGE) || this.passages.some(p => x >= p[0] && x <= p[1] && z >= p[2] && z <= p[3]);
   }
+  // rien ne cache la vue entre deux points (les bancs et le bassin ne comptent pas)
+  voit(a, b) {
+    const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.15);
+    for (let i = 1; i < n; i++) {
+      const x = a[0] + (b[0] - a[0]) * i / n, z = a[1] + (b[1] - a[1]) * i / n;
+      if (!this.salleEn(x, z) && !this.passages.some(p => x >= p[0] - 0.3 && x <= p[1] + 0.3 && z >= p[2] - 0.3 && z <= p[3] + 0.3)) return false;
+    }
+    return true;
+  }
   // Avance en glissant le long des murs et des bancs
   avancer(pos, dx, dz) {
     const n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.06));
+    let avance = false;
     for (let k = 0; k < n; k++) {
-      const x = pos.x + dx / n, z = pos.z + dz / n;
-      if (this.libre(x, z)) { pos.x = x; pos.z = z; continue; }
-      const s = this.salles.find(s => s.id === this.salleEn(pos.x, pos.z));
-      let qx = x, qz = z;
-      for (const b of s?.bords ?? []) { const d = b[0] * qx + b[1] * qz - b[2] - MARGE - 1e-4; if (d < 0) { qx -= b[0] * d; qz -= b[1] * d; } }
-      if (this.libre(qx, qz)) { pos.x = qx; pos.z = qz; } else if (this.libre(x, pos.z)) pos.x = x; else if (this.libre(pos.x, z)) pos.z = z; else return false;
+      const ux = dx / n, uz = dz / n;
+      // tout droit, sinon de biais, sinon le long du mur : un banc ou un angle ne bloque pas
+      for (const a of [0, 0.35, -0.35, 0.7, -0.7, 1.05, -1.05, 1.35, -1.35]) {
+        const c = Math.cos(a), s = Math.sin(a), f = c, x = pos.x + (ux * c - uz * s) * f, z = pos.z + (ux * s + uz * c) * f;
+        if (this.libre(x, z)) { pos.x = x; pos.z = z; avance = true; break; }
+      }
     }
-    return true;
+    return avance;
   }
   droit(a, b) {
     const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.08);
     for (let i = 1; i < n; i++) if (!this.libre(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n)) return false;
     return true;
   }
-  proche(x, z) {        // la case libre la plus proche
+  case(x, z) { return Math.round((z - this.z0) / PAS) * this.nx + Math.round((x - this.x0) / PAS); }
+  // la case libre la plus proche, avec un peu d'air autour si on le demande
+  proche(x, z, air = 1, rayon = 14) {
     const ci = Math.round((x - this.x0) / PAS), cj = Math.round((z - this.z0) / PAS);
     let mieux = -1, dm = Infinity;
-    for (let j = Math.max(0, cj - 12); j <= Math.min(this.nz - 1, cj + 12); j++) for (let i = Math.max(0, ci - 12); i <= Math.min(this.nx - 1, ci + 12); i++) {
-      const d = (i - ci) ** 2 + (j - cj) ** 2;
-      if (d < dm && this.grille[j * this.nx + i]) { dm = d; mieux = j * this.nx + i; }
+    for (let j = Math.max(0, cj - rayon); j <= Math.min(this.nz - 1, cj + rayon); j++) for (let i = Math.max(0, ci - rayon); i <= Math.min(this.nx - 1, ci + rayon); i++) {
+      const d = (i - ci) ** 2 + (j - cj) ** 2, k = j * this.nx + i;
+      if (d < dm && this.grille[k] && this.aise[k] >= air) { dm = d; mieux = k; }
     }
     return mieux;
   }
-  // Chemin le plus court (A*), puis tendu comme une ficelle
+  point(k) { return [this.x0 + (k % this.nx) * PAS, this.z0 + ((k / this.nx) | 0) * PAS]; }
+  // Chemin le plus court (A*), au large des murs, puis tendu comme une ficelle
   chemin(a, b) {
     if (this.droit(a, b)) return [a, b];
-    const { nx, grille } = this, dep = this.proche(...a), but = this.proche(...b);
+    const { nx, grille, aise } = this, dep = this.proche(...a), but = this.proche(...b);
     if (dep < 0 || but < 0) return null;
     const cout = new Float32Array(grille.length).fill(Infinity), venu = new Int32Array(grille.length).fill(-1), tas = [[0, dep]];
     const bi = but % nx, bj = (but / nx) | 0, reste = k => { const i = Math.abs(k % nx - bi), j = Math.abs(((k / nx) | 0) - bj); return Math.max(i, j) + 0.414 * Math.min(i, j); };
@@ -86,7 +110,7 @@ class Sol {
       for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
         const v = k + dj * nx + di;
         if ((!di && !dj) || !grille[v] || (di && dj && !(grille[k + di] && grille[k + dj * nx]))) continue;
-        const c = cout[k] + (di && dj ? 1.414 : 1);
+        const c = cout[k] + (di && dj ? 1.414 : 1) * (aise[v] < 3 ? 1.5 : 1);
         if (c >= cout[v] - 1e-4) continue;
         cout[v] = c; venu[v] = k;
         const e = [c + reste(v), v];
@@ -97,7 +121,7 @@ class Sol {
     }
     if (venu[but] < 0 && but !== dep) return null;
     const pts = [b];
-    for (let k = but; k >= 0; k = venu[k]) pts.push([this.x0 + (k % nx) * PAS, this.z0 + ((k / nx) | 0) * PAS]);
+    for (let k = but; k >= 0; k = venu[k]) pts.push(this.point(k));
     pts.push(a);
     pts.reverse();
     const tendu = [pts[0]];
@@ -117,22 +141,27 @@ export class Visite {
     this.vise = { cap: 0, tangage: 0 };
     this.vel = new THREE.Vector3();
     this.envie = { avant: 0, cote: 0, tour: 0, vite: false, molette: 0 };
-    this.salle = null; this.devant = null; this.trajet = null; this.face = null; this.seuil = false; this.hauteur = this.plan.oeil;
+    this.salle = null; this.devant = null; this.trajet = null; this.face = null; this.seuil = false; this.hauteur = this.plan.oeil; this.derive = null;
     this.surSalle = this.surOeuvre = this.surPose = this.surArrivee = () => {};
     this.sale = 3;           // images à redessiner
-    this.finesse = 1; this.durees = []; this.actif = true;
+    this.finesse = 1; this.durees = []; this.actif = true; this.heure = 0; this.nuitVoulue = 0;
     this.rayon = new THREE.Raycaster();
     this.ordonner();
-    this.cible = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter });
+    this.pellicule = new Pellicule(renderer, telephone);
+    renderer.autoClear = false;
+    renderer.setClearColor(0x000000, 0);
+    this.cible = new THREE.WebGLRenderTarget(4, 4, { type: this.pellicule.type, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter });
     commun.tReflet.value = this.cible.texture;
-    if (telephone) commun.reflets.value = 0;
     // le repère posé sur le sol, là où l'on peut aller
-    this.repere = new THREE.Mesh(new THREE.RingGeometry(0.17, 0.2, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, toneMapped: false }));
+    this.repere = new THREE.Mesh(new THREE.RingGeometry(0.165, 0.2, 56).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
+      uniforms: { force: { value: 0 } }, vertexShader: 'void main() { gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }', fragmentShader: 'uniform float force; void main() { gl_FragColor = vec4( vec3( 0.62 ), force ); }' }));
     this.repere.renderOrder = 4;
+    this.repere.visible = false;
     musee.scene.add(this.repere);
     musee.surChangement = () => this.salir();
+    musee.surSalle = id => this.trier(id);
     this.file = []; this.immobile = 0;
-    musee.calme = () => new Promise(f => this.file.push([f, performance.now()]));
+    musee.calme = () => this.enMarche ? new Promise(f => this.file.push([f, performance.now()])) : Promise.resolve();
     this.dimensionner();
     addEventListener('resize', () => this.dimensionner());
   }
@@ -144,31 +173,37 @@ export class Visite {
     this.ordre = [];
     this.parSalle = {};
     for (const id of this.plan.visite) {
-      const s = this.plan.salles[id], c = this.sol.salles.find(v => v.id === id).centre;
+      const s = this.plan.salles[id], pts = s.zones.flat(), xs = pts.map(p => p[0]), zs = pts.map(p => p[1]), c = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...zs) + Math.max(...zs)) / 2];
       const angle = (x, z) => Math.atan2(z - c[1], x - c[0]), a0 = angle(s.entree[0], s.entree[1]);
       const la = this.musee.oeuvres.filter(o => o.salle === id).map(o => [((angle(o.c.x, o.c.z) - a0) % TAU + TAU) % TAU, o]).sort((a, b) => a[0] - b[0]).map(v => v[1]);
-      // sur un téléphone, le tour commence par la photo que l'on a devant soi en entrant : la maîtresse, ou le mur du fond du hall
-      const k = telephone ? la.findIndex(o => id === 'hall' ? o.n.z > 0.9 : o.id === s.maitresse) : 0;
-      if (k > 0) la.push(...la.splice(0, k));
       this.parSalle[id] = la.map(o => o.index);
       this.ordre.push(...this.parSalle[id]);
     }
   }
 
   dimensionner() {
-    const w = innerWidth, h = innerHeight, k = Math.min(devicePixelRatio || 1, telephone ? 1.75 : 2) * this.finesse;
+    const w = innerWidth, h = innerHeight, k = Math.min(devicePixelRatio || 1, telephone ? 1.6 : 1.5) * this.finesse;
     this.renderer.setPixelRatio(k);
     this.renderer.setSize(w, h, false);
+    this.pellicule.dimensionner(Math.floor(w * k), Math.floor(h * k));
     this.camera.aspect = w / h;
     // un champ large sans déformer les bords : resserré sur un écran large, élargi sur un téléphone tenu debout
-    this.camera.fov = borne(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(43)) / this.camera.aspect) * 180 / Math.PI, 50, 72);
-    // téléphone tenu debout : l'image est décalée vers le haut (sans incliner la tête, les cadres restent droits)
-    if (this.camera.aspect < 0.8) this.camera.setViewOffset(w, h, 0, h * 0.065, w, h); else this.camera.clearViewOffset();
-    this.camera.updateProjectionMatrix();
-    const m = Math.min(0.45, 640 / (w * k));
+    this.champ = borne(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(44)) / this.camera.aspect) * 180 / Math.PI, 52, 74);
+    this.cadrer();
+    const m = Math.min(0.5, (telephone ? 420 : 860) / (w * k));
     this.cible.setSize(Math.max(8, Math.round(w * k * m)), Math.max(8, Math.round(h * k * m)));
     commun.tailleReflet.value.set(this.cible.width, this.cible.height);
     this.salir(3);
+  }
+
+  decaler(dx, dy) { this.decalage = [dx, dy]; this.cadrer(); this.salir(3); }
+  recentrer(dure = 4.5) { this.recentrage = { de: this.decalage ?? [0, 0], t: 0, dure }; }      // l'image glisse vers son milieu en marchant
+  cadrer() {      // l'image est décalée sans incliner la tête : les cadres restent droits
+    const w = innerWidth, h = innerHeight, repos = [0, h * (this.camera.aspect < 0.8 ? 0.07 : 0.042)], [dx, dy] = this.decalage?.some(Boolean) ? this.decalage : repos, r = this.recentrage;
+    const k = r ? doux(0, 1, r.t) : 0;
+    this.camera.fov = this.ouverture ? this.ouverture + (this.champ - this.ouverture) * k : this.champ;      // l'accueil a le champ de son image
+    this.camera.setViewOffset(w, h, dx + (repos[0] - dx) * k, dy + (repos[1] - dy) * k, w, h);
+    this.camera.updateProjectionMatrix();
   }
 
   // ---------- Déplacements ----------
@@ -181,39 +216,47 @@ export class Visite {
   }
   // devant une photo : le regard à la hauteur de son centre, bien en face, pour que le cadre soit parfaitement droit
   placer(p) { this.poser(p.x, p.z, p.cap, 0, p.y); this.face = p.oeuvre; this.changer(true); }
-  // en arrivant dans une salle : toute la salle ; sur un téléphone tenu debout, face à sa photo maîtresse (le hall, lui, se voit en entier)
-  arrivee(id) {
-    const s = this.plan.salles[id], o = id !== 'hall' && this.camera.aspect < 0.8 && this.musee.oeuvres.find(o => o.id === s.maitresse);
-    if (o) return this.devantPhoto(o.index);
-    const [x, z, cap] = s.entree;
-    return { x, z, cap, y: this.plan.oeil };
+  // en arrivant dans une salle : son plus beau point de vue
+  arrivee(id, depuis) {
+    // en revenant d'une salle : au bord du bassin, face à la plus belle vue ; dans l'entrée, devant les mots de Thomas
+    const s = this.plan.salles[id], [x, z, cap, tangage = 0] = s.retours?.[depuis] ?? ((this.camera.aspect < 0.8 && s.debout) || s.entree);
+    return { x, z, cap, tangage, y: this.plan.oeil };
   }
-  entrer(id) { const a = this.arrivee(id); if (a.oeuvre !== undefined) this.placer(a); else { this.poser(a.x, a.z, a.cap, 0, a.y, true); this.changer(true); } }
+  entrer(id, a = this.arrivee(id)) { this.poser(a.x, a.z, a.cap, a.tangage, a.y, true); this.changer(true); }
   // quelques pas en arrière depuis une photo, toujours face à elle, pour voir la salle
   recul(index) {
-    const o = this.musee.oeuvres[index], cap = Math.atan2(o.n.x, o.n.z);
-    for (let d = 8; d > 1; d -= 0.1) {
-      const x = o.c.x + o.n.x * d, z = o.c.z + o.n.z * d;
-      if (this.sol.libre(x, z) && this.sol.salleEn(x, z) === o.salle) return { x, z, cap, y: this.plan.oeil };
-    }
-    const [x, z, c] = this.plan.salles[o.salle].entree;
-    return { x, z, cap: c, y: this.plan.oeil };
+    const { salle, c } = this.musee.oeuvres[index], loin = p => Math.hypot(p[0] - c.x, p[1] - c.z);
+    if (salle !== 'hall') return this.arrivee(salle);
+    const [x, z, cap, tangage = 0] = Object.values(this.plan.salles.hall.retours).reduce((a, b) => loin(b) < loin(a) ? b : a);
+    return { x, z, cap, tangage, y: this.plan.oeil };
   }
   // la photo devant laquelle on est posé, ou vers laquelle on marche
   get posee() { return this.trajet && !this.trajet.libre ? this.trajet.oeuvre : this.face; }
   // le regard suit un peu le doigt, sans quitter la photo ; 0 : on revient bien en face
   pencher(d) { if (this.trajet || this.face === null) return; const n = this.musee.oeuvres[this.face].n; this.vise.cap = this.pose.cap + ecartAngle(this.pose.cap, Math.atan2(n.x, n.z)) + borne(d, -0.5, 0.5); this.salir(); }
 
-  marcher(x, z, { cap = null, tangage = 0, oeuvre = null, y = this.plan.oeil, seuil = false, reculer = false } = {}) {
+  marcher(x, z, { cap = null, tangage = 0, oeuvre = null, y = this.plan.oeil, seuil = false, reculer = false, lent = 1 } = {}) {
     const p = this.pose.pos, pts = this.sol.chemin([p.x, p.z], [x, z]);
     if (!pts) return false;
     const cumul = [0];
     for (let i = 1; i < pts.length; i++) cumul.push(cumul[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
     const long = cumul.at(-1), tour = cap === null ? 0 : Math.abs(ecartAngle(this.pose.cap, cap));
-    this.vel.set(0, 0, 0); this.face = null; this.seuil = seuil;
-    this.trajet = { y0: this.pose.pos.y, y, pts, cumul, long, t: 0, duree: borne(Math.max(long / (telephone ? 3 : 2.4), tour * 0.75) + 0.6, 0.9, 7), cap0: this.pose.cap, tan0: this.pose.tangage, cap, tangage, oeuvre, reculer, libre: cap === null };
+    this.vel.set(0, 0, 0); this.face = null; this.seuil = seuil; this.derive = null;
+    const duree = borne(Math.max(0.7 + long / 2.5 - Math.max(0, long - 8) * 0.22, tour * 0.8 + 0.5), 0.9, 9) * lent;
+    this.trajet = { y0: this.pose.pos.y, y, pts, cumul, long, t: 0, duree, tan0: this.pose.tangage, cap, tangage, oeuvre, reculer, libre: false, tourne: 0 };
     this.salir();
     return true;
+  }
+  // au doigt, une marche finit tournée vers la photo la plus proche du chemin pris
+  regardVers(x, z) {
+    const p = this.pose.pos, sens = Math.hypot(x - p.x, z - p.z) > 0.6 ? Math.atan2(p.x - x, p.z - z) : this.pose.cap;
+    let mieux = null;
+    for (const { c, n } of this.musee.oeuvres) {
+      const vx = c.x - x, vz = c.z - z, d = Math.hypot(vx, vz), cap = Math.atan2(-vx, -vz), e = Math.abs(ecartAngle(sens, cap)), note = e + d * 0.07;
+      if (d < 1.2 || d > 9 || e > 1 || -(vx * n.x + vz * n.z) / d < 0.35 || note > (mieux?.note ?? 9) || !this.sol.voit([x, z], [c.x + n.x * 0.1, c.z + n.z * 0.1])) continue;
+      mieux = { note, cap };
+    }
+    return mieux?.cap ?? null;
   }
   longueurVers(x, z) {
     const pts = this.sol.chemin([this.pose.pos.x, this.pose.pos.z], [x, z]);
@@ -229,22 +272,21 @@ export class Visite {
 
   // Le bon recul devant une photo : entière à l'écran, avec de l'air autour, et bien en face
   devantPhoto(index, air = 1) {
-    const o = this.musee.oeuvres[index], tv = Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)), th = tv * this.camera.aspect;
-    const debout = this.camera.aspect < 0.8, cap = Math.atan2(o.n.x, o.n.z);
-    const ideal = air * Math.max(o.cadre[1] / 2 / (tv * (debout ? 0.56 : 0.68)), o.cadre[0] / 2 / (th * (debout ? 0.88 : 0.66)), 1.25);
-    for (const e of [0, 0.35, -0.35, 0.7, -0.7]) for (let d = ideal; d > Math.max(0.8, ideal * 0.6); d -= 0.05) {
+    const o = this.musee.oeuvres[index], tv = Math.tan(THREE.MathUtils.degToRad(this.champ / 2)), th = tv * this.camera.aspect;
+    const debout = this.camera.aspect < 0.8, couche = innerHeight < 500, cap = Math.atan2(o.n.x, o.n.z);
+    const ideal = air * Math.max(o.cadre[1] / 2 / (tv * (debout ? 0.58 : couche ? 0.60 : 0.645)), o.cadre[0] / 2 / (th * (debout ? 0.93 : 0.62)), 1.2);
+    for (const e of [0, 0.35, -0.35, 0.7, -0.7]) for (let d = ideal; d > Math.max(0.8, ideal * 0.55); d -= 0.05) {
       const x = o.c.x + o.n.x * d + o.droite.x * e, z = o.c.z + o.n.z * d + o.droite.z * e;
-      if (this.sol.libre(x, z) && this.sol.salleEn(x, z) === o.salle) return { x, z, cap, y: o.c.y, tangage: 0, oeuvre: index };
+      if (this.sol.libre(x, z) && this.sol.voit([x, z], [o.c.x + o.n.x * 0.1, o.c.z + o.n.z * 0.1])) return { x, z, cap, y: o.c.y, tangage: 0, oeuvre: index };
     }
-    const [x, z, c] = this.plan.salles[o.salle].entree;
-    return { x, z, cap: c, y: this.plan.oeil, tangage: 0, oeuvre: index };
+    return { ...this.arrivee(o.salle), tangage: 0, oeuvre: index };
   }
 
   regarder(dcap, dtan) {
     if (this.trajet) this.trajet.libre = true;
-    this.seuil = false; this.face = null;
+    this.seuil = false; this.face = null; this.derive = null;
     this.vise.cap += dcap;
-    this.vise.tangage = borne(this.vise.tangage + dtan, telephone ? -0.6 : -1.15, telephone ? 0.7 : 1.25);
+    this.vise.tangage = borne(this.vise.tangage + dtan, telephone ? -0.7 : -1.15, telephone ? 0.95 : 1.3);
     this.salir();
   }
   arreter() { this.trajet = null; this.vise.cap = this.pose.cap; this.vise.tangage = this.pose.tangage; }
@@ -253,11 +295,11 @@ export class Visite {
   // Au doigt, on vise large : le cadre et ses abords comptent pour la photo, et toucher un mur fait avancer vers lui
   viserDoigt(px, py) {
     const q = this.viser(px, py);
-    if (q?.genre === 'oeuvre' || q?.genre === 'salle') return q;
+    if (['oeuvre', 'salle', 'eau', 'tirage'].includes(q?.genre)) return q;
     let mieux = null, note = 24;
     for (const i of this.parSalle[this.salle] ?? []) {
       const o = this.musee.oeuvres[i], xs = [], ys = [];
-      if (o.n.dot(this.camera.position.clone().sub(o.c)) < 0.1) continue;
+      if (o.n.dot(this.camera.position.clone().sub(o.c)) < 0.1 || !this.sol.voit([this.pose.pos.x, this.pose.pos.z], [o.c.x + o.n.x * 0.1, o.c.z + o.n.z * 0.1])) continue;
       for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
         const p = o.c.clone().addScaledVector(o.droite, a * o.cadre[0] / 2).setY(o.c.y + b * o.cadre[1] / 2).applyMatrix4(this.camera.matrixWorldInverse);
         if (p.z > -0.1) break;
@@ -273,51 +315,72 @@ export class Visite {
     const t = this.rayon.intersectObjects(this.musee.cibles, false)[0], v = this.rayon.ray.direction, l = Math.hypot(v.x, v.z), { x, z } = this.pose.pos;
     if (l < 0.2) return null;
     let d = 0;
-    for (const max = Math.min(5, t ? t.distance * l - 1 : 5); d + 0.1 <= max && this.sol.libre(x + v.x / l * (d + 0.1), z + v.z / l * (d + 0.1));) d += 0.1;
+    for (const max = Math.min(5, t ? t.distance * l - 1.4 : 5); d + 0.1 <= max && this.sol.libre(x + v.x / l * (d + 0.1), z + v.z / l * (d + 0.1));) d += 0.1;
     return d < 0.5 ? null : { genre: 'sol', x: x + v.x / l * d, z: z + v.z / l * d };
   }
   viser(px, py) {
     this.rayon.setFromCamera(new THREE.Vector2(px / innerWidth * 2 - 1, 1 - py / innerHeight * 2), this.camera);
-    const t = this.rayon.intersectObjects(this.musee.cibles, false)[0];
-    if (!t) return null;
-    const u = t.object.userData;
-    if (u.oeuvre !== undefined) return { genre: 'oeuvre', index: u.oeuvre, distance: t.distance };
-    if (u.vers) return { genre: 'salle', id: u.vers };
-    if (t.point.y < 0.02 && t.face.normal.y > 0.9 && this.sol.proche(t.point.x, t.point.z) >= 0) {
-      const p = this.sol.libre(t.point.x, t.point.z) ? [t.point.x, t.point.z] : null;
-      if (p) return { genre: 'sol', x: p[0], z: p[1] };
+    const t = this.rayon.intersectObjects(this.musee.cibles, false)[0], { origin: o, direction: r } = this.rayon.ray, loin = t ? t.distance : 60;
+    const u = t?.object.userData, sol = t && !u.eau && u.oeuvre === undefined && t.point.y < 0.02 && t.face.normal.y > 0.9 ? [t.point.x, t.point.z] : null;
+    if (u?.oeuvre !== undefined) return { genre: 'oeuvre', index: u.oeuvre, distance: t.distance };
+    if (u?.tirage) return { genre: 'tirage' };
+    if (u?.vers) return { genre: 'salle', id: u.vers };
+    // le regard passe-t-il par une porte ? un clic y mène, d'un seul coup
+    for (const p of this.sol.portes) {
+      const [ox, dx, oa, da] = p.axe === 'x' ? [o.x, r.x, o.z, r.z] : [o.z, r.z, o.x, r.x], k = (p.d - ox) / dx;
+      if (k < 0.05 || k > loin + 0.5 || Math.abs(dx) < 1e-4) continue;
+      const a = oa + da * k, y = o.y + r.y * k;
+      if (a < p.a0 || a > p.a1 || y < -0.05 || y > HAUT_PORTE) continue;
+      const vers = p.salles[0] === this.salle ? p.salles[1] : p.salles[1] === this.salle ? p.salles[0] : this.sol.salleEn(o.x + r.x * (k + 0.8), o.z + r.z * (k + 0.8));
+      if (!vers) continue;
+      const id = sol && this.sol.salleEn(...sol);
+      if (id && id === vers && (vers === 'hall' || t.distance > 6)) break;      // un point précis du sol, plus loin dans la salle d'à côté
+      return { genre: 'salle', id: vers };
+    }
+    if (u?.eau) return { genre: 'eau', x: t.point.x, z: t.point.z };
+    if (sol) {
+      const k = this.sol.proche(...sol, 1, 5), kk = this.sol.proche(...sol, 4, 5);      // un peu au large du mur, si c'est tout près
+      if (k >= 0) { const p = kk >= 0 ? this.sol.point(kk) : this.sol.point(k); return { genre: 'sol', x: p[0], z: p[1], vx: sol[0], vz: sol[1] }; }
     }
     return null;
   }
   montrerRepere(p) {
-    const m = this.repere.material, voulu = p ? 0.85 : 0;
-    if (p) { this.repere.position.set(p.x, 0.012, p.z); this.repere.updateMatrix(); this.repere.updateMatrixWorld(true); }
-    if (p || m.opacity) { m.opacity = voulu; this.salir(); }
+    const voulu = p ? 0.75 : 0, f = this.repere.material.uniforms.force;
+    if (p) { this.repere.position.set(p.vx ?? p.x, 0.014, p.vz ?? p.z); this.repere.updateMatrix(); this.repere.updateMatrixWorld(true); }
+    if (p || f.value) { f.value = voulu; this.repere.visible = voulu > 0; this.salir(); }
+  }
+  // Un doigt dans l'eau
+  onde(x, z, force = 0.16) {
+    const o = commun.ondes.value;
+    this.prochaine = ((this.prochaine ?? -1) + 1) % o.length;
+    o[this.prochaine].set(x, z, commun.temps.value, force);
+    this.salir();
   }
 
   // Salle et photo devant soi
+  trier() {      // la salle où l'on est se dessine d'abord : ce qu'elle cache des autres ne coûte plus rien
+    for (const [nom, g] of Object.entries(this.musee.groupes)) g.renderOrder = nom === this.salle ? 0 : nom === 'hall' ? 1 : 2;
+  }
   changer(force) {
     const { x, z } = this.pose.pos, id = this.sol.salleEn(x, z) ?? this.salle;
     if (id !== this.salle) {
       this.salle = id;
-      // la salle où l'on est se dessine d'abord : ce qu'elle cache des autres ne coûte plus rien
-      for (const [nom, groupe] of Object.entries(this.musee.groupes)) groupe.renderOrder = nom === id ? 0 : 1;
-      this.renderer.setClearColor(this.plan.salles[id].fond);      // un pixel oublié entre deux surfaces prend le ton du mur
+      this.trier();
       this.surSalle(id);
-      this.musee.affiner(id);
+      this.musee.batir(id).then(() => { this.musee.affiner(id); this.musee.preciser(id).then(() => this.musee.preciser('hall')); }).catch(() => {});
     }
     if (force) commun.expo.value = this.expoVoulue();
     let mieux = null;
     if (this.seuil) mieux = null;      // on vient d'entrer : la salle d'abord
     else if (this.face !== null) mieux = this.face;
-    else if (this.trajet?.oeuvre != null) mieux = this.trajet.oeuvre;
+    else if (this.trajet?.oeuvre != null && !this.trajet.libre) mieux = this.trajet.oeuvre;
     else if (!telephone) {      // sur un téléphone, l'étiquette ne vient que si l'on est posé devant la photo : balayer passe alors à la suivante
       let note = Infinity;
       const vx = -Math.sin(this.pose.cap), vz = -Math.cos(this.pose.cap);
       for (const i of this.parSalle[this.salle] ?? []) {
         const o = this.musee.oeuvres[i], dx = o.c.x - x, dz = o.c.z - z, d = Math.hypot(dx, dz), angle = Math.acos(borne((dx * vx + dz * vz) / d, -1, 1));
         const face = -(dx * o.n.x + dz * o.n.z) / d;
-        if (d > Math.max(3.3, 2.3 * Math.max(...o.cadre)) || angle > 0.36 || face < 0.4) continue;
+        if (d > Math.max(3.3, 2.1 * Math.max(...o.cadre)) || angle > 0.36 || face < 0.4) continue;
         if (angle + d * 0.03 < note) { note = angle + d * 0.03; mieux = i; }
       }
     }
@@ -333,7 +396,12 @@ export class Visite {
     }
     this.surPose();
   }
-  expoVoulue() { return this.plan.salles[this.salle].exposition; }
+  expoVoulue() {
+    const s = this.plan.salles[this.salle] ?? this.plan.salles.hall, k = commun.nuit.value, m = e => Math.exp(Math.log(e[0]) * (1 - k) + Math.log(e[1]) * k), { x, z } = this.pose.pos;
+    if (this.salle !== 'hall') return m(s.expo);
+    const c = 1 - doux(5.4, 8.2, Math.max(Math.abs(x), Math.abs(z)));      // en plein ciel, l'œil se ferme
+    return Math.exp(Math.log(m(s.expo)) * (1 - c) + Math.log(m(s.expo_cour)) * c);
+  }
 
   // ---------- Une image ----------
   pas(maintenant) {
@@ -344,32 +412,43 @@ export class Visite {
     let bouge = false;
     if (envie.avant || envie.cote || Math.abs(envie.molette) > 0.01) {
       if (this.trajet) this.arreter();
-      this.seuil = false; this.face = null; this.hauteur = this.plan.oeil;
+      this.seuil = false; this.face = null; this.derive = null; this.hauteur = this.plan.oeil;
       this.surMarche?.();
     }
-    if (envie.tour) { this.seuil = false; this.face = null; vise.cap -= envie.tour * dt * 1.7; if (this.trajet) this.trajet.libre = true; }
+    if (envie.tour) { this.seuil = false; this.face = null; this.derive = null; vise.cap -= envie.tour * dt * 1.7; if (this.trajet) this.trajet.libre = true; }
+    let vitesseTour = this.trajet ? 9 : 15;
     if (this.trajet) {
       const T = this.trajet, u = Math.min(1, (T.t += dt) / T.duree), e = u * u * u * (u * (u * 6 - 15) + 10), s = e * T.long;
       let x = 0, z = 0;
-      for (const k of [-0.4, -0.2, 0, 0.2, 0.4]) { const r = Math.min(s, T.long - s) < 0.4 ? k * Math.min(s, T.long - s) / 0.4 : k, p = this.surLeChemin(s + r); x += p[0] / 5; z += p[1] / 5; }
+      for (const k of [-0.5, -0.25, 0, 0.25, 0.5]) { const m = Math.min(s, T.long - s), r = m < 0.5 ? k * m / 0.5 : k, p = this.surLeChemin(s + r); x += p[0] / 5; z += p[1] / 5; }
       pose.pos.x = x; pose.pos.z = z;
       pose.pos.y = this.hauteur = T.y0 + (T.y - T.y0) * doux(0.35, 1, u);
       if (!T.libre) {
-        let cap = T.cap0;
-        const but = T.cap0 + ecartAngle(T.cap0, T.cap);
-        if (T.long > 3 && !T.reculer) {      // en reculant, on garde les yeux sur la photo
-          const p = this.surLeChemin(Math.min(T.long, s + 1.5)), d = Math.hypot(p[0] - x, p[1] - z);
-          if (d > 0.3) T.route = Math.atan2(x - p[0], z - p[1]);
-          cap += ecartAngle(cap, T.route ?? T.cap) * doux(0, 0.3, u);
-          cap += ecartAngle(cap, T.cap) * doux(0.45, 0.95, u);
-        } else cap += (but - T.cap0) * e;
-        vise.cap = pose.cap + ecartAngle(pose.cap, cap);
-        vise.tangage = T.tan0 * (1 - doux(0, 0.3, u)) + T.tangage * doux(0.55, 1, u);
+        // on regarde où l'on va ; dès que la photo est en vue, on ne la quitte plus des yeux
+        const o = T.oeuvre !== null ? this.musee.oeuvres[T.oeuvre] : null, p = this.surLeChemin(Math.min(T.long, s + 1.7)), d = Math.hypot(p[0] - x, p[1] - z);
+        if (d > 0.4) T.route = Math.atan2(x - p[0], z - p[1]);
+        let but = T.route ?? T.cap ?? pose.cap;
+        if (o) {
+          const ici = [x, z], la = [o.c.x + o.n.x * 0.15, o.c.z + o.n.z * 0.15];
+          T.vue = T.vue || this.sol.voit(ici, la);
+          if (T.vue || T.reculer) but = T.reculer ? T.cap : Math.atan2(x - o.c.x, z - o.c.z);
+        }
+        if (T.cap !== null) but += ecartAngle(but, T.cap) * (T.long < 1.2 ? 1 : doux(o ? 0.55 : 0.6, 0.95, u));
+        // la tête tourne sans à-coup : départ et arrivée doux, vitesse limitée
+        const ecart = ecartAngle(vise.cap, but), v = borne(ecart * 3.2, -1.9, 1.9);
+        T.tourne += (v - T.tourne) * (1 - Math.exp(-dt * 7));
+        vise.cap += u > 0.93 && T.cap !== null ? ecartAngle(vise.cap, T.cap) * (1 - Math.exp(-dt * 9)) : T.tourne * dt;
+        vise.tangage = T.tan0 * (1 - doux(0, 0.4, u)) + T.tangage * doux(0.5, 1, u);
+        vitesseTour = 14;
       }
       bouge = true;
-      if (u >= 1) { this.trajet = null; this.arrive = T; if (T.oeuvre !== null && !T.libre) this.face = T.oeuvre; }
+      if (u >= 1 && (T.libre || T.cap === null || Math.abs(ecartAngle(pose.cap, T.cap)) < 0.012 || T.t > T.duree + 1.2)) {
+        this.trajet = null; this.arrive = T;
+        if (T.cap !== null && !T.libre) vise.cap = pose.cap + ecartAngle(pose.cap, T.cap);
+        if (T.oeuvre !== null && !T.libre) this.face = T.oeuvre;
+      }
     } else {
-      const v = envie.vite ? 4.2 : 2.3, s = Math.sin(pose.cap), c = Math.cos(pose.cap), n = Math.max(1, Math.hypot(envie.avant, envie.cote));
+      const v = envie.vite ? 4.4 : 2.4, s = Math.sin(pose.cap), c = Math.cos(pose.cap), n = Math.max(1, Math.hypot(envie.avant, envie.cote));
       const wx = (-s * envie.avant + c * envie.cote) / n * v - s * envie.molette, wz = (-c * envie.avant - s * envie.cote) / n * v - c * envie.molette;
       envie.molette *= Math.exp(-dt * 5);
       if (Math.abs(envie.molette) < 0.02) envie.molette = 0;
@@ -378,35 +457,47 @@ export class Visite {
       if (!wx && !wz && vel.length() < 0.03) vel.set(0, 0, 0);
       if (vel.lengthSq()) { if (!this.sol.avancer(pose.pos, vel.x * dt, vel.z * dt)) vel.multiplyScalar(0.5); bouge = true; }
     }
-    const k = 1 - Math.exp(-dt * (this.trajet ? 9 : 15)), dc = vise.cap - pose.cap, dp = vise.tangage - pose.tangage;
+    const k = 1 - Math.exp(-dt * vitesseTour), dc = vise.cap - pose.cap, dp = vise.tangage - pose.tangage;
     if (Math.abs(dc) + Math.abs(dp) > 2e-4) { pose.cap += dc * k; pose.tangage += dp * k; bouge = true; } else { pose.cap = vise.cap; pose.tangage = vise.tangage; }
     const dy = this.hauteur - pose.pos.y;
     if (Math.abs(dy) > 1e-3) { pose.pos.y += dy * (1 - Math.exp(-dt * 5)); bouge = true; } else pose.pos.y = this.hauteur;
     if (bouge) { this.changer(); this.salir(2); this.immobile = 0; } else this.immobile++;
+    this.enMarche = bouge;
     // textures en attente : une seule par image, dès qu'on s'arrête (ou au bout de trois secondes de marche)
     if (this.file.length && (this.immobile > 4 || maintenant - this.file[0][1] > 3000)) this.file.shift()[0]();
     // devant une photo, le reste de la salle baisse d'un ton
     const voulue = this.face !== null ? 1 : 0, da = voulue - commun.attention.value;
     if (voulue) { const o = this.musee.oeuvres[this.face]; commun.foyer.value.set(o.c.x, o.c.y, o.c.z, Math.hypot(...o.cadre) / 2 + 0.02); }
     if (Math.abs(da) > 0.004) { commun.attention.value += da * (1 - Math.exp(-dt * (voulue ? 3 : 6))); this.salir(); } else commun.attention.value = voulue;
+    // les couleurs d'une photo sont exactes dès qu'on se tourne vers elle
+    for (const o of this.musee.oeuvres) { const p = o.mesh?.material.uniforms.propre; if (!p) continue; const q = (o.index === this.devant ? 1 : 0) - p.value; if (Math.abs(q) > 0.01) { p.value += q * (1 - Math.exp(-dt * 4)); this.salir(); } else if (q) p.value += q; }
     if (this.arrive && !bouge) { const T = this.arrive; this.arrive = null; this.surArrivee(T); }
+    if (this.recentrage) { const r = this.recentrage; r.t = Math.min(1, r.t + dt / r.dure); this.cadrer(); this.salir(); if (r.t >= 1) { this.recentrage = null; this.decalage = null; this.ouverture = null; this.cadrer(); } }
+    // la nuit tombe, le jour se lève
+    if (this.heure !== this.nuitVoulue) { this.heure = calme ? this.nuitVoulue : this.heure < this.nuitVoulue ? Math.min(1, this.heure + dt / 3.6) : Math.max(0, this.heure - dt / 3.6); this.lune = true; }
+    // des nuages passent devant le soleil ; l'eau, le vent et la poussière bougent
+    if (!calme) {
+      commun.temps.value += dt;
+      const t = commun.temps.value, n = 0.5 + 0.5 * Math.sin(t * 0.11 + 1.3) * Math.sin(t * 0.047 + 0.6);
+      this.nuage = 1.02 - 0.34 * doux(0.62, 0.98, n);
+    }
+    this.musee.luminer(this.heure, this.nuage ?? 1);
     const expo = this.expoVoulue(), de = Math.log(expo / commun.expo.value);
     if (Math.abs(de) > 0.003) { commun.expo.value *= Math.exp(de * (1 - Math.exp(-dt * 2.2))); this.salir(); }
-    // la poussière danse dans le rai de soleil : quand on est dans la salle, on redessine doucement
-    if (this.salle === this.plan.soleil.salle && !calme) { commun.temps.value += dt; if ((this.tic = !this.tic)) this.salir(1); }
-    if (this.sale > 0) { this.sale--; this.dessiner(); this.mesurer(brut); } else {
-      this.suite = 0;
-      if (brut > 0.004 && brut < 0.1) this.repos = this.repos ? this.repos * 0.95 + brut * 0.05 : brut;     // la cadence de l'écran, sans rien dessiner
-    }
+    if (!calme) { this.tic = ((this.tic ?? 0) + 1) % (telephone && !bouge ? 2 : 1); if (!this.tic) this.salir(1); }
+    if (this.sale > 0) { this.sale--; this.dessiner(); this.mesurer(brut); } else this.suite = 0;
   }
 
   dessiner() {
     const { renderer, camera, miroir, pose, musee } = this;
+    const v = this.derive;      // la caméra respire à peine pendant l'accueil et la visite guidée
     camera.position.copy(pose.pos);
     camera.rotation.set(pose.tangage, pose.cap, 0);
+    if (v) { const t = commun.temps.value - v.t0; camera.position.x += Math.cos(pose.cap) * v.a * Math.sin(t * 0.23); camera.position.z -= Math.sin(pose.cap) * v.a * Math.sin(t * 0.23); camera.position.y += v.a * 0.25 * Math.sin(t * 0.31); }
     camera.updateMatrixWorld();
+    musee.placerRais(camera.position);
     if (commun.reflets.value) {
-      miroir.position.set(pose.pos.x, -pose.pos.y, pose.pos.z);
+      miroir.position.set(camera.position.x, -camera.position.y, camera.position.z);
       miroir.rotation.order = 'YXZ';
       miroir.rotation.set(-pose.tangage, pose.cap, 0);
       miroir.projectionMatrix.copy(camera.projectionMatrix);
@@ -414,35 +505,37 @@ export class Visite {
       miroir.projectionMatrixInverse.copy(miroir.projectionMatrix).invert();
       miroir.updateMatrixWorld();
       commun.mReflet.value.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(miroir.projectionMatrix).multiply(miroir.matrixWorldInverse);
-      const repere = this.repere.visible;
+      const repere = this.repere.visible, feuilles = musee.feuillage;
       this.repere.visible = false;
       for (const s of musee.sols) s.visible = false;
+      if (feuilles) feuilles.geometry.instanceCount = Math.round(feuilles.userData.feuilles * (this.salle === 'hall' ? 0.6 : 0.2));
       commun.miroir.value = 1; commun.tReflet.value = null;
       renderer.setRenderTarget(this.cible);
-      renderer.setClearAlpha(0);
       renderer.clear();
       renderer.render(musee.scene, miroir);
-      renderer.setClearAlpha(1);
-      renderer.setRenderTarget(null);
       commun.miroir.value = 0; commun.tReflet.value = this.cible.texture;
       for (const s of musee.sols) s.visible = true;
+      if (feuilles) feuilles.geometry.instanceCount = feuilles.userData.feuilles;
       this.repere.visible = repere;
     }
-    renderer.render(musee.scene, camera);
+    this.pellicule.rendre(musee.scene, camera);
   }
 
-  // Trop lent ? Moins de pixels d'abord, puis plus de reflets : la visite reste fluide partout
+  // Trop lent ? Des bords un peu moins lissés, puis moins de pixels, puis plus de halo ni de reflets : fluide partout
   mesurer(duree) {
     this.suite = (this.suite ?? 0) + 1;
-    if (this.suite < 8 || duree > 0.5 || document.hidden) return;
+    if (this.suite < 12 || duree > 0.5 || document.hidden || this.chargement) return;
     this.durees.push(duree);
-    if (this.durees.length < 45) return;
-    const m = this.durees.sort((a, b) => a - b)[22];
+    if (this.durees.length < 50) return;
+    const m = this.durees.sort((a, b) => a - b)[25] / (telephone && !this.enMarche ? 2 : 1);
     this.durees = [];
-    if (m < 1 / 40 || (this.repos && m < this.repos * 1.35)) return;      // c'est l'écran qui va à cette vitesse, pas nous qui sommes lents
-    if (this.finesse > 0.75) this.finesse = Math.max(0.7, this.finesse * (m > 1 / 22 ? 0.72 : 0.85));
+    if (m < 1 / 38) return;
+    const p = this.pellicule;
+    if (p.bords > 2) p.bords = 2;
+    else if (this.finesse > 0.72) this.finesse = Math.max(0.7, this.finesse * (m > 1 / 20 ? 0.72 : 0.85));
+    else if (p.halo) p.halo = false;
+    else if (this.finesse > 0.56) this.finesse = 0.55;
     else if (commun.reflets.value) commun.reflets.value = 0;
-    else if (this.finesse > 0.5) this.finesse = 0.5;
     else return;
     this.dimensionner();
   }

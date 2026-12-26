@@ -4,58 +4,101 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Galerie | Thomas Soleil</title>
-<meta name="description" content="Visite en 3D des projets personnels de Thomas Soleil : une salle par série, des photographies à voir en grand.">
+<meta name="description" content="Visite en 3D des projets personnels de Thomas Soleil : une salle par série, des photographies à voir en grand et à commander en tirage.">
 <meta name="robots" content="noindex, follow">
-<meta name="theme-color" content="#1d1a16">
+<meta name="theme-color" content="#15120f">
 <link rel="icon" type="image/png" sizes="32x32" href="../../images/favicon-32.png">
-<link rel="stylesheet" href="style.css?v=29">
+<link rel="preload" as="font" type="font/woff2" href="../../fonts/CormorantGaramond-normal-latin.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="../../fonts/Montserrat-latin-0.woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=30">
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 <link rel="modulepreload" href="lib/three.module.min.js">
-<link rel="modulepreload" href="musee.js?v=29">
-<link rel="modulepreload" href="visite.js?v=29">
-<link rel="modulepreload" href="interface.js?v=29">
-<link rel="preload" as="image" href="accueil.jpg">
+<link rel="modulepreload" href="musee.js?v=30">
+<link rel="modulepreload" href="pellicule.js?v=30">
+<link rel="modulepreload" href="visite.js?v=30">
+<link rel="modulepreload" href="interface.js?v=30">
+<link rel="modulepreload" href="achat.js?v=30">
+<link rel="preload" as="image" href="accueil.jpg" media="(min-aspect-ratio: 1/1)">
+<link rel="preload" as="image" href="accueil-debout.jpg" media="(max-aspect-ratio: 9999/10000)">
 <script>if (location.protocol !== 'file:') { window.planGalerie = fetch('plan.json', { cache: 'no-cache' }); window.planGalerie.catch(() => {}); }</script>
 </head>
 <body>
-<canvas id="scene" tabindex="0" aria-label="Visite en 3D. Flèches ou ZQSD pour marcher, page suivante et page précédente pour aller de photo en photo, Entrée pour voir en grand."></canvas>
+<canvas id="scene" tabindex="0" aria-label="Visite en 3D. Flèches ou ZQSD pour marcher, page suivante et page précédente pour aller de photo en photo, Entrée pour voir en grand, Échap pour reculer."></canvas>
+<div id="bulle" aria-hidden="true"></div>
 
 <div id="ui" inert>
-  <a class="bouton retour" href="../index.html">← Retour<span class="long"> au site</span></a>
-  <div class="outils">
-    <button type="button" class="bouton" id="guide" aria-pressed="false"><span>Visite guidée</span></button>
-    <button type="button" class="bouton" id="rooms" aria-expanded="false" aria-controls="plan"><span class="long">Plan des salles</span><span class="court">Salles</span></button>
-  </div>
+  <header>
+    <button type="button" id="retour"><i aria-hidden="true">←</i><span id="retour-texte">Retour au site</span></button>
+    <div class="outils">
+      <button type="button" id="guide" aria-pressed="false"><span>Visite guidée</span></button>
+      <button type="button" id="rooms" aria-expanded="false" aria-controls="plan"><span>Plan</span></button>
+      <button type="button" id="heure" aria-pressed="false" aria-label="Voir la galerie de nuit" title="Voir la galerie de nuit"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="lune"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/></g><g class="soleil"><circle cx="12" cy="12" r="4"/><path d="M12 3v2.4M12 18.6V21M3 12h2.4M18.6 12H21M5.6 5.6l1.7 1.7M16.7 16.7l1.7 1.7M5.6 18.4l1.7-1.7M16.7 7.3l1.7-1.7"/></g></svg><span class="mot">Nuit</span></button>
+      <button type="button" id="son" aria-pressed="false" aria-label="Écouter la galerie" title="Écouter la galerie"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.4L12 18.5v-13L7.4 9.5Z"/><g class="ondes"><path d="M15.2 9.2a4 4 0 0 1 0 5.6M17.8 6.8a7.4 7.4 0 0 1 0 10.4"/></g><path class="muet" d="m15.5 9.8 4.4 4.4m0-4.4-4.4 4.4"/></svg><span class="mot">Son</span></button>
+    </div>
+  </header>
+
   <section id="plan" aria-label="Plan de la galerie" hidden>
-    <svg id="carte" viewBox="-186 -146 372 240" aria-hidden="true"></svg>
-    <ul id="salles"></ul>
-    <button type="button" id="plan-fermer">Fermer</button>
+    <div id="carte"><svg viewBox="-256 -196 512 372" aria-hidden="true"></svg></div>
+    <p><a href="../index.html">Quitter la galerie</a><button type="button" id="plan-guide">Visite guidée</button><button type="button" id="plan-fermer">Fermer<span class="mot"> le plan</span></button></p>
   </section>
-  <div id="titre" aria-hidden="true"></div>
-  <p id="hint"></p>
-  <section id="cartel" aria-label="Photo devant vous" inert>
-    <div><h2 id="cartel-serie"></h2><p id="cartel-texte"></p><p class="cache" id="cartel-description"></p></div>
-    <a id="cartel-album" hidden>Toute la série</a>
-    <button type="button" id="cartel-salle">Voir la salle</button>
-    <button type="button" id="cartel-voir">Voir en grand</button>
+
+  <p id="hint" class="gone"></p>
+
+  <section id="cartel" aria-label="Devant vous">
+    <div class="legende">
+      <h2 id="cartel-titre"></h2>
+      <p id="cartel-texte"></p>
+      <p id="cartel-description" class="cache"></p>
+      <a id="cartel-album" hidden>Toute la série</a>
+    </div>
+    <div class="actions">
+      <button type="button" id="acheter" class="plein" hidden>Acheter<span> un tirage</span></button>
+      <button type="button" id="voir">Voir en grand</button>
+      <button type="button" id="prev" class="pas" aria-label="Photo précédente">←</button>
+      <button type="button" id="next" class="pas" aria-label="Photo suivante">→</button>
+    </div>
   </section>
-  <button type="button" id="commencer">Voir les photos une par une</button>
-  <nav class="pas" aria-label="Photo par photo">
-    <button type="button" id="prev" aria-label="Photo précédente">←<span class="long"> Photo</span></button>
-    <button type="button" id="lieu" title="Choisir une salle"><strong id="room-title">Hall</strong><span id="numero"></span></button>
-    <button type="button" id="next" aria-label="Photo suivante"><span class="long">Photo </span>→</button>
-  </nav>
   <p class="cache" id="annonce" aria-live="polite"></p>
 </div>
 
+<section id="achat" hidden aria-labelledby="achat-titre">
+  <form id="achat-form" novalidate>
+    <header><h2 id="achat-titre"></h2><p id="achat-sous"></p></header>
+    <div id="achat-choix">
+      <div id="achat-photos" role="group" aria-label="Essayer une autre photo"></div>
+      <fieldset id="achat-formats"><legend>Format du tirage</legend><div></div><p id="achat-echelle">À l’échelle sur le mur : le canapé mesure 2,30 m de large.<span id="achat-marge" hidden> La photo est imprimée entière, avec une marge blanche.</span></p></fieldset>
+      <fieldset id="achat-finitions"><legend>Cadre</legend><div></div></fieldset>
+      <p id="achat-prix"></p>
+      <p id="achat-suivi">Je vous réponds par email avec le prix et le délai.</p>
+      <a id="achat-payer" class="plein" target="_blank" rel="noopener" hidden>Payer en ligne</a>
+      <button type="button" id="achat-suite" class="plein">Demander ce tirage</button>
+      <button type="button" id="achat-fermer" class="simple">Revenir à la photo</button>
+    </div>
+    <div id="achat-coordonnees" hidden>
+      <p id="achat-resume"></p>
+      <label for="achat-nom">Votre nom</label><input id="achat-nom" name="nom" type="text" autocomplete="name" maxlength="120" required aria-describedby="achat-nom-manque"><p class="manque" id="achat-nom-manque" role="alert"></p>
+      <label for="achat-email">Votre email</label><input id="achat-email" name="email" type="email" autocomplete="email" maxlength="254" required aria-describedby="achat-email-manque"><p class="manque" id="achat-email-manque" role="alert"></p>
+      <label for="achat-message">Un mot, si vous voulez</label><textarea id="achat-message" name="precisions" rows="3" maxlength="4000" placeholder="Ville de livraison, délai, question…"></textarea>
+      <div class="piege" aria-hidden="true"><label for="achat-site">Laisser ce champ vide</label><input id="achat-site" name="_gotcha" type="text" tabindex="-1" autocomplete="off"></div>
+      <p id="achat-etat" role="status" aria-live="polite" tabindex="-1"></p>
+      <button type="submit" class="plein" id="achat-envoyer">Envoyer ma demande</button>
+      <button type="button" id="achat-modifier" class="simple">Changer la taille ou le cadre</button>
+      <p class="note">Vos coordonnées servent seulement à vous répondre. <a href="../../mentions.html#confidentialite" target="_blank" rel="noopener">Confidentialité</a></p>
+    </div>
+    <div id="achat-merci" hidden><p>Demande bien reçue, merci.</p><p id="achat-recu"></p><p>Je vous réponds par email avec le prix et le délai.</p><button type="button" class="plein" id="achat-continuer">Continuer la visite</button></div>
+  </form>
+</section>
+
+<div id="cotes" aria-hidden="true" hidden><p class="large"><span></span></p><p class="haut"><span></span></p></div>
 <div id="fondu"></div>
 
 <div id="viewer" hidden role="dialog" aria-modal="true" aria-label="Photographie en grand">
   <figure><img id="viewer-img" alt="" draggable="false"></figure>
+  <p id="viewer-aide" class="gone"></p>
   <footer>
-    <div><h2 id="viewer-title"></h2><span id="viewer-numero"></span></div>
-    <p id="viewer-texte"></p>
-    <a id="viewer-album" hidden>Toute la série</a>
+    <div><h2 id="viewer-title"></h2><p id="viewer-texte"></p></div>
+    <p id="viewer-numero"></p>
+    <div class="actions"><a id="viewer-album" hidden>Toute la série</a><button type="button" id="viewer-acheter" class="plein">Acheter un tirage</button></div>
   </footer>
   <button type="button" class="rond" id="viewer-prev" aria-label="Photo précédente">←</button>
   <button type="button" class="rond" id="viewer-next" aria-label="Photo suivante">→</button>
@@ -63,19 +106,24 @@
 </div>
 
 <div id="loading">
-  <h1>Thomas Soleil</h1>
-  <p id="loading-text">Galerie de projets personnels, une salle par série.</p>
-  <i><b id="progress"></b></i><small id="pourcent" aria-hidden="true"></small>
-  <ul id="secours" hidden>
-    <li><a href="../../albums/argentique_toulouse.html">Toulouse</a></li>
-    <li><a href="../../albums/Argentique.html">Couvent</a></li>
-    <li><a href="../../albums/montagne.html">Échappées en montagne</a></li>
-    <li><a href="../../albums/la_garde.html">La Garde</a></li>
-    <li><a href="../../albums/messe.html">Messe</a></li>
-    <li><a href="../index.html">Tous les projets perso</a></li>
-  </ul>
+  <picture><source media="(max-aspect-ratio: 9999/10000)" srcset="accueil-debout.jpg"><img src="accueil.jpg" alt=""></picture>
+  <div>
+    <h1>Thomas Soleil</h1>
+    <p id="loading-text">Galerie de projets personnels, une salle par série.</p>
+    <i id="barre"><b id="progress"></b></i>
+    <p id="seuil" hidden><button type="button" class="plein" id="entrer">Entrer</button><button type="button" id="guider">Visite guidée</button></p>
+    <p id="mode" hidden></p>
+    <ul id="secours" hidden>
+      <li><a href="../../albums/argentique_toulouse.html">Toulouse</a></li>
+      <li><a href="../../albums/Argentique.html">Couvent</a></li>
+      <li><a href="../../albums/montagne.html">Échappées en montagne</a></li>
+      <li><a href="../../albums/la_garde.html">La Garde</a></li>
+      <li><a href="../../albums/messe.html">Messe</a></li>
+      <li><a href="../index.html">Tous les projets perso</a></li>
+    </ul>
+  </div>
 </div>
-<noscript><style>#loading i{display:none}#secours{display:flex!important}</style></noscript>
+<noscript><style>#barre{display:none!important}#secours{display:flex!important}</style></noscript>
 <script>
 // Ouverte par un double-clic (adresse « file:// »), la page ne peut pas charger la 3D : on le dit au lieu de rester bloqué.
 if (location.protocol === 'file:') {
@@ -83,6 +131,6 @@ if (location.protocol === 'file:') {
   document.getElementById('loading-text').innerHTML = 'La galerie ne s’ouvre pas en double-cliquant sur le fichier. Lancez apercu.bat, puis <a href="http://localhost:8765/regards/galerie/index.html">ouvrez la galerie ici</a>.';
 }
 </script>
-<script type="module" src="galerie.js?v=29"></script>
+<script type="module" src="galerie.js?v=30"></script>
 </body>
 </html>

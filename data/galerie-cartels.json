@@ -1,5 +1,5 @@
 {
- "_aide": "Ce que dit le cartel de chaque photo dans la visite en 3D : titre, lieu, date (tout est facultatif). « salles » vaut pour toutes les photos d’une salle ; « photos » précise une photo. Ensuite : python scripts/galerie.py --sans-lumiere",
+ "_aide": "Ce que dit le cartel de chaque photo dans la visite en 3D : titre, lieu, date (tout est facultatif). « salles » vaut pour toutes les photos d’une salle ; « photos » précise une photo. Les titres sont des propositions : on peut les changer librement. Ensuite : python scripts/galerie.py --sans-lumiere",
  "salles": {
   "hall": {},
   "toulouse": {
@@ -17,40 +17,190 @@
   "montagne": {}
  },
  "photos": {
-  "messe_2026_03_JeudidiSaint-32": {
-   "titre": "Jeudi saint",
-   "date": "2026"
+  "vrac_vrac-2": {
+   "titre": "Statue et lustre"
   },
-  "messe_2026_03_VendrediSaint-31": {
-   "titre": "Vendredi saint",
-   "date": "2026"
+  "vrac_vrac-14": {
+   "titre": "Statue à l’enfant"
   },
-  "messe_2026_03_VendrediSaint-34": {
-   "titre": "Vendredi saint",
-   "date": "2026"
+  "vrac_vrac-3": {
+   "titre": "Notre-Dame de Paris"
   },
-  "messe_2026_08_MesseDeRentr-e-5232-1290e039": {
-   "titre": "Messe de rentrée",
-   "date": "2026"
+  "vrac_chartres-12": {
+   "titre": "Le drapeau"
   },
-  "messe_2026_08_MesseDeRentr-e-5203-240bbafd": {
-   "titre": "Messe de rentrée",
-   "date": "2026"
+  "vrac_vrac-1": {
+   "titre": "L’horizon"
+  },
+  "vrac_vrac-8": {
+   "titre": "Nuit étoilée"
+  },
+  "argentique_argentique_toulouse_argentiqueNB-9": {
+   "titre": "Le dôme de La Grave"
+  },
+  "argentique_argentique_toulouse_argentiqueNB-10": {
+   "titre": "Le sillage"
+  },
+  "argentique_argentique_toulouse_argentiqueNB-11": {
+   "titre": "Le clocher dans les feuilles"
+  },
+  "argentique_argentique_toulouse_argentiqueNB-23": {
+   "titre": "La grande roue"
+  },
+  "argentique_argentique_toulouse_argentiqueNB-22": {
+   "titre": "Deux chiens"
+  },
+  "argentique_argentique_couvent_argentiqueNB-15": {
+   "titre": "Les trois fenêtres"
+  },
+  "argentique_argentique_couvent_argentiqueNB-6": {
+   "titre": "La passerelle"
+  },
+  "argentique_argentique_couvent_argentiqueNB-4": {
+   "titre": "Près de la barrière"
+  },
+  "argentique_argentique_couvent_argentiqueNB-7": {
+   "titre": "Dans le pré"
+  },
+  "argentique_argentique_couvent_argentiqueNB-8": {
+   "titre": "L’autel aux bougies"
+  },
+  "argentique_argentique_couvent_argentiqueNB-13": {
+   "titre": "Portrait à la hache"
+  },
+  "argentique_argentique_couvent_argentiqueNB-5": {
+   "titre": "La statue et l’arbre"
+  },
+  "argentique_argentique_couvent_argentiqueNB-14": {
+   "titre": "Portrait au mur de pierre"
+  },
+  "argentique_argentique_couvent_argentiqueNB-17": {
+   "titre": "L’escalier de bois"
+  },
+  "argentique_argentique_couvent_argentiqueNB-16": {
+   "titre": "Portrait en chemise claire"
+  },
+  "la_garde_2026_02_LaGarde-29": {
+   "titre": "Sous un trait de lumière"
+  },
+  "la_garde_2026_02_LaGarde-10": {
+   "titre": "De profil"
+  },
+  "la_garde_2026_02_LaGarde-9": {
+   "titre": "À genoux"
+  },
+  "la_garde_2026_02_LaGarde-15": {
+   "titre": "La lecture"
+  },
+  "la_garde_2026_02_LaGarde-21": {
+   "titre": "À l’autel"
+  },
+  "la_garde_2026_02_LaGarde-25": {
+   "titre": "Le rayon"
+  },
+  "la_garde_2026_02_LaGarde-32": {
+   "titre": "Le monastère"
+  },
+  "la_garde_2026_02_LaGarde-14": {
+   "titre": "Le moine au livre"
+  },
+  "la_garde_2026_02_LaGarde-7": {
+   "titre": "La Vierge à la robe bleue"
+  },
+  "la_garde_2026_02_LaGarde-16": {
+   "titre": "L’office"
+  },
+  "la_garde_2026_02_LaGarde-121": {
+   "titre": "Le clocher aux deux cloches"
+  },
+  "la_garde_2026_02_LaGarde-12": {
+   "titre": "En habit blanc"
+  },
+  "montagne_Montagne-59": {
+   "titre": "Le lac et les pentes dorées"
+  },
+  "montagne_Montagne-46": {
+   "titre": "La lumière sur les crêtes"
+  },
+  "montagne_Montagne-64": {
+   "titre": "Le mouton"
+  },
+  "montagne_Montagne-38": {
+   "titre": "Dans le pierrier"
+  },
+  "montagne_Montagne-18": {
+   "titre": "Silhouettes"
+  },
+  "montagne_Montagne-54": {
+   "titre": "La coupole"
+  },
+  "montagne_Montagne-49": {
+   "titre": "Le lac en plongée"
+  },
+  "montagne_Montagne-57": {
+   "titre": "Le lac turquoise"
+  },
+  "montagne_Montagne-44": {
+   "titre": "La piste"
+  },
+  "montagne_Montagne-24": {
+   "titre": "Vers la crête"
+  },
+  "montagne_Montagne-5": {
+   "titre": "Au pied de la pente"
+  },
+  "montagne_Montagne-62": {
+   "titre": "Deux moutons"
+  },
+  "montagne_Montagne-37": {
+   "titre": "La pause"
   },
   "messe_2026_08_Rentr-eScoute-5511-b37d43af": {
-   "titre": "Rentrée scoute",
+   "titre": "La chasuble verte",
+   "lieu": "Rentrée scoute",
    "date": "2026"
   },
   "messe_2026_08_Rentr-eScoute-5489-524fd3bf": {
-   "titre": "Rentrée scoute",
+   "titre": "Devant l’autel fleuri",
+   "lieu": "Rentrée scoute",
+   "date": "2026"
+  },
+  "messe_2026_08_MesseDeRentr-e-5232-1290e039": {
+   "titre": "L’encens",
+   "lieu": "Messe de rentrée",
+   "date": "2026"
+  },
+  "messe_IMG_8463": {
+   "titre": "L’hostie"
+  },
+  "messe_2026_08_MesseDeRentr-e-5203-240bbafd": {
+   "titre": "Le calice",
+   "lieu": "Messe de rentrée",
    "date": "2026"
   },
   "messe_2026_08_Rentr-eScoute-5582-ee59a3d6": {
-   "titre": "Rentrée scoute",
+   "titre": "Dans la lumière",
+   "lieu": "Rentrée scoute",
    "date": "2026"
   },
   "messe_2026_08_Rentr-eScoute-5546-651d81e1": {
-   "titre": "Rentrée scoute",
+   "titre": "Le rayon et la statue",
+   "lieu": "Rentrée scoute",
+   "date": "2026"
+  },
+  "messe_2026_03_JeudidiSaint-32": {
+   "titre": "Devant l’autel",
+   "lieu": "Jeudi saint",
+   "date": "2026"
+  },
+  "messe_2026_03_VendrediSaint-31": {
+   "titre": "Le reliquaire",
+   "lieu": "Vendredi saint",
+   "date": "2026"
+  },
+  "messe_2026_03_VendrediSaint-34": {
+   "titre": "Le crucifix",
+   "lieu": "Vendredi saint",
    "date": "2026"
   }
  }

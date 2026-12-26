@@ -1,0 +1,37 @@
+{
+ "_aide": "L’achat d’un tirage dans la visite en 3D. « formats » : les tailles standard du papier en tirage fine art, en centimètres (petit côté, grand côté) ; chaque photo propose celles qui ont ses proportions (2:3, 3:4, 4:5 ou carré), et une photo aux proportions particulières est imprimée entière, avec une marge blanche. « prix » en euros, ou null pour « sur devis » ; « paiement » : l’adresse d’une page de paiement (Stripe, PayPal…), ou null pour une simple demande par le formulaire. « finitions » : « supplement » en euros, ou null. « grand_maximum » : pour une photo dont le fichier d’origine est trop petit, son plus grand côté en centimètres, par exemple \"montagne_Montagne-59\": 60. « pas_en_vente » : photos sans bouton d’achat, par exemple \"montagne_Montagne-59\". « en_vente » : false retire tous les boutons d’achat. Ensuite : python scripts/galerie.py --sans-lumiere",
+ "en_vente": true,
+ "formats": [
+  {"taille": [20, 30], "prix": null, "paiement": null},
+  {"taille": [30, 45], "prix": null, "paiement": null},
+  {"taille": [40, 60], "prix": null, "paiement": null},
+  {"taille": [50, 75], "prix": null, "paiement": null},
+  {"taille": [60, 90], "prix": null, "paiement": null},
+  {"taille": [80, 120], "prix": null, "paiement": null},
+  {"taille": [24, 32], "prix": null, "paiement": null},
+  {"taille": [30, 40], "prix": null, "paiement": null},
+  {"taille": [45, 60], "prix": null, "paiement": null},
+  {"taille": [60, 80], "prix": null, "paiement": null},
+  {"taille": [75, 100], "prix": null, "paiement": null},
+  {"taille": [90, 120], "prix": null, "paiement": null},
+  {"taille": [20, 25], "prix": null, "paiement": null},
+  {"taille": [24, 30], "prix": null, "paiement": null},
+  {"taille": [40, 50], "prix": null, "paiement": null},
+  {"taille": [60, 75], "prix": null, "paiement": null},
+  {"taille": [80, 100], "prix": null, "paiement": null},
+  {"taille": [20, 20], "prix": null, "paiement": null},
+  {"taille": [30, 30], "prix": null, "paiement": null},
+  {"taille": [40, 40], "prix": null, "paiement": null},
+  {"taille": [50, 50], "prix": null, "paiement": null},
+  {"taille": [60, 60], "prix": null, "paiement": null},
+  {"taille": [80, 80], "prix": null, "paiement": null}
+ ],
+ "finitions": [
+  {"id": "seul", "nom": "Sans cadre", "supplement": null},
+  {"id": "noir", "nom": "Cadre noir", "supplement": null},
+  {"id": "chene", "nom": "Cadre chêne", "supplement": null},
+  {"id": "blanc", "nom": "Cadre blanc", "supplement": null}
+ ],
+ "grand_maximum": {},
+ "pas_en_vente": []
+}
