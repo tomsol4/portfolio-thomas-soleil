@@ -5,6 +5,7 @@ import * as THREE from 'three';
 
 const IMG = '../../images/optimized/';
 export const telephone = matchMedia('(max-width: 800px), (pointer: coarse) and (max-height: 500px)').matches;
+export const doigt = matchMedia('(pointer: coarse)').matches;      // un écran que l'on touche ; une fenêtre étroite sur un ordinateur, elle, a une souris
 const V3 = (...a) => new THREE.Vector3(...a), V4 = (...a) => new THREE.Vector4(...a);
 const HAUT = V3(0, 1, 0);
 const melange = (a, b, t) => a + (b - a) * t;
@@ -323,7 +324,7 @@ uniform sampler2D tPhoto, tApercu;
 uniform vec4 part;              // la place de cette photo sur la planche des aperçus
 uniform vec2 demi, demiPhoto;   // demi-tailles : intérieur du cadre, photo (m)
 uniform vec3 passe;
-uniform float voile, eclat, propre, papier;      // papier : un tirage nu, sans carton ni biseau
+uniform float voile, eclat, propre, papier, nu;      // papier : un tirage en vente, aux bords blancs ; nu : sans cadre ni passe-partout
 void main() {
 	vec2 q = vU, d = abs( q ) - demiPhoto;
 	float bord = max( d.x, d.y ), fw = max( fwidth( q.x ), fwidth( q.y ) );
@@ -332,7 +333,7 @@ void main() {
 	vec3 E = J + A;
 	float biseau = 0.0035;
 	// le biseau du carton : clair en bas, dans l'ombre en haut
-	float dansBiseau = ( 1.0 - papier ) * ( 1.0 - smoothstep( biseau - fw * 0.5, biseau + fw * 0.5, bord ) );
+	float dansBiseau = ( 1.0 - nu ) * ( 1.0 - smoothstep( biseau - fw * 0.5, biseau + fw * 0.5, bord ) );
 	vec3 carton = mix( passe, d.y > d.x && q.y > 0.0 ? passe * 0.62 : passe * 1.12, dansBiseau * clamp( biseau / fw, 0.0, 1.0 ) );
 	// ombre de la baguette sur le carton
 	vec2 r = demi - abs( q );
@@ -344,12 +345,12 @@ void main() {
 	vec2 uv = clamp( vec2( q.x, - q.y ) / ( 2.0 * demiPhoto ) + 0.5, 0.0, 1.0 );
 	vec3 photo = mix( texture2D( tApercu, part.xy + uv * part.zw ).rgb, texture2D( tPhoto, uv ).rgb, voile );
 	photo *= mix( 0.86, 1.0, propre ) * eclat;      // un peu retenue de loin, exacte dès qu'on la regarde
-	photo *= 1.0 - 0.3 * ( 1.0 - papier ) * exp( - max( demiPhoto.y - q.y, 0.0 ) / 0.005 );
+	photo *= 1.0 - 0.3 * ( 1.0 - nu ) * exp( - max( demiPhoto.y - q.y, 0.0 ) / 0.005 );
 	float dedans = 1.0 - smoothstep( - fw * 0.5, fw * 0.5, bord ), calme = autour( vP );
 	if ( miroir > 0.5 ) { sortir( mix( c, photo * 0.8 / expo, dedans ) * calme, vP.y ); return; }
 	c *= expo;
 	c *= mix( 1.0, clamp( 1.25 / max( dot( c, LUMA ), 1e-3 ), 1.0, 3.2 ), propre * 0.85 );      // devant elle, son passe-partout est blanc
-	c = mix( c, passe * ( 1.0 - ombre ), papier );      // la marge d'un tirage est du même blanc que la photo
+	c = mix( c, carton * ( 1.0 - ombre ), papier );      // les bords d'un tirage restent blancs, comme les blancs de la photo
 	gl_FragColor = vec4( serrer( mix( c, photo, dedans ) * calme ), max( dedans, papier ) );
 }`;
 
@@ -970,23 +971,19 @@ export class Musee {
   }
 
   // Le tirage « chez vous » : le papier choisi (largeur, hauteur en cm), à sa vraie taille et dans son cadre, au-dessus du
-  // canapé (achat.js). Une photo qui n'a pas les proportions du papier y est imprimée entière, avec une marge blanche.
+  // canapé (achat.js). Il est au mur tout de suite, avec l'aperçu de la photo ; la photo nette le remplace en arrivant
   async tirer(o, papier, finition) {
     await this.batir('salon');
-    const { tirage } = this.plan, voulu = this.voulu = {}, n = V3(...tirage.normale), droite = HAUT.clone().cross(n), r = o.w / o.h;
-    const [w, h] = papier.map(v => v / 100), marge = this.marge(o, papier), W = marge ? Math.min(w - 2 * marge, (h - 2 * marge) * r) : w, H = marge ? W / r : h, style = { noir: [0.014, 0.012, 0.010], chene: [0.36, 0.215, 0.11], blanc: [0.72, 0.70, 0.66] }[finition];
-    const b = style ? 0.018 : 0, e = style ? 0.034 : 0.012, dx = w / 2, dy = h / 2;
+    const meme = o.photo === this.tiree?.photo, image = meme ? this.tiree.image : { tPhoto: { value: this.vide }, voile: { value: 0 } };
+    const { tirage } = this.plan, n = V3(...tirage.normale), droite = HAUT.clone().cross(n), style = { noir: [0.014, 0.012, 0.010], chene: [0.36, 0.215, 0.11], blanc: [3.4, 3.35, 3.22] }[finition];      // blanc : plus clair que le mur, même à l'ombre
+    const [dx, dy] = papier.map(v => v / 200), [W, H] = this.imprimee(o, papier).map(v => v / 200), b = style ? 0.018 : 0, e = style ? 0.034 : 0.012;
     const c = V3(tirage.centre[0], Math.max(1.46, tirage.bas + dy + b), tirage.centre[2]);
-    // la photo d'abord dans la définition déjà chargée, puis nette
-    const t = o.photo === this.tiree?.photo ? this.tiree.texture : await this.image(`${IMG}${o.photo}-${this.largeurDe(o, telephone ? 960 : 1600)}.webp`);
-    if (voulu !== this.voulu) return;
-    if (this.tiree && this.tiree.texture !== t) this.tiree.texture.dispose();
     const g = new THREE.Group(), carte = this.cartes.salon, [u0, v0, ux, uy, vx, vy] = tirage.carte;
     const geo = this.rectangle(c, n, droite, dx, dy, style ? e - 0.012 : e), uv1 = [];
     for (const [a, k] of [[-dx, -dy], [dx, -dy], [dx, dy], [-dx, dy]]) { const y = c.y + k - tirage.centre[1]; uv1.push(u0 + ux * a + vx * y, v0 + uy * a + vy * y); }
     geo.setAttribute('uv1', new THREE.Float32BufferAttribute(uv1, 2));
-    const mesh = new THREE.Mesh(geo, new THREE.ShaderMaterial({ vertexShader: SOMMETS, fragmentShader: OEUVRE, uniforms: { ...commun, ...carte, tPhoto: { value: t }, tApercu: { value: this.apercus }, part: { value: V4(...o.apercu) },
-      demi: { value: new THREE.Vector2(dx + (style ? 0 : 1), dy + (style ? 0 : 1)) }, demiPhoto: { value: new THREE.Vector2(W / 2, H / 2) }, passe: { value: V3(0.875, 0.86, 0.825) }, voile: { value: 1 }, eclat: { value: 1 }, propre: { value: 1 }, papier: { value: 1 } } }));
+    const mesh = new THREE.Mesh(geo, new THREE.ShaderMaterial({ vertexShader: SOMMETS, fragmentShader: OEUVRE, uniforms: { ...commun, ...carte, tPhoto: image.tPhoto, tApercu: { value: this.apercus }, part: { value: V4(...o.apercu) },
+      demi: { value: new THREE.Vector2(dx + (style ? 0 : 1), dy + (style ? 0 : 1)) }, demiPhoto: { value: new THREE.Vector2(W, H) }, passe: { value: V3(0.875, 0.86, 0.825) }, voile: image.voile, eclat: { value: 1 }, propre: { value: 1 }, papier: { value: 1 }, nu: { value: style ? 0 : 1 } } }));
     mesh.userData = { tirage: true, salle: 'salon' };
     // son ombre sur le mur
     const marges = 0.16, X = dx + b, Y = dy + b, ombre = new THREE.Mesh(this.rectangle(c.clone().setY(c.y - 0.02), n, droite, X + marges, Y + marges, 0.003), new THREE.ShaderMaterial({ ...POSE_SUR, uniforms: { ...commun, demi: { value: new THREE.Vector2(X, Y) } }, vertexShader: SIMPLE,
@@ -995,21 +992,39 @@ export class Musee {
     g.add(ombre, mesh);
     const tas = new Tas(), blanc = [0.7, 0.69, 0.66];
     if (style) tas.cadre(c, n, droite, X, Y, b, e, style, 0, tirage.jour, tirage.lampes);
-    else tas.cadre(c, n, droite, X, Y, 0.0005, e, blanc, 0, tirage.jour, tirage.lampes, 0.0002);      // le chant du tirage
+    else tas.cadre(c, n, droite, X, Y, 0.0005, e - 0.0002, blanc, 0, tirage.jour, tirage.lampes, 0.0002);      // le chant du tirage, à peine derrière sa face : au même endroit, ils se disputeraient le bord
     g.add(tas.mesh(carte));
     g.traverse(q => { q.updateMatrix(); q.matrixAutoUpdate = false; });
     g.updateMatrixWorld(true);
-    if (this.tiree) { this.tiree.g.removeFromParent(); this.tiree.g.traverse(q => { q.geometry?.dispose(); q.material?.dispose(); }); this.cibles.splice(this.cibles.indexOf(this.tiree.mesh), 1); }
+    if (this.tiree) { this.tiree.g.removeFromParent(); this.tiree.g.traverse(q => { q.geometry?.dispose(); q.material?.dispose(); }); this.cibles.splice(this.cibles.indexOf(this.tiree.mesh), 1); if (!meme && this.tiree.image.tPhoto.value !== this.vide) this.tiree.image.tPhoto.value.dispose(); }
     // les coins du papier (haut gauche, haut droit, bas droit), pour en écrire les cotes
     const coins = [[-1, 1], [1, 1], [1, -1]].map(([a, k]) => c.clone().addScaledVector(droite, a * dx).addScaledVector(HAUT, k * dy).addScaledVector(n, e));
-    this.tiree = { g, mesh, texture: t, photo: o.photo, coins, cadre: b };
+    this.tiree = { g, mesh, image, photo: o.photo, papier, coins, cadre: b, epaisseur: e };      // cadre : la baguette, autour du papier ; coins et épaisseur : de sa face avant au mur
     this.cibles.push(mesh);
     this.groupes.salon.add(g);
     this.surChangement();
+    if (!meme) image.nette = this.developper(o, image).catch(() => {});      // sans réseau, l'aperçu reste
+  }
+  // une première photo nette, vite ; puis une plus grande, pour quand on s'approche
+  async developper(o, image) {
+    const charger = async voulue => {
+      const t = await this.image(`${IMG}${o.photo}-${this.largeurDe(o, voulue)}.webp`), avant = image.tPhoto.value;
+      if (this.tiree.image !== image) return t.image.close?.();      // une autre photo est au mur
+      this.renderer.initTexture(t);
+      image.tPhoto.value = t;
+      if (avant === this.vide) this.apparaitre(image.voile); else avant.dispose();
+      this.surChangement();
+    };
+    await charger(telephone ? 480 : 960);
+    charger(telephone ? 960 : 1600).catch(() => {});
   }
 
-  // la marge blanche autour de la photo, en mètres : aucune si le papier a ses proportions
-  marge(o, [w, h]) { return Math.abs(o.w / o.h * h / w - 1) < 0.015 ? 0 : 0.0004 * Math.max(w, h); }
+  // La photo sur son papier (largeur, hauteur en cm) : entière, avec des bords blancs. Les plus étroits font un dixième du
+  // petit côté, 5 cm au plus. Un cadre fait la taille du papier, et son passe-partout recouvre les bords blancs.
+  imprimee(o, [w, h]) {
+    const bord = Math.min(5, Math.min(w, h) / 10), W = Math.min(w - 2 * bord, (h - 2 * bord) * o.w / o.h);
+    return [W, W * o.h / o.w];
+  }
 
   // ---------- Jour et nuit ----------
   // t : 0 le jour, 1 la nuit ; nuage : ce que laisse passer le ciel à cet instant

@@ -1,8 +1,8 @@
-// L'interface : la légende de ce que l'on a devant soi, le plan, la visite guidée, la photo en grand ; les gestes
-// (souris, doigt, clavier) ; et le bouton « retour » du navigateur, qui recule d'un pas : photo, salle, cloître.
-import { calme } from './visite.js?v=30';
-import { telephone } from './musee.js?v=30';
-import { Achat } from './achat.js?v=30';
+// L'interface : la légende de ce que l'on a devant soi, le plan, la photo en grand ; les gestes (souris, doigt, clavier) ;
+// et le bouton « retour » du navigateur, qui recule d'un pas : photo, salle, cloître.
+import { calme } from './visite.js?v=31';
+import { doigt, telephone } from './musee.js?v=31';
+import { Achat } from './achat.js?v=31';
 
 const $ = id => document.getElementById(id);
 const IMG = '../../images/optimized/';
@@ -12,25 +12,26 @@ const rang = e => e.vue ? 3 : e.photo != null ? 2 : e.salle === 'hall' || e.sall
 
 export class Interface {
   constructor(visite) {
-    Object.assign(this, { v: visite, plan: visite.plan, oeuvres: visite.musee.oeuvres, guide: null, ouverte: null, courante: null, quittee: null, pile: [0], etat: { salle: 'hall', photo: null } });
+    Object.assign(this, { v: visite, plan: visite.plan, oeuvres: visite.musee.oeuvres, ouverte: null, courante: null, quittee: null, pile: [0], etat: { salle: 'hall', photo: null } });
     this.achat = new Achat(this);
     this.dessinerPlan();
     visite.surSalle = id => this.salle(id);
     visite.surOeuvre = i => { this.cartel(i); this.eveil?.(); };
     visite.surPose = () => this.point();
-    visite.surArrivee = T => { this.eveil?.(); this.consigne?.(); this.consigne = null; if (this.guide) this.attendre(T.oeuvre != null ? 6500 : 3200); };
-    visite.surMarche = () => { this.arreterGuide(); this.aider(); this.aPied = true; };
+    visite.surArrivee = () => this.eveil?.();
+    visite.surMarche = () => { this.aider(); this.aPied = true; };
     this.boutons(); this.gestes(); this.clavier(); this.loupe();
   }
 
   // ---------- Où l'on est, dans l'adresse et dans l'historique ----------
   lire(hash = location.hash) {      // #garde : une salle ; #garde-3 : sa troisième photo ; #tirage-garde_3 : cette photo, au mur du salon
     const i = this.oeuvres.findIndex(o => o.id === /^#?tirage-([a-z]+_\d+)$/.exec(hash)?.[1]);
-    if (i >= 0) return { salle: this.oeuvres[i].salle, photo: i, achat: this.oeuvres[i].vente.length > 0 };
+    if (i >= 0) return { salle: this.oeuvres[i].salle, photo: i, ...this.oeuvres[i].vente.length && { vue: 'achat' } };
     const [, salle, n] = /^#?([a-z]+)(?:-(\d+))?$/.exec(hash) ?? [];
     return this.plan.salles[salle] ? { salle, photo: this.v.parSalle[salle]?.[n - 1] ?? null } : null;
   }
-  adresse({ salle, photo }) {
+  adresse({ salle, photo, vue }) {
+    if (vue === 'achat') return `#tirage-${this.oeuvres[photo].id}`;
     if (photo != null) return `#${this.oeuvres[photo].salle}-${this.v.parSalle[this.oeuvres[photo].salle].indexOf(photo) + 1}`;
     return rang({ salle }) ? '#' + salle : location.pathname + location.search;
   }
@@ -48,18 +49,20 @@ export class Interface {
     if (plus) p.push(r); else p[p.length - 1] = r;
     history[plus ? 'pushState' : 'replaceState']({ etat: this.etat, pile: [...p] }, '', this.adresse(this.etat));
   }
+  // premier pas dans la galerie ; après une actualisation, l'historique est toujours là
+  partir(etat) { this.pile = history.state?.pile ?? [rang(etat)]; this.pret = true; this.noter(etat); }
   ecouterRetour() {
     addEventListener('popstate', e => {
       if (this.enRetour) { this.enRetour = false; return this.ecrire(); }
       const etat = e.state?.etat ?? this.lire() ?? { salle: 'hall', photo: null }, avant = this.etat;
       this.pile = e.state?.pile ?? [...this.pile, rang(etat)];
       this.etat = etat; this.aPied = false;
-      this.nommerRetour(); this.arreterGuide(); this.fermerPlan();
+      this.nommerRetour(); this.fermerPlan();
       if (etat.vue !== 'grand') this.cacherLoupe();
       if (etat.vue !== 'achat') this.achat.cacher();
       if (etat.vue === 'grand') this.montrerLoupe(etat.photo);
       else if (etat.vue === 'achat') this.achat.montrer(etat.photo);
-      else if (etat.photo != null) { if (this.v.posee !== etat.photo) this.versPhoto(etat.photo); }
+      else if (etat.photo != null) { if (this.v.fige || this.v.posee !== etat.photo) this.versPhoto(etat.photo); }
       else if (avant.photo != null && avant.salle === etat.salle) this.versRecul(avant.photo);
       else this.versSalle(etat.salle);
     });
@@ -70,7 +73,7 @@ export class Interface {
     $('retour-texte').textContent = vue === 'achat' ? 'Revenir à la photo' : photo != null ? this.plan.salles[salle].titre : rang(this.etat) ? 'Cloître' : 'Retour au site';
   }
   reculer() {
-    this.arreterGuide(); this.fermerPlan(); this.aider();
+    this.fermerPlan(); this.aider();
     const { salle, photo, vue } = this.etat;
     if (vue === 'achat') this.achat.fermer();
     else if (photo != null) this.voirSalle();
@@ -108,30 +111,36 @@ export class Interface {
     $('acheter').firstChild.data = devant ? 'Acheter' : 'Choisir';
     $('voir').textContent = devant ? 'Voir en grand' : 'Voir les photos';
     for (const l of $('carte').querySelectorAll('.photo')) l.classList.toggle('ici', +l.dataset.photo === i);
-    if (devant && this.pret && !this.guide && telephone) this.conseillerBalayage();
+    if (devant && this.pret && doigt && telephone) this.conseillerBalayage();
   }
   lien(a, s) { a.hidden = !s.lien; if (s.lien) { a.href = s.lien; a.textContent = 'Toute la série sur le site'; } }
 
   // ---------- Se déplacer (sans rien écrire dans l'historique) ----------
-  fondu(action) {
-    const f = $('fondu');
-    f.classList.add('plein');
+  fondu(action) {      // pendant ce temps, on ne bouge plus ; un nouveau fondu remplace celui qui attendait
+    const f = $('fondu'), minute = setTimeout(async () => {
+      try { await action(); } finally {
+        if (this.minuteFondu === minute) { this.v.fige = false; requestAnimationFrame(() => requestAnimationFrame(() => { if (this.minuteFondu === minute) f.classList.remove('plein'); })); }
+      }
+    }, calme ? 0 : 280);
     clearTimeout(this.minuteFondu);
-    this.minuteFondu = setTimeout(async () => { await action(); requestAnimationFrame(() => requestAnimationFrame(() => f.classList.remove('plein'))); }, calme ? 0 : 280);
+    this.minuteFondu = minute;
+    this.v.fige = true;
+    f.classList.add('plein');
   }
+  get sansMarcher() { return calme || this.v.fige || this.v.salle === 'salon'; }
   versSalle(id) {
     const a = this.v.arrivee(id, this.v.salle);
-    if (calme || this.v.salle === 'salon' || this.v.longueurVers(a.x, a.z) > 19) this.fondu(async () => { await this.v.musee.batir(id).catch(() => {}); this.v.entrer(id, a); if (this.guide) this.attendre(3200); });
-    else this.v.marcher(a.x, a.z, { ...a, seuil: true, lent: this.guide ? 1.25 : 1 });
+    if (this.sansMarcher || this.v.longueurVers(a.x, a.z) > 19) this.fondu(async () => { await this.v.musee.batir(id).catch(() => {}); this.v.entrer(id, a); });
+    else this.v.marcher(a.x, a.z, { ...a, seuil: true });
   }
   versPhoto(i) {
     const p = this.v.devantPhoto(i);
-    if (calme || this.v.salle === 'salon' || this.v.longueurVers(p.x, p.z) > 22) this.fondu(async () => { await this.v.musee.batir(this.oeuvres[i].salle).catch(() => {}); this.v.placer(p); if (this.guide) this.attendre(6500); });
-    else this.v.marcher(p.x, p.z, { ...p, lent: this.guide ? 1.3 : 1 });
+    if (this.sansMarcher || this.v.longueurVers(p.x, p.z) > 22) this.fondu(async () => { await this.v.musee.batir(this.oeuvres[i].salle).catch(() => {}); this.v.placer(p); });
+    else this.v.marcher(p.x, p.z, p);
   }
   versRecul(i) {
     const p = this.v.recul(i);
-    if (calme) this.v.poser(p.x, p.z, p.cap, p.tangage, p.y, true); else this.v.marcher(p.x, p.z, { ...p, seuil: true });
+    if (this.sansMarcher) this.versSalle(this.oeuvres[i].salle); else this.v.marcher(p.x, p.z, { ...p, seuil: true });
   }
   // … et en l'écrivant
   allerSalle(id) { this.fermerPlan(); this.aider(); this.noter({ salle: id, photo: null }); this.versSalle(id); }
@@ -139,7 +148,7 @@ export class Interface {
   voirSalle() {      // reculer jusqu'à la belle vue de la salle
     const i = this.v.posee ?? this.etat.photo ?? this.courante;
     if (i === null || i === undefined) return;
-    this.arreterGuide(); this.aider();
+    this.aider();
     this.noter({ salle: this.oeuvres[i].salle, photo: null });
     if (this.oeuvres[i].salle === this.v.salle) this.versRecul(i); else this.versSalle(this.oeuvres[i].salle);
   }
@@ -150,40 +159,6 @@ export class Interface {
   }
   suivante(sens) { this.aider(); this.allerPhoto(this.voisine(sens)); }
   voirPhotos() { this.aider(); const l = this.v.parSalle[this.v.salle] ?? this.v.parSalle.hall; this.allerPhoto(this.quittee !== null && l.includes(this.quittee) ? this.quittee : l[0]); }
-
-  // ---------- Visite guidée : une salle, ses photos, la salle suivante ----------
-  demarrerGuide() {
-    this.fermerPlan(); this.aider();
-    this.guide = { minute: null };
-    document.body.classList.add('guidee');
-    $('guide').setAttribute('aria-pressed', 'true');
-    $('guide').firstElementChild.textContent = 'Arrêter la visite guidée';
-    this.conseiller(telephone ? 'Environ dix minutes. Touchez l’image pour vous arrêter.' : 'Environ dix minutes. Un clic dans l’image, et vous reprenez la main.', 7000);
-    if (this.courante !== null && !this.v.trajet) this.attendre(1500); else if (!this.v.trajet) this.etape();
-  }
-  etape() {
-    const { ordre } = this.v, ici = this.courante ?? null;
-    if (ici === null) return this.allerPhoto(this.voisine(1));
-    const suite = ordre[(ordre.indexOf(ici) + 1) % ordre.length];
-    if (this.oeuvres[suite].salle === 'hall' && this.oeuvres[ici].salle !== 'hall') return this.finir();
-    if (this.oeuvres[suite].salle !== this.oeuvres[ici].salle) { this.quittee = null; this.allerSalle(this.oeuvres[suite].salle); } else this.allerPhoto(suite);
-  }
-  finir() {      // la visite s'achève dans le cloître, à la nuit tombée, devant les bougies
-    this.arreterGuide();
-    this.quittee = null;
-    this.heure(1);
-    this.allerSalle('hall');
-    this.consigne = () => this.conseiller('La visite s’achève ici, à la nuit tombée.', 9000);
-  }
-  attendre(ms) { clearTimeout(this.guide.minute); this.guide.minute = setTimeout(() => { if (this.guide) this.etape(); }, ms); }
-  arreterGuide() {
-    if (!this.guide) return;
-    clearTimeout(this.guide.minute);
-    this.guide = null;
-    document.body.classList.remove('guidee');
-    $('guide').setAttribute('aria-pressed', 'false');
-    $('guide').firstElementChild.textContent = 'Visite guidée';
-  }
 
   // ---------- Plan ----------
   dessinerPlan() {
@@ -202,7 +177,7 @@ export class Interface {
       Object.assign(b, { type: 'button', textContent: salles[id].titre, className: (salles[id].sombre ? 'sombre' : '') + (salles[id].annexe ? ' petit' : '') + (id === 'hall' ? ' cour' : id === 'porche' ? ' seuil' : '') });
       b.dataset.salle = id;
       Object.assign(b.style, { left: pc(Math.min(...xs) - vx, vw), top: pc(Math.min(...zs) - vy, vh), width: pc(Math.max(...xs) - Math.min(...xs), vw), height: pc(Math.max(...zs) - Math.min(...zs), vh) });
-      b.onclick = () => { this.arreterGuide(); if (id === 'salon') { this.fermerPlan(); this.achat.ouvrir(this.achat.parDefaut()); } else this.allerSalle(id); this.v.canvas.focus({ preventScroll: true }); };
+      b.onclick = () => { if (id === 'salon') { this.fermerPlan(); this.achat.ouvrir(this.achat.parDefaut()); } else this.allerSalle(id); this.v.canvas.focus({ preventScroll: true }); };
       $('carte').append(b);
     }
   }
@@ -226,7 +201,7 @@ export class Interface {
     this.balayage = true;
     this.conseiller('Balayez pour changer de photo, touchez-la pour l’agrandir', 7000);
   }
-  aider() { this.consigne = null; $('hint').classList.add('gone'); }
+  aider() { $('hint').classList.add('gone'); }
 
   // l'écran se vide quand on ne touche plus à rien : il ne reste que la galerie. Le compte repart en arrivant devant une
   // photo, pour laisser lire son titre, et attend qu'une consigne affichée ait fini son temps
@@ -238,7 +213,7 @@ export class Interface {
       clearTimeout(this.sommeil);
       this.sommeil = setTimeout(() => {
         if (!$('hint').classList.contains('gone')) this.eveil();
-        else if (!ui.querySelector(':focus-visible') && $('plan').hidden && !this.guide) ui.classList.add('repos');
+        else if (!ui.querySelector(':focus-visible') && $('plan').hidden) ui.classList.add('repos');
       }, 6000);
     };
     for (const e of ['pointermove', 'pointerdown', 'keydown', 'wheel']) addEventListener(e, this.eveil, { passive: true });
@@ -246,16 +221,13 @@ export class Interface {
   }
 
   boutons() {
-    const agir = (id, f) => { $(id).onclick = () => { this.arreterGuide(); f(); }; };
-    for (const [id, sens] of [['prev', -1], ['next', 1]]) $(id).onclick = () => {      // pendant la visite guidée, elle continue de là
-      if (this.guide) { clearTimeout(this.guide.minute); this.aider(); this.allerPhoto(this.voisine(sens)); } else this.suivante(sens);
-    };
-    agir('voir', () => this.courante !== null ? this.ouvrir(this.courante) : this.voirPhotos());
-    agir('acheter', () => this.achat.ouvrir(this.courante ?? this.achat.parDefaut()));
+    $('prev').onclick = () => this.suivante(-1);
+    $('next').onclick = () => this.suivante(1);
+    $('voir').onclick = () => this.courante !== null ? this.ouvrir(this.courante) : this.voirPhotos();
+    $('acheter').onclick = () => this.achat.ouvrir(this.courante ?? this.achat.parDefaut());
     $('retour').onclick = () => this.reculer();
     $('rooms').onclick = () => $('plan').hidden ? this.ouvrirPlan() : this.fermerPlan();
     $('plan-fermer').onclick = () => { this.fermerPlan(); $('rooms').focus(); };
-    $('guide').onclick = $('plan-guide').onclick = () => this.guide ? this.arreterGuide() : this.demarrerGuide();
     $('heure').onclick = () => this.heure(this.v.nuitVoulue ? 0 : 1);
     addEventListener('contextmenu', e => { if (e.target.closest('canvas, #viewer')) e.preventDefault(); });
     addEventListener('dragstart', e => e.preventDefault());
@@ -284,9 +256,9 @@ export class Interface {
     const c = this.v.canvas, doigts = new Map();
     let prise = null, survol = 0, ecart = 0;
     const distance = () => { const [a, b] = [...doigts.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); };
-    const sensible = () => (this.v.camera.fov * Math.PI / 180) / innerHeight * (telephone ? 1.25 : 1.1);
+    const sensible = () => (this.v.camera.fov * Math.PI / 180) / innerHeight * (telephone ? 1.25 : 1.1), tour = () => 1.6 / Math.min(innerWidth, 900);      // tour : autour d'un tirage
     c.addEventListener('pointerdown', e => {
-      if (e.button > 0) return;
+      if (e.button > 0 || this.v.fige) return;
       try { c.setPointerCapture(e.pointerId); } catch { /* doigt déjà levé */ }
       doigts.set(e.pointerId, [e.clientX, e.clientY]);
       this.bulle(null);
@@ -294,13 +266,12 @@ export class Interface {
         posee: e.pointerType !== 'mouse' && this.v.posee !== null } : null;      // au doigt, devant une photo : balayer change de photo
       if (doigts.size === 2) { ecart = distance(); this.v.pencher(0); }
       if (!$('plan').hidden) { this.fermerPlan(); if (prise) prise.perdu = true; }
-      if (this.guide) { this.arreterGuide(); if (prise) prise.perdu = true; }
     });
     c.addEventListener('pointermove', e => {
       if (!doigts.has(e.pointerId)) {        // souris qui survole : repère au sol, main sur les photos, nom des salles
         if (e.pointerType === 'mouse' && performance.now() - survol > 30) {
           survol = performance.now();
-          const q = this.v.trajet || this.guide ? null : this.v.viser(e.clientX, e.clientY);
+          const q = this.v.trajet ? null : this.v.viser(e.clientX, e.clientY);
           c.classList.toggle('pointe', !!q && q.genre !== 'sol');
           this.v.montrerRepere(q?.genre === 'sol' ? q : null);
           this.bulle(q, e.clientX, e.clientY);
@@ -308,6 +279,7 @@ export class Interface {
         return;
       }
       doigts.set(e.pointerId, [e.clientX, e.clientY]);
+      if (doigts.size === 2 && this.achat.ouvert) { const d = distance(); this.v.approcher(ecart / d); ecart = d; return; }
       if (doigts.size === 2 && this.ouverte === null && this.courante !== null && distance() > ecart * 1.15 + 10) { doigts.clear(); return this.ouvrir(this.courante); }      // écarter deux doigts agrandit la photo
       if (!prise || prise.perdu) return;
       if (!prise.glisse && Math.hypot(e.clientX - prise.x0, e.clientY - prise.y0) > (e.pointerType === 'mouse' ? 4 : 12)) {
@@ -316,7 +288,8 @@ export class Interface {
       }
       if (!prise.glisse) return;
       const s = sensible(), t = performance.now(), dx = e.clientX - prise.x;
-      if (prise.posee) this.v.pencher((e.clientX - prise.x0) * s * 0.7);
+      if (this.achat.ouvert) this.v.tourner(-dx * tour());
+      else if (prise.posee) this.v.pencher((e.clientX - prise.x0) * s * 0.7);
       else this.v.regarder(dx * s * (telephone ? 1.3 : 1), (e.clientY - prise.y) * s * (telephone ? 0.7 : 1));
       prise.vx = prise.vx * 0.4 + dx / Math.max(4, t - prise.tx) * 0.6; prise.tx = t;
       prise.x = e.clientX; prise.y = e.clientY;
@@ -330,7 +303,7 @@ export class Interface {
       const doigt = e.pointerType !== 'mouse';
       if (p.glisse) {
         const dx = e.clientX - p.x0, dy = e.clientY - p.y0;
-        if (p.posee) {
+        if (this.achat.ouvert) { if (performance.now() - p.tx < 60) this.v.tourner(Math.max(-0.5, Math.min(0.5, -p.vx * tour() * 130)), 6); } else if (p.posee) {
           if (e.type === 'pointerup' && Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy)) this.suivante(dx < 0 ? 1 : -1); else this.v.pencher(0);
         } else {      // le regard finit sur son élan ; au doigt, il se remet droit s'il ne visait ni le plafond ni le sol
           const elan = performance.now() - p.tx < 60 ? Math.max(-0.9, Math.min(0.9, p.vx * sensible() * (telephone ? 200 : 110))) : 0, t = this.v.vise.tangage;
@@ -339,11 +312,12 @@ export class Interface {
         return;
       }
       if (e.type !== 'pointerup' || performance.now() - p.t > (doigt ? 900 : 600)) return;
-      const q = doigt ? this.v.viserDoigt(e.clientX, e.clientY) : this.v.viser(e.clientX, e.clientY);
+      const q = doigt && !this.achat.ouvert ? this.v.viserDoigt(e.clientX, e.clientY) : this.v.viser(e.clientX, e.clientY);
       if (p.posee && (!q || q.genre === 'sol')) return this.voirSalle();      // toucher à côté de la photo : on recule
       if (!q) return;
       this.aider(); this.v.montrerRepere(null);
-      if (q.genre === 'oeuvre') { if (q.index === this.v.posee) this.ouvrir(q.index); else this.allerPhoto(q.index); }
+      if (this.achat.ouvert) { if (q.genre === 'tirage') this.achat.approcher(); else if (q.genre === 'sol') this.v.rejoindre(q.x, q.z); }
+      else if (q.genre === 'oeuvre') { if (q.index === this.v.posee) this.ouvrir(q.index); else this.allerPhoto(q.index); }
       else if (q.genre === 'tirage') this.achat.ouvrir(this.achat.index ?? this.achat.parDefaut());
       else if (q.genre === 'salle') { if (q.id === 'salon') this.achat.ouvrir(this.achat.parDefaut()); else this.allerSalle(q.id); }
       else if (q.genre === 'eau') this.toucherEau(q);
@@ -354,8 +328,10 @@ export class Interface {
     c.addEventListener('pointerleave', () => { this.v.montrerRepere(null); this.bulle(null); });
     c.addEventListener('wheel', e => {
       e.preventDefault();
+      if (this.v.fige) return;
+      if (this.achat.ouvert) return this.v.approcher(Math.exp(Math.max(-1, Math.min(1, e.deltaY * (e.deltaMode ? 0.05 : e.ctrlKey ? 0.01 : 0.0015)))));
       if (e.ctrlKey) return;
-      this.arreterGuide(); this.aider();
+      this.aider();
       this.v.envie.molette = Math.max(-4.5, Math.min(4.5, this.v.envie.molette - e.deltaY * (e.deltaMode ? 0.5 : 0.014)));
     }, { passive: false });
   }
@@ -367,19 +343,22 @@ export class Interface {
     const suivre = () => Object.assign(this.v.envie, { avant: a('KeyW', 'ArrowUp') - a('KeyS', 'ArrowDown'), cote: a('KeyD') - a('KeyA'), tour: a('ArrowRight') - a('ArrowLeft'), vite: !!a('ShiftLeft', 'ShiftRight') });
     addEventListener('keydown', e => {
       if (e.ctrlKey || e.metaKey || e.altKey || !this.pret) return;
-      if (this.achat.ouvert) { if (e.code === 'Escape') this.achat.fermer(); return; }
+      if (this.achat.ouvert) {      // dans le panneau, les flèches changent le choix ; ailleurs, elles tournent autour du tirage
+        if (e.code === 'Escape') return this.achat.fermer();
+        if (!/^(Key[WASD]|Arrow\w+)$/.test(e.code) || e.target.closest?.('form')) return;
+      }
       if (this.ouverte !== null) {
         if (e.code === 'Escape') this.fermer();
         else if (e.code === 'ArrowLeft') this.glisser(-1);
         else if (e.code === 'ArrowRight') this.glisser(1);
         return;
       }
-      if (e.code === 'Escape') { if (this.guide) this.arreterGuide(); else if (!$('plan').hidden) { this.fermerPlan(); $('rooms').focus(); } else if (rang(this.etat)) this.reculer(); return; }
+      if (e.code === 'Escape') { if (!$('plan').hidden) { this.fermerPlan(); $('rooms').focus(); } else if (rang(this.etat)) this.reculer(); return; }
       if (/^(Key[WASD]|Arrow\w+|Shift\w+)$/.test(e.code)) {
         if (e.code.startsWith('Arrow')) e.preventDefault();
         touches.add(e.code); suivre();
-        if (!e.code.startsWith('Shift')) { this.aider(); this.arreterGuide(); }
-      } else if (e.code === 'PageDown' || e.code === 'PageUp') { e.preventDefault(); this.arreterGuide(); this.suivante(e.code === 'PageDown' ? 1 : -1); }
+        if (!e.code.startsWith('Shift')) this.aider();
+      } else if (e.code === 'PageDown' || e.code === 'PageUp') { e.preventDefault(); this.suivante(e.code === 'PageDown' ? 1 : -1); }
       else if (e.code === 'Enter' && document.activeElement === this.v.canvas && this.courante !== null) this.ouvrir(this.courante);
     });
     addEventListener('keyup', e => { touches.delete(e.code); suivre(); });
@@ -387,7 +366,7 @@ export class Interface {
   }
 
   // ---------- La photo en grand ----------
-  ouvrir(i) { this.arreterGuide(); this.fermerPlan(); this.noter({ salle: this.oeuvres[i].salle, photo: i, vue: 'grand' }); this.montrerLoupe(i); }
+  ouvrir(i) { this.fermerPlan(); this.noter({ salle: this.oeuvres[i].salle, photo: i, vue: 'grand' }); this.montrerLoupe(i); }
   fermer() { const i = this.ouverte; if (i === null) return; this.cacherLoupe(); this.noter({ salle: this.oeuvres[i].salle, photo: i }); }
   montrerLoupe(i) {
     const v = $('viewer'), o = this.oeuvres[i], s = this.plan.salles[o.salle], img = $('viewer-img'), [titre, detail] = this.legende(o);
@@ -410,7 +389,7 @@ export class Interface {
     if (!v.classList.contains('open')) { v.hidden = false; v.offsetWidth; v.classList.add('open'); $('ui').inert = true; $('viewer-close').focus({ preventScroll: true }); this.v.actif = false; }
     if (!this.agrandi) {      // une seule fois : comment s'approcher encore
       this.agrandi = true;
-      $('viewer-aide').textContent = telephone ? 'Touchez, ou écartez deux doigts, pour agrandir' : 'Cliquez, ou tournez la molette, pour agrandir';
+      $('viewer-aide').textContent = doigt ? 'Touchez, ou écartez deux doigts, pour agrandir' : 'Cliquez, ou tournez la molette, pour agrandir';
       $('viewer-aide').classList.remove('gone');
       setTimeout(() => $('viewer-aide').classList.add('gone'), 5000);
     }

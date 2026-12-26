@@ -10,17 +10,22 @@
 <link rel="icon" type="image/png" sizes="32x32" href="../../images/favicon-32.png">
 <link rel="preload" as="font" type="font/woff2" href="../../fonts/CormorantGaramond-normal-latin.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="../../fonts/Montserrat-latin-0.woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=30">
+<link rel="stylesheet" href="style.css?v=31">
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 <link rel="modulepreload" href="lib/three.module.min.js">
-<link rel="modulepreload" href="musee.js?v=30">
-<link rel="modulepreload" href="pellicule.js?v=30">
-<link rel="modulepreload" href="visite.js?v=30">
-<link rel="modulepreload" href="interface.js?v=30">
-<link rel="modulepreload" href="achat.js?v=30">
+<link rel="modulepreload" href="musee.js?v=31">
+<link rel="modulepreload" href="pellicule.js?v=31">
+<link rel="modulepreload" href="visite.js?v=31">
+<link rel="modulepreload" href="interface.js?v=31">
+<link rel="modulepreload" href="achat.js?v=31">
 <link rel="preload" as="image" href="accueil.jpg" media="(min-aspect-ratio: 1/1)">
 <link rel="preload" as="image" href="accueil-debout.jpg" media="(max-aspect-ratio: 9999/10000)">
-<script>if (location.protocol !== 'file:') { window.planGalerie = fetch('plan.json', { cache: 'no-cache' }); window.planGalerie.catch(() => {}); }</script>
+<script>if (location.protocol !== 'file:') { window.planGalerie = fetch('plan.json', { cache: 'no-cache' }); window.planGalerie.catch(() => {}); }
+// Page actualisée, ou retour d'une autre page du site : la visite reprend là où on l'avait laissée (galerie.js)
+try {
+  const p = JSON.parse(sessionStorage.getItem('galerie-reprise')), age = Date.now() - p?.quand, actualisee = performance.getEntriesByType('navigation')[0]?.type !== 'navigate' || age < 8e3;
+  if (p && (actualisee && p.adresse === location.hash || !location.hash && age < 3600e3 && document.referrer.startsWith(location.origin))) { window.placeGalerie = p; document.documentElement.classList.add('reprise'); }
+} catch { /* navigation privée */ }</script>
 </head>
 <body>
 <canvas id="scene" tabindex="0" aria-label="Visite en 3D. Flèches ou ZQSD pour marcher, page suivante et page précédente pour aller de photo en photo, Entrée pour voir en grand, Échap pour reculer."></canvas>
@@ -30,7 +35,6 @@
   <header>
     <button type="button" id="retour"><i aria-hidden="true">←</i><span id="retour-texte">Retour au site</span></button>
     <div class="outils">
-      <button type="button" id="guide" aria-pressed="false"><span>Visite guidée</span></button>
       <button type="button" id="rooms" aria-expanded="false" aria-controls="plan"><span>Plan</span></button>
       <button type="button" id="heure" aria-pressed="false" aria-label="Voir la galerie de nuit" title="Voir la galerie de nuit"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="lune"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/></g><g class="soleil"><circle cx="12" cy="12" r="4"/><path d="M12 3v2.4M12 18.6V21M3 12h2.4M18.6 12H21M5.6 5.6l1.7 1.7M16.7 16.7l1.7 1.7M5.6 18.4l1.7-1.7M16.7 7.3l1.7-1.7"/></g></svg><span class="mot">Nuit</span></button>
       <button type="button" id="son" aria-pressed="false" aria-label="Écouter la galerie" title="Écouter la galerie"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.4L12 18.5v-13L7.4 9.5Z"/><g class="ondes"><path d="M15.2 9.2a4 4 0 0 1 0 5.6M17.8 6.8a7.4 7.4 0 0 1 0 10.4"/></g><path class="muet" d="m15.5 9.8 4.4 4.4m0-4.4-4.4 4.4"/></svg><span class="mot">Son</span></button>
@@ -39,7 +43,7 @@
 
   <section id="plan" aria-label="Plan de la galerie" hidden>
     <div id="carte"><svg viewBox="-256 -196 512 372" aria-hidden="true"></svg></div>
-    <p><a href="../index.html">Quitter la galerie</a><button type="button" id="plan-guide">Visite guidée</button><button type="button" id="plan-fermer">Fermer<span class="mot"> le plan</span></button></p>
+    <p><a href="../index.html">Quitter la galerie</a><button type="button" id="plan-fermer">Fermer<span class="mot"> le plan</span></button></p>
   </section>
 
   <p id="hint" class="gone"></p>
@@ -61,18 +65,25 @@
   <p class="cache" id="annonce" aria-live="polite"></p>
 </div>
 
-<section id="achat" hidden aria-labelledby="achat-titre">
+<div id="mur" hidden>
+  <svg id="cotes" aria-hidden="true"><g class="large"><path/><text/></g><g class="haut"><path/><text/></g></svg>
+  <button type="button" id="achat-fermer" aria-label="Revenir à la photo"><i aria-hidden="true">←</i><span>Revenir à la photo</span></button>
+  <p id="achat-geste" class="gone"></p>
+  <button type="button" id="achat-face" aria-label="Revoir de face" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 13.5a7 7 0 1 0 1.7-6.3L4.6 9.5M4.6 4.6v4.9h4.9"/></svg><span>Revoir de face</span></button>
+</div>
+<section id="achat" hidden aria-labelledby="achat-titre" tabindex="-1">
   <form id="achat-form" novalidate>
-    <header><h2 id="achat-titre"></h2><p id="achat-sous"></p></header>
+    <header><h2 id="achat-titre"></h2><p id="achat-sous"></p><button type="button" id="achat-plier" aria-expanded="true" aria-controls="achat-choix"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></button></header>
     <div id="achat-choix">
       <div id="achat-photos" role="group" aria-label="Essayer une autre photo"></div>
-      <fieldset id="achat-formats"><legend>Format du tirage</legend><div></div><p id="achat-echelle">À l’échelle sur le mur : le canapé mesure 2,30 m de large.<span id="achat-marge" hidden> La photo est imprimée entière, avec une marge blanche.</span></p></fieldset>
+      <fieldset id="achat-formats"><legend>Format du tirage</legend><div></div><p id="achat-echelle"><span id="achat-bords"></span><span id="achat-canape">À l’échelle : le canapé mesure 2,30 m de large.</span></p></fieldset>
       <fieldset id="achat-finitions"><legend>Cadre</legend><div></div></fieldset>
-      <p id="achat-prix"></p>
-      <p id="achat-suivi">Je vous réponds par email avec le prix et le délai.</p>
-      <a id="achat-payer" class="plein" target="_blank" rel="noopener" hidden>Payer en ligne</a>
-      <button type="button" id="achat-suite" class="plein">Demander ce tirage</button>
-      <button type="button" id="achat-fermer" class="simple">Revenir à la photo</button>
+      <div id="achat-pied">
+        <p id="achat-prix"></p>
+        <p id="achat-suivi">Je vous réponds par email avec le prix et le délai.</p>
+        <a id="achat-payer" class="plein" target="_blank" rel="noopener" hidden>Payer en ligne</a>
+        <button type="button" id="achat-suite" class="plein">Demander ce tirage</button>
+      </div>
     </div>
     <div id="achat-coordonnees" hidden>
       <p id="achat-resume"></p>
@@ -89,7 +100,6 @@
   </form>
 </section>
 
-<div id="cotes" aria-hidden="true" hidden><p class="large"><span></span></p><p class="haut"><span></span></p></div>
 <div id="fondu"></div>
 
 <div id="viewer" hidden role="dialog" aria-modal="true" aria-label="Photographie en grand">
@@ -111,7 +121,7 @@
     <h1>Thomas Soleil</h1>
     <p id="loading-text">Galerie de projets personnels, une salle par série.</p>
     <i id="barre"><b id="progress"></b></i>
-    <p id="seuil" hidden><button type="button" class="plein" id="entrer">Entrer</button><button type="button" id="guider">Visite guidée</button></p>
+    <p id="seuil" hidden><button type="button" class="plein" id="entrer">Entrer</button></p>
     <p id="mode" hidden></p>
     <ul id="secours" hidden>
       <li><a href="../../albums/argentique_toulouse.html">Toulouse</a></li>
@@ -131,6 +141,17 @@ if (location.protocol === 'file:') {
   document.getElementById('loading-text').innerHTML = 'La galerie ne s’ouvre pas en double-cliquant sur le fichier. Lancez apercu.bat, puis <a href="http://localhost:8765/regards/galerie/index.html">ouvrez la galerie ici</a>.';
 }
 </script>
-<script type="module" src="galerie.js?v=30"></script>
+<script>
+// Un fichier s'est perdu en route (réseau faible) : on réessaie une fois, puis on le dit. Sinon, la page resterait sur l'image d'accueil.
+function panne() {
+  let deja = true;
+  try { deja = Date.now() - sessionStorage.getItem('galerie-panne') < 60000; sessionStorage.setItem('galerie-panne', Date.now()); } catch { /* navigation privée */ }
+  if (!deja) return location.reload();
+  document.getElementById('loading').classList.add('echec');
+  document.getElementById('loading-text').innerHTML = 'La galerie n’a pas pu se charger. Vérifiez votre connexion, puis <a href="" onclick="location.reload();return false">réessayez</a>.';
+  document.getElementById('secours').hidden = false;
+}
+</script>
+<script type="module" src="galerie.js?v=31" onerror="panne()"></script>
 </body>
 </html>

@@ -1,11 +1,13 @@
 // Le visiteur : où il est, où il regarde, comment il marche. Et l'image : reflets, œil qui s'habitue, nuages qui
 // passent, finesse réglée sur la puissance de l'appareil.
 import * as THREE from 'three';
-import { commun, telephone } from './musee.js?v=30';
-import { Pellicule } from './pellicule.js?v=30';
+import { commun, doigt, telephone } from './musee.js?v=31';
+import { Pellicule } from './pellicule.js?v=31';
 
 export const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const MARGE = 0.36, PAS = 0.2, TAU = Math.PI * 2, HAUT_PORTE = 3.05;
+// l'image, de la plus belle à la plus légère : bords lissés, finesse, halo, reflets
+const QUALITES = [[4, 1, true, 1], [2, 1, true, 1], [2, 0.85, true, 1], [2, 0.7, true, 1], [2, 0.7, false, 1], [2, 0.55, false, 1], [2, 0.55, false, 0]];
 const borne = (v, a, b) => Math.min(b, Math.max(a, v));
 const doux = (a, b, x) => { const t = borne((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const ecartAngle = (a, b) => { const d = (b - a) % TAU; return d > Math.PI ? d - TAU : d < -Math.PI ? d + TAU : d; };
@@ -141,10 +143,10 @@ export class Visite {
     this.vise = { cap: 0, tangage: 0 };
     this.vel = new THREE.Vector3();
     this.envie = { avant: 0, cote: 0, tour: 0, vite: false, molette: 0 };
-    this.salle = null; this.devant = null; this.trajet = null; this.face = null; this.seuil = false; this.hauteur = this.plan.oeil; this.derive = null;
+    this.salle = null; this.devant = null; this.trajet = null; this.face = null; this.seuil = false; this.hauteur = this.plan.oeil; this.derive = null; this.orbite = null; this.fige = false;      // fige : pendant un fondu
     this.surSalle = this.surOeuvre = this.surPose = this.surArrivee = () => {};
     this.sale = 3;           // images à redessiner
-    this.finesse = 1; this.durees = []; this.actif = true; this.heure = 0; this.nuitVoulue = 0;
+    this.qualite = this.meilleure = telephone && doigt ? 1 : 0; this.net = this.lent = false; this.remontees = 0; this.durees = []; this.actif = true; this.heure = 0; this.nuitVoulue = 0;
     this.rayon = new THREE.Raycaster();
     this.ordonner();
     this.pellicule = new Pellicule(renderer, telephone);
@@ -182,7 +184,10 @@ export class Visite {
   }
 
   dimensionner() {
-    const w = innerWidth, h = innerHeight, k = Math.min(devicePixelRatio || 1, telephone ? 1.6 : 1.5) * this.finesse;
+    const [bords, finesse, halo, reflets] = QUALITES[this.net ? this.meilleure : this.qualite];
+    const w = innerWidth, h = innerHeight, k = Math.min(devicePixelRatio || 1, telephone ? 1.6 : 1.5) * finesse;
+    this.finesse = finesse; this.aTailler = false;
+    this.pellicule.bords = bords; this.pellicule.halo = halo; commun.reflets.value = reflets;
     this.renderer.setPixelRatio(k);
     this.renderer.setSize(w, h, false);
     this.pellicule.dimensionner(Math.floor(w * k), Math.floor(h * k));
@@ -197,7 +202,7 @@ export class Visite {
   }
 
   decaler(dx, dy) { this.decalage = [dx, dy]; this.cadrer(); this.salir(3); }
-  recentrer(dure = 4.5) { this.recentrage = { de: this.decalage ?? [0, 0], t: 0, dure }; }      // l'image glisse vers son milieu en marchant
+  recentrer(dure = 1.8) { this.recentrage = { de: this.decalage ?? [0, 0], t: 0, dure }; }      // l'image glisse vers son milieu en marchant
   cadrer() {      // l'image est décalée sans incliner la tête : les cadres restent droits
     const w = innerWidth, h = innerHeight, repos = [0, h * (this.camera.aspect < 0.8 ? 0.07 : 0.042)], [dx, dy] = this.decalage?.some(Boolean) ? this.decalage : repos, r = this.recentrage;
     const k = r ? doux(0, 1, r.t) : 0;
@@ -208,8 +213,8 @@ export class Visite {
 
   // ---------- Déplacements ----------
   poser(x, z, cap, tangage = 0, y = this.plan.oeil, seuil = false) {
-    this.trajet = null; this.arrive = null; this.face = null; this.seuil = seuil; this.vel.set(0, 0, 0);
-    this.hauteur = y;
+    this.trajet = null; this.arrive = null; this.face = null; this.seuil = seuil; this.derive = null; this.orbite = null; this.vel.set(0, 0, 0);
+    this.hauteur = y; this.envie.molette = 0;
     this.pose.pos.set(x, y, z);
     this.pose.cap = this.vise.cap = cap; this.pose.tangage = this.vise.tangage = tangage;
     this.changer(true); this.salir(3);
@@ -235,14 +240,14 @@ export class Visite {
   // le regard suit un peu le doigt, sans quitter la photo ; 0 : on revient bien en face
   pencher(d) { if (this.trajet || this.face === null) return; const n = this.musee.oeuvres[this.face].n; this.vise.cap = this.pose.cap + ecartAngle(this.pose.cap, Math.atan2(n.x, n.z)) + borne(d, -0.5, 0.5); this.salir(); }
 
-  marcher(x, z, { cap = null, tangage = 0, oeuvre = null, y = this.plan.oeil, seuil = false, reculer = false, lent = 1 } = {}) {
+  marcher(x, z, { cap = null, tangage = 0, oeuvre = null, y = this.plan.oeil, seuil = false, reculer = false } = {}) {
     const p = this.pose.pos, pts = this.sol.chemin([p.x, p.z], [x, z]);
     if (!pts) return false;
     const cumul = [0];
     for (let i = 1; i < pts.length; i++) cumul.push(cumul[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
     const long = cumul.at(-1), tour = cap === null ? 0 : Math.abs(ecartAngle(this.pose.cap, cap));
     this.vel.set(0, 0, 0); this.face = null; this.seuil = seuil; this.derive = null;
-    const duree = borne(Math.max(0.7 + long / 2.5 - Math.max(0, long - 8) * 0.22, tour * 0.8 + 0.5), 0.9, 9) * lent;
+    const duree = borne(Math.max(0.7 + long / 2.5 - Math.max(0, long - 8) * 0.22, tour * 0.8 + 0.5), 0.9, 9);
     this.trajet = { y0: this.pose.pos.y, y, pts, cumul, long, t: 0, duree, tan0: this.pose.tangage, cap, tangage, oeuvre, reculer, libre: false, tourne: 0 };
     this.salir();
     return true;
@@ -290,6 +295,40 @@ export class Visite {
     this.salir();
   }
   arreter() { this.trajet = null; this.vise.cap = this.pose.cap; this.vise.tangage = this.pose.tangage; }
+
+  // ---------- Autour d'un tirage (achat.js) ----------
+  // On tourne autour de lui et l'on s'en approche sans jamais le quitter des yeux. a : l'angle, depuis sa face ; r : la
+  // distance. va et vr sont ceux que l'on demande (souris, doigts, clavier, clic au sol) ; la vue les rejoint en douceur
+  entourer(o) {
+    const { orbite } = this;
+    if (!orbite) this.poser(o.c.x + o.n.x * o.loin, o.c.z + o.n.z * o.loin, Math.atan2(o.n.x, o.n.z), 0, o.oeil, true);
+    this.orbite = { a: 0, va: 0, r: o.loin, vr: o.loin, vif: 9, ...orbite, ...o };
+    this.autour();
+  }
+  cibler(a, r, vif = 4) { Object.assign(this.orbite, { va: borne(a, ...this.orbite.angles), vr: borne(r, 1, this.orbite.loin), vif }); this.salir(); }
+  tourner(da, vif = 16) { if (this.orbite) this.cibler(this.orbite.va + da, this.orbite.vr, vif); }
+  approcher(k) { if (!this.orbite) return; const { va, vr } = this.orbite, d = this.distance(va, vr) * k; this.cibler(va, k > 1 ? Math.max(vr, d) : d, 10); }
+  rejoindre(x, z) { const { c, n } = this.orbite, vx = x - c.x, vz = z - c.z; this.cibler(Math.atan2(vx * n.z - vz * n.x, vx * n.x + vz * n.z), Math.hypot(vx, vz)); }
+  get ecarte() { const o = this.orbite; return !!o && (Math.abs(o.va) > 0.03 || o.vr < o.loin - 0.1); }
+  // la pièce a des murs : à quelle distance du tirage on peut se tenir de ce côté
+  distance(a, r) { const { fond, large } = this.orbite, c = Math.cos(a); return borne(r, 1 / c, Math.min(fond / c, large / Math.max(1e-6, Math.abs(Math.sin(a))))); }
+  graviter(dt) {
+    const o = this.orbite, { avant, cote, tour } = this.envie;
+    if (tour || cote) this.tourner((tour || cote) * dt * 0.9);
+    if (avant) this.approcher(Math.exp(-avant * dt));
+    const da = o.va - o.a, dr = this.distance(o.va, o.vr) - o.r, k = calme || Math.abs(da) < 3e-4 && Math.abs(dr) < 1e-3 ? 1 : 1 - Math.exp(-dt * o.vif);
+    if (!da && !dr) return false;
+    o.a = k === 1 ? o.va : o.a + da * k;
+    o.r = this.distance(o.a, k === 1 ? o.vr : o.r + dr * k);
+    this.autour();
+    return true;
+  }
+  autour() {      // de près, l'œil monte à la hauteur du tirage, et l'image se centre sur lui
+    const { c, n, a, r, loin, oeil, gauche, haut, milieu } = this.orbite, { pose, vise } = this, p = 1 - doux(2.4, loin, r), cos = Math.cos(a) * r, sin = Math.sin(a) * r;
+    pose.pos.set(c.x + n.x * cos + n.z * sin, this.hauteur = oeil + (c.y - oeil) * p, c.z + n.z * cos - n.x * sin);
+    pose.cap = vise.cap = Math.atan2(pose.pos.x - c.x, pose.pos.z - c.z); pose.tangage = vise.tangage = 0;
+    this.decaler(gauche, haut + (milieu - haut) * p);
+  }
 
   // ---------- Ce que l'on touche ----------
   // Au doigt, on vise large : le cadre et ses abords comptent pour la photo, et toucher un mur fait avancer vers lui
@@ -403,11 +442,8 @@ export class Visite {
     return Math.exp(Math.log(m(s.expo)) * (1 - c) + Math.log(m(s.expo_cour)) * c);
   }
 
-  // ---------- Une image ----------
-  pas(maintenant) {
-    const brut = (maintenant - (this.avant ?? maintenant)) / 1000, dt = Math.min(brut, 0.1);
-    this.avant = maintenant;
-    if (!this.actif) return;
+  // Un pas de plus : au bout d'un trajet, ou en marchant soi-même. Dit si l'on a bougé
+  marche(dt) {
     const { pose, vise, envie, vel } = this;
     let bouge = false;
     if (envie.avant || envie.cote || Math.abs(envie.molette) > 0.01) {
@@ -461,8 +497,20 @@ export class Visite {
     if (Math.abs(dc) + Math.abs(dp) > 2e-4) { pose.cap += dc * k; pose.tangage += dp * k; bouge = true; } else { pose.cap = vise.cap; pose.tangage = vise.tangage; }
     const dy = this.hauteur - pose.pos.y;
     if (Math.abs(dy) > 1e-3) { pose.pos.y += dy * (1 - Math.exp(-dt * 5)); bouge = true; } else pose.pos.y = this.hauteur;
+    return bouge;
+  }
+
+  // ---------- Une image ----------
+  pas(maintenant) {
+    const brut = (maintenant - (this.avant ?? maintenant)) / 1000, dt = Math.min(brut, 0.1);
+    this.avant = maintenant;
+    if (!this.actif) return;
+    const bouge = this.fige ? false : this.orbite ? this.graviter(dt) : this.marche(dt);
     if (bouge) { this.changer(); this.salir(2); this.immobile = 0; } else this.immobile++;
     this.enMarche = bouge;
+    // à l'arrêt, l'image est toujours nette ; un appareil trop lent pour la suivre en dessine alors une sur quatre
+    const net = this.qualite > this.meilleure && this.immobile > 20;
+    if (net !== this.net) { this.net = net; this.lent = false; this.durees = []; this.aTailler = true; }
     // textures en attente : une seule par image, dès qu'on s'arrête (ou au bout de trois secondes de marche)
     if (this.file.length && (this.immobile > 4 || maintenant - this.file[0][1] > 3000)) this.file.shift()[0]();
     // devant une photo, le reste de la salle baisse d'un ton
@@ -484,13 +532,14 @@ export class Visite {
     this.musee.luminer(this.heure, this.nuage ?? 1);
     const expo = this.expoVoulue(), de = Math.log(expo / commun.expo.value);
     if (Math.abs(de) > 0.003) { commun.expo.value *= Math.exp(de * (1 - Math.exp(-dt * 2.2))); this.salir(); }
-    if (!calme) { this.tic = ((this.tic ?? 0) + 1) % (telephone && !bouge ? 2 : 1); if (!this.tic) this.salir(1); }
+    if (!calme) { this.tic = ((this.tic ?? 0) + 1) % (net ? (this.lent ? 4 : 1) : telephone && !bouge ? 2 : 1); if (!this.tic) this.salir(1); }
+    if (this.aTailler) this.dimensionner();
     if (this.sale > 0) { this.sale--; this.dessiner(); this.mesurer(brut); } else this.suite = 0;
   }
 
   dessiner() {
     const { renderer, camera, miroir, pose, musee } = this;
-    const v = this.derive;      // la caméra respire à peine pendant l'accueil et la visite guidée
+    const v = this.derive;      // la caméra respire à peine pendant l'accueil
     camera.position.copy(pose.pos);
     camera.rotation.set(pose.tangage, pose.cap, 0);
     if (v) { const t = commun.temps.value - v.t0; camera.position.x += Math.cos(pose.cap) * v.a * Math.sin(t * 0.23); camera.position.z -= Math.sin(pose.cap) * v.a * Math.sin(t * 0.23); camera.position.y += v.a * 0.25 * Math.sin(t * 0.31); }
@@ -519,24 +568,21 @@ export class Visite {
       this.repere.visible = repere;
     }
     this.pellicule.rendre(musee.scene, camera);
+    this.surImage?.();
   }
 
-  // Trop lent ? Des bords un peu moins lissés, puis moins de pixels, puis plus de halo ni de reflets : fluide partout
+  // Trop lent ? Des bords un peu moins lissés, puis moins de pixels, puis plus de halo ni de reflets : fluide partout. Mais un
+  // ralentissement passager n'abîme pas la suite : si, à l'arrêt, l'appareil suit sans peine l'image la plus belle, il la garde
   mesurer(duree) {
     this.suite = (this.suite ?? 0) + 1;
-    if (this.suite < 12 || duree > 0.5 || document.hidden || this.chargement) return;
+    if (this.suite < 12 || duree > 0.5 || document.hidden) return;
     this.durees.push(duree);
     if (this.durees.length < 50) return;
-    const m = this.durees.sort((a, b) => a - b)[25] / (telephone && !this.enMarche ? 2 : 1);
+    const m = this.durees.sort((a, b) => a - b)[25] / (telephone && !this.enMarche && !this.net ? 2 : 1);
     this.durees = [];
-    if (m < 1 / 38) return;
-    const p = this.pellicule;
-    if (p.bords > 2) p.bords = 2;
-    else if (this.finesse > 0.72) this.finesse = Math.max(0.7, this.finesse * (m > 1 / 20 ? 0.72 : 0.85));
-    else if (p.halo) p.halo = false;
-    else if (this.finesse > 0.56) this.finesse = 0.55;
-    else if (commun.reflets.value) commun.reflets.value = 0;
-    else return;
-    this.dimensionner();
+    if (this.net) {
+      this.lent = m > 1 / 45;
+      if (!this.lent && this.remontees < 4) { this.remontees++; this.qualite = this.meilleure; this.net = false; }
+    } else if (m > 1 / 38 && this.qualite < QUALITES.length - 1) { this.qualite += m > 1 / 20 ? 2 : 1; this.qualite = Math.min(this.qualite, QUALITES.length - 1); this.aTailler = true; }
   }
 }

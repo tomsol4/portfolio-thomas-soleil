@@ -1,16 +1,28 @@
-// Acheter un tirage : la photo s'accroche au-dessus d'un canapé, à la taille et dans le cadre choisis ; puis une demande
-// part par le même formulaire que le reste du site. Tailles, prix et liens de paiement : data/tirages.json.
-import { calme } from './visite.js?v=30';
+// Acheter un tirage : la photo s'accroche au-dessus d'un canapé, à la taille et dans le cadre choisis, et l'on tourne autour ;
+// puis une demande part par le même formulaire que le reste du site. Tailles, prix et liens de paiement : data/tirages.json.
+import { calme } from './visite.js?v=31';
+import { doigt } from './musee.js?v=31';
 
 const $ = id => document.getElementById(id);
+// en arrivant, on regarde le mur de loin, au téléobjectif : de près, le canapé (il avance vers nous) paraîtrait un tiers trop
+// grand à côté du tirage
+const LOIN = 5.9, OEIL = 1.38;
+// de combien on tourne autour : plus à gauche, une branche passerait devant le tirage
+const ANGLES = [-0.87, 1.05];
 
 export class Achat {
   constructor(ui) {
     Object.assign(this, { ui, v: ui.v, plan: ui.plan, index: null, ouvert: false, choix: { format: null, finition: ui.plan.tirages.finitions[0].id } });
     for (const [champ, id] of [['format', 'achat-formats'], ['finition', 'achat-finitions']]) $(id).addEventListener('change', e => { this.choix[champ] = e.target.value; if (champ === 'format') this.voulu = this.format.taille[1]; this.changer(); });
-    addEventListener('resize', () => { if (this.ouvert) this.placer(); });
+    const suivre = () => { if (this.visible) this.placer(); };      // la fenêtre ou le panneau change de taille : le mur suit
+    addEventListener('resize', suivre);
+    new ResizeObserver(suivre).observe($('achat'));
     for (const id of ['nom', 'email']) $(`achat-${id}`).addEventListener('input', () => this.manque(id, ''));
     this.bande();
+    this.v.surImage = () => this.coter();
+    $('achat-geste').textContent = doigt ? 'Glissez pour tourner, pincez pour approcher' : 'Glissez pour tourner autour du tirage, molette pour vous approcher';
+    $('achat-face').onclick = () => { this.plier(false); this.v.cibler(0, LOIN); this.v.canvas.focus({ preventScroll: true }); };
+    $('achat-plier').onclick = () => { this.plier(!this.plie); if (!this.plie) this.v.cibler(this.v.orbite.va, LOIN); };
     $('achat-suite').onclick = () => this.etape('coordonnees');
     $('achat-modifier').onclick = () => { this.etape('choix'); $('achat-suite').focus({ preventScroll: true }); };
     $('achat-fermer').onclick = $('achat-continuer').onclick = () => this.fermer();
@@ -18,6 +30,7 @@ export class Achat {
   }
 
   get oeuvre() { return this.ui.oeuvres[this.index]; }
+  get visible() { return this.ouvert && !$('achat').hidden; }
   // la dernière photo regardée, si elle est en vente ; sinon la première de la salle, puis de la galerie
   parDefaut() {
     const { oeuvres, quittee } = this.ui, bon = i => i != null && oeuvres[i].vente.length;
@@ -27,33 +40,74 @@ export class Achat {
   }
   dimensions(o, format) { const [petit, grand] = format.taille; return o.w > o.h ? [grand, petit] : [petit, grand]; }      // du papier, en centimètres : largeur × hauteur
 
-  ouvrir(i) { if (i == null || !this.ui.oeuvres[i]?.vente.length) return; this.ui.arreterGuide(); this.ui.noter({ salle: this.ui.oeuvres[i].salle, photo: i, vue: 'achat' }); this.ui.cacherLoupe(); this.montrer(i); }
-  montrer(i) {
+  ouvrir(i) { if (i == null || !this.ui.oeuvres[i]?.vente.length) return; this.ui.noter({ salle: this.ui.oeuvres[i].salle, photo: i, vue: 'achat' }); this.ui.cacherLoupe(); this.montrer(i); }
+  montrer(i, reprise = null) {      // reprise : la page vient d'être actualisée, on retrouve son choix, vu du même endroit
     this.ui.aider(); this.ui.fermerPlan();
     this.ouvert = true;
+    if (reprise) { this.voulu = reprise.voulu ?? this.voulu; if (this.plan.tirages.finitions.some(f => f.id === reprise.finition)) this.choix.finition = reprise.finition; }
     this.preparer(i);
-    this.ui.fondu(async () => {
-      await this.v.musee.batir('salon').catch(() => {});
+    const installer = async () => {
+      const { musee, canvas } = this.v;
+      await musee.batir('salon').catch(() => {});
       if (!this.ouvert) return;
       await this.accrocher();
+      await Promise.race([musee.tiree?.image.nette, new Promise(r => setTimeout(r, 700))]);      // la photo déjà nette, si elle vient vite
+      if (!this.ouvert) return;
+      this.v.orbite = null;
+      this.v.montrerRepere(null); this.ui.bulle(null); canvas.classList.remove('pointe', 'glisse');
       $('ui').inert = true; $('ui').hidden = true;
-      $('achat').hidden = false; $('achat').scrollTop = 0;
+      $('achat').hidden = $('mur').hidden = false;
+      this.plier(!!reprise?.plie);
+      if (reprise?.ou === 'coordonnees') this.etape('coordonnees');
       this.montrerChoisie(false);
       this.placer();
-      ($('achat').querySelector('input:checked') ?? $('achat-suite')).focus({ preventScroll: true });
-    });
+      if (reprise?.r) this.v.cibler(reprise.a, reprise.r, 1e9);
+      this.expliquer();
+      $('achat').scrollTop = 0;
+      $('achat').focus({ preventScroll: true });
+    };
+    return reprise ? installer() : this.ui.fondu(installer);
   }
-  // toutes les photos en vente, en petit : on en touche une, elle s'accroche au mur
+  // ce qu'il faut retenir pour revenir au même point
+  get choisi() { const o = this.v.orbite; return { voulu: this.format?.taille[1], finition: this.choix.finition, ou: this.ou, plie: this.plie, a: o?.va, r: o?.vr }; }
+
+  // Toutes les photos en vente, en petit : on en touche une, elle s'accroche au mur. À la souris, la bande se tire ou défile à
+  // la molette ; au clavier, les flèches passent d'une photo à l'autre
   bande() {
+    const b = $('achat-photos');
+    let prise = null, tiree = false;
     for (const o of this.ui.oeuvres) if (o.vente.length) {
-      const [x, y, w, h] = o.apercu, b = document.createElement('button');
-      b.type = 'button';
-      b.dataset.photo = o.index;
-      b.setAttribute('aria-label', `Essayer ${this.ui.legende(o)[0]}`);
-      b.style.cssText = `aspect-ratio:${(o.w / o.h).toFixed(3)};background-size:${100 / w}% ${100 / h}%;background-position:${x / (1 - w) * 100}% ${y / (1 - h) * 100}%`;
-      b.onclick = () => this.essayer(o.index);
-      $('achat-photos').append(b);
+      const [x, y, w, h] = o.apercu, p = document.createElement('button');
+      p.type = 'button';
+      p.tabIndex = -1;
+      p.dataset.photo = o.index;
+      p.setAttribute('aria-label', `Essayer ${this.ui.legende(o)[0]}`);
+      p.style.cssText = `aspect-ratio:${(o.w / o.h).toFixed(3)};background-size:${100 / w}% ${100 / h}%;background-position:${x / (1 - w) * 100}% ${y / (1 - h) * 100}%`;
+      p.onclick = () => { if (!tiree) this.essayer(o.index); };
+      b.append(p);
     }
+    b.addEventListener('wheel', e => {
+      if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      const avant = b.scrollLeft;
+      b.scrollLeft += e.deltaY * (e.deltaMode ? 30 : 1);
+      if (b.scrollLeft !== avant) e.preventDefault();      // au bout de la bande, c'est le panneau qui défile
+    }, { passive: false });
+    b.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && !e.button) prise = { x: e.clientX, gauche: b.scrollLeft, bouge: false }; });
+    addEventListener('pointermove', e => {
+      if (prise && !(e.buttons & 1)) prise = null;      // lâchée hors de la fenêtre
+      if (!prise) return;
+      if (Math.abs(e.clientX - prise.x) > 4) prise.bouge = true;
+      if (prise.bouge) b.scrollLeft = prise.gauche + prise.x - e.clientX;
+    });
+    addEventListener('pointerup', () => { if (prise?.bouge) { tiree = true; setTimeout(() => { tiree = false; }); } prise = null; });
+    b.addEventListener('keydown', e => {
+      const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key], l = [...b.children];
+      if (!d) return;
+      e.preventDefault();
+      const p = l[(l.findIndex(q => +q.dataset.photo === this.index) + d + l.length) % l.length];
+      this.essayer(+p.dataset.photo);
+      p.focus({ preventScroll: true });
+    });
   }
   essayer(i) {
     if (i === this.index) return;
@@ -64,34 +118,85 @@ export class Achat {
   montrerChoisie(doucement) {
     const b = $('achat-photos');
     for (const p of b.children) {
-      if (+p.dataset.photo !== this.index) { p.removeAttribute('aria-current'); continue; }
+      const ici = +p.dataset.photo === this.index;
+      p.tabIndex = ici ? 0 : -1;
+      if (!ici) { p.removeAttribute('aria-current'); continue; }
       p.setAttribute('aria-current', 'true');
       b.scrollTo({ left: p.offsetLeft - (b.clientWidth - p.offsetWidth) / 2, behavior: doucement && !calme ? 'smooth' : 'instant' });
     }
   }
-  // devant le mur ; l'image se décale pour laisser la place au panneau
+
+  // ---------- Le mur ----------
+  // la place que laisse le panneau : à sa gauche, ou au-dessus de lui
+  get zone() { const { offsetWidth: l, offsetHeight: h } = $('achat'), dessous = l >= innerWidth - 1; return { l: dessous ? innerWidth : innerWidth - l, h: dessous ? innerHeight - h : innerHeight, dessous }; }
+  pixels({ l, h, dessous }) { return dessous ? Math.min(h / 2.14, l / 2.9) : Math.min(h / 3.7, l / 3.2); }      // par mètre, sur le mur, vu de face
+  // Le tirage au milieu de cette place, et l'on tourne autour (visite.js). Un grand cadre garde sa cote à l'écran : l'image
+  // descend s'il le faut
   placer() {
-    const debout = this.v.camera.aspect < 0.8, r = $('achat').getBoundingClientRect(), [x, , z] = this.plan.tirage.centre, recul = 5.9;
-    // de loin, au téléobjectif : de près, le canapé (il avance vers nous) paraîtrait un tiers trop grand à côté du tirage
+    if (this.plie) this.plier(true);      // l'écran a pu tourner
+    const { centre: [x, y, z], normale } = this.plan.tirage, t = this.v.musee.tiree, { l, h, dessous } = this.zone, H = innerHeight, c = this.v.pose.pos.clone();
+    const e = this.echelle = this.pixels({ l, h, dessous });
+    const horizon = Math.max(dessous ? h / 2 : h * 0.415, t ? 42 + (t.coins[0].y + t.cadre - OEIL) * e : 0);
     this.v.recentrage = null;
-    this.v.ouverture = 2 * Math.atan((debout ? 3.15 : 1.85) / recul) * 180 / Math.PI;
-    this.v.decaler(debout ? 0 : r.width / 2, debout ? r.height / 2 : innerHeight * 0.085);
-    this.v.poser(x - recul, z, -Math.PI / 2, 0, 1.38, true);
-    this.coter();
+    this.v.ouverture = 2 * Math.atan(H / e / 2 / LOIN) * 180 / Math.PI;
+    this.v.entourer({ c: c.set(x, t ? (t.coins[0].y + t.coins[2].y) / 2 : y, z), n: c.clone().set(...normale), loin: LOIN, fond: 6.05, large: 2.2, angles: ANGLES, oeil: OEIL, gauche: (innerWidth - l) / 2, haut: H / 2 - horizon, milieu: (H - h) / 2 });
+    $('mur').style.cssText = `--x:${l / 2}px;--y:${h}px`;
+    this.aCoter = true;
   }
-  // la largeur et la hauteur du papier, écrites le long de ses bords
+  // un clic sur le tirage : on s'en approche, bien en face ; un autre : on recule. Quand le panneau est en bas de l'écran, il
+  // se replie pour laisser la place au tirage
+  approcher() {
+    const pliable = this.zone.dessous && this.ou === 'choix', recule = (this.plie || !pliable) && this.v.orbite.vr < this.pres * 1.15;
+    if (pliable) this.plier(!recule);
+    this.v.cibler(0, recule ? LOIN : this.pres);
+  }
+  get pres() {      // d'où le tirage remplit la place, entre les boutons, avec ses cotes
+    const { zone, v: { musee: { tiree: t } } } = this, [L, H] = t.papier.map(cm => cm / 100 + 2 * t.cadre);
+    if (this.plie) zone.h = innerHeight - this.replie;
+    return Math.max(1, 0.035 + this.pixels(zone) * LOIN * Math.max(H / Math.max(zone.h - 144, zone.h * 0.6), L / Math.min(zone.l * 0.8, zone.l - 84)));      // 0.035 : la baguette avance vers nous
+  }
+  plier(oui) {      // replié, le panneau garde le titre, le prix et le bouton
+    const panneau = $('achat'), b = $('achat-plier');
+    this.plie = oui && this.zone.dessous;
+    this.replie = panneau.querySelector('header').offsetHeight + $('achat-pied').offsetHeight + 24;
+    panneau.scrollTop = 0;
+    panneau.style.setProperty('--replie', `${this.replie}px`);
+    panneau.classList.toggle('plie', this.plie);
+    for (const id of ['photos', 'formats', 'finitions']) $(`achat-${id}`).inert = this.plie;
+    b.setAttribute('aria-expanded', String(!this.plie));
+    b.setAttribute('aria-label', this.plie ? 'Rouvrir les choix' : 'Réduire les choix, pour voir le mur');
+  }
+  // une seule fois : comment se déplacer
+  expliquer() {
+    clearTimeout(this.minute);
+    $('achat-geste').classList.toggle('gone', !!this.tourne);
+    this.minute = setTimeout(() => $('achat-geste').classList.add('gone'), 9000);
+  }
+  // La largeur et la hauteur du papier, écrites le long du cadre, à 13 pixels de son bord. Elles le suivent à chaque image
   coter() {
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      const e = $('cotes'), { camera, canvas, musee } = this.v, t = musee.tiree;
-      e.hidden = !this.ouvert || $('achat').hidden || !t;
-      if (e.hidden) return;
-      camera.updateMatrixWorld();
-      const r = canvas.getBoundingClientRect(), [a, b, c] = t.coins.map(p => { const q = p.clone().project(camera); return [r.left + (q.x + 1) / 2 * r.width, r.top + (1 - q.y) / 2 * r.height]; });
-      const [large, haut] = e.children, [L, H] = this.dimensions(this.oeuvre, this.format), jeu = 13 + t.cadre * Math.hypot(b[0] - a[0], b[1] - a[1]) / (L / 100);
-      large.style.cssText = `left:${a[0]}px;width:${b[0] - a[0]}px;top:${a[1] - jeu}px`;
-      haut.style.cssText = `left:${b[0] + jeu}px;height:${c[1] - b[1]}px;top:${b[1]}px`;
-      large.firstElementChild.textContent = `${L} cm`; haut.firstElementChild.textContent = `${H} cm`;
-    }));
+    const { orbite, camera, musee: { tiree: t }, enMarche, ecarte } = this.v;
+    if (!orbite || !t || $('mur').hidden || !(this.aCoter || enMarche)) return;
+    this.aCoter = false;
+    const { l, h } = this.zone, [a, b, c] = t.coins, plus = (p, u, d) => [p[0] + u[0] * d, p[1] + u[1] * d], ecrire = (p, q) => `M${p.map(v => v.toFixed(1))}L${q.map(v => v.toFixed(1))}`;
+    const ecran = p => { const q = p.project(camera); return [(q.x + 1) / 2 * innerWidth, (1 - q.y) / 2 * innerHeight]; };
+    for (const [nom, p, q, dehors, cm] of [['large', a, b, b.clone().sub(c).normalize(), t.papier[0]], ['haut', b, c, b.clone().sub(a).normalize(), t.papier[1]]]) {
+      // le bord du cadre à l'écran : celui de sa face avant ou, vu de l'autre côté, celui qui touche le mur
+      const [P, Q, u, M] = [0, t.epaisseur].map(e => {
+        const [P, Q] = [p, q].map(v => ecran(v.clone().addScaledVector(dehors, t.cadre).addScaledVector(orbite.n, -e))), d = Math.hypot(Q[0] - P[0], Q[1] - P[1]) || 1;
+        return [P, Q, [(Q[1] - P[1]) / d, (P[0] - Q[0]) / d], [(P[0] + Q[0]) / 2, (P[1] + Q[1]) / 2]];
+      }).reduce((avant, mur) => (mur[3][0] - avant[3][0]) * avant[2][0] + (mur[3][1] - avant[3][1]) * avant[2][1] > 0 ? mur : avant);
+      const g = $('cotes').querySelector('.' + nom), [trait, texte] = g.children, mot = `${cm} cm`;
+      if (texte.textContent !== mot) texte.textContent = mot;
+      const demi = texte.getComputedTextLength() / 2, debout = nom === 'haut' && M[0] + 13 + 8 + 2 * demi > l - 4, [dx, dy] = debout ? [5.5, demi] : [demi, 5.5];      // pas la place à droite : la hauteur s'écrit le long de sa ligne
+      const [x, y] = plus(M, u, 13 + 8 + dx * Math.abs(u[0]) + (debout ? 0 : dy * Math.abs(u[1])));      // le texte ne touche jamais sa ligne, même de biais
+      trait.setAttribute('d', ecrire(plus(P, u, 13), plus(Q, u, 13)) + [P, Q].map(v => ecrire(plus(v, u, 9.5), plus(v, u, 16.5))).join(''));
+      texte.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})${debout ? ' rotate(-90)' : ''}`);
+      g.style.opacity = x - dx < 2 || x + dx > l - 2 || y - dy < 2 || y + dy > h - 2 ? 0 : '';      // de très près, la cote sort de l'image
+    }
+    const face = $('achat-face'), mot = Math.abs(orbite.va) > 0.03 ? 'Revoir de face' : 'Reculer';
+    face.hidden = !ecarte;
+    if (face.ariaLabel !== mot) face.ariaLabel = face.lastElementChild.textContent = mot;
+    if (ecarte && !this.tourne) { this.tourne = true; $('achat-geste').classList.add('gone'); }
   }
   fermer() {
     const i = this.index, mer = /^[a-z]+-\d+$/.exec(new URLSearchParams(location.search).get('mer') ?? '');
@@ -104,9 +209,8 @@ export class Achat {
     this.ouvert = false;
     setTimeout(() => {      // pendant le fondu
       if (this.ouvert) return;
-      $('achat').hidden = true; $('ui').hidden = false; $('ui').inert = false;
-      $('cotes').hidden = true;
-      this.v.ouverture = null; this.v.decaler(0, 0);
+      $('achat').hidden = $('mur').hidden = true; $('ui').hidden = false; $('ui').inert = false;
+      this.v.orbite = null; this.v.ouverture = null; this.v.decaler(0, 0);
       this.v.canvas.focus({ preventScroll: true });
     }, calme ? 0 : 270);
   }
@@ -122,12 +226,15 @@ export class Achat {
     this.choix.format = String(vises.reduce((a, b) => loin(b) < loin(a) ? b : a, vises[0]));
     const radios = (nom, liste) => liste.map(([v, t]) => `<label class="choix"><input type="radio" name="${nom}" value="${v}"${String(v) === String(this.choix[nom]) ? ' checked' : ''}><span>${t}</span></label>`).join('');
     $('achat-formats').querySelector('div').innerHTML = radios('format', vises.map(k => [k, `${this.dimensions(o, formats[k]).join(' × ')} cm`]));
-    $('achat-finitions').lastElementChild.innerHTML = radios('finition', finitions.map(f => [f.id, f.nom]));
+    $('achat-finitions').lastElementChild.innerHTML = radios('finition', finitions.map(f => [f.id, f.nom.replace(/^Cadre (.)/, (_, c) => c.toUpperCase())]));      // sous le titre « Cadre » : Noir, Chêne…
     this.etape('choix');
     this.tarif();
     this.montrerChoisie(true);
   }
   etape(nom) {
+    this.ou = nom;
+    if (nom !== 'choix' && this.plie) this.plier(false);
+    $('achat-plier').hidden = nom !== 'choix';
     for (const e of ['choix', 'coordonnees', 'merci']) $(`achat-${e}`).hidden = e !== nom;
     $('achat-etat').textContent = '';
     if (nom === 'coordonnees') { $('achat-resume').textContent = `${this.resume()}. ${this.prix()}.`; $('achat-nom').focus({ preventScroll: true }); $('achat').scrollTop = 0; }
@@ -135,22 +242,26 @@ export class Achat {
   }
   get format() { return this.plan.tirages.formats[this.choix.format]; }
   get finition() { return this.plan.tirages.finitions.find(f => f.id === this.choix.finition); }
-  get entiere() { return this.v.musee.marge(this.oeuvre, this.dimensions(this.oeuvre, this.format)) > 0; }      // imprimée entière, dans une marge blanche
-  resume() { return `Tirage ${this.dimensions(this.oeuvre, this.format).join(' × ')} cm, ${this.finition.nom.toLowerCase()}${this.entiere ? ', avec marge blanche' : ''}`; }
+  get image() { return this.v.musee.imprimee(this.oeuvre, this.dimensions(this.oeuvre, this.format)).map(v => Math.round(v)).join(' × '); }      // la photo sans ses bords blancs, en centimètres
+  resume() { return `Tirage ${this.dimensions(this.oeuvre, this.format).join(' × ')} cm avec bords blancs (image ${this.image} cm), ${this.finition.nom.toLowerCase()}${this.finition.id === 'seul' ? '' : ' et passe-partout blanc'}`; }
   // un prix n'est affiché que s'il est connu en entier : la taille et le cadre
   total() { const { prix } = this.format, plus = this.finition.id === 'seul' ? this.finition.supplement ?? 0 : this.finition.supplement; return prix == null || plus == null ? null : prix + plus; }
   prix() { const t = this.total(); return t === null ? 'Prix sur devis' : `${t.toLocaleString('fr-FR')} €`; }
   tarif() {
     const payer = $('achat-payer'), lien = this.total() !== null && this.format.paiement;
     $('achat-prix').textContent = this.prix();
-    $('achat-marge').hidden = !this.entiere;
+    $('achat-bords').textContent = `Bords blancs compris : l’image fait ${this.image} cm.`;
     $('achat-suivi').hidden = this.total() !== null;
     payer.hidden = !lien;
     if (lien) payer.href = lien;
     $('achat-suite').textContent = lien ? 'Poser une question' : 'Demander ce tirage';
   }
   changer() { this.tarif(); this.accrocher(); }
-  async accrocher() { await this.v.musee.tirer(this.oeuvre, this.dimensions(this.oeuvre, this.format), this.choix.finition).catch(() => {}); this.v.salir(3); this.coter(); }
+  async accrocher() {
+    await this.v.musee.tirer(this.oeuvre, this.dimensions(this.oeuvre, this.format), this.choix.finition).catch(() => {});
+    if (this.visible) this.placer();
+    this.v.salir(3);
+  }
 
   // ---------- Demander ----------
   // ce qui manque se dit sous le champ, et s'efface dès qu'on écrit

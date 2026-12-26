@@ -33,10 +33,9 @@ canvas.glisse{cursor:grabbing}
 #ui>header button span{border-bottom:1px solid transparent;transition:border-color .2s}
 #ui>header i{font-style:normal;font-size:1.15rem}
 .outils{display:flex;gap:26px}
-#guide[aria-pressed=true] span,#son[aria-pressed=true] span,.outils [aria-expanded=true] span{border-color:currentColor}
+#son[aria-pressed=true] span,.outils [aria-expanded=true] span{border-color:currentColor}
 .outils svg{display:block;width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 #heure,#son{min-width:30px;justify-content:center;gap:7px!important}
-#plan-guide{display:none}
 #heure .soleil,#heure[aria-pressed=true] .lune,#son .ondes,#son[aria-pressed=true] .muet{display:none}
 #heure[aria-pressed=true] .soleil,#son[aria-pressed=true] .ondes{display:inline}
 
@@ -79,14 +78,30 @@ canvas.glisse{cursor:grabbing}
 #fondu{position:fixed;inset:0;z-index:2;background:var(--nuit);opacity:0;pointer-events:none;transition:opacity .55s}
 #fondu.plein{opacity:1;transition-duration:.26s;background:var(--nuit)}
 
-/* chez vous : choisir un tirage, à côté du mur où il est accroché à sa vraie taille */
-#achat{position:fixed;z-index:3;top:0;right:0;bottom:0;width:min(420px,100vw);overflow:auto;overscroll-behavior:contain;background:var(--creme);color:var(--nuit);--filet:rgba(21,18,15,.24);--gris:#655c50;animation:venir .5s cubic-bezier(.2,.7,.2,1)}
+/* chez vous : par-dessus le mur, sortir et les cotes du tirage ; à côté, le panneau où l'on choisit */
+#mur{position:fixed;inset:0;z-index:1;overflow:hidden;pointer-events:none;color:#2b241c}
+#mur button{pointer-events:auto}
+#cotes{position:absolute;inset:0;width:100%;height:100%;animation:coter .6s .5s both}
+@keyframes coter{from{opacity:0}}
+#cotes path{fill:none;stroke:currentColor;stroke-width:1.1;opacity:.86}
+#cotes text{fill:currentColor;font:600 .8rem/1 var(--sans);text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:rgba(222,212,197,.5);stroke-width:3px;stroke-linejoin:round}
+#mur button{position:absolute;display:flex;align-items:center;justify-content:center;gap:10px;min-height:44px;padding:0 18px;background:rgba(246,241,231,.94);color:var(--nuit);font-size:.88rem;font-weight:600}
+#achat-fermer{top:var(--haut);left:var(--cote)}
+#achat-fermer i{font-style:normal;font-size:1.15rem}
+#mur button svg{display:none;width:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#achat-geste,#mur #achat-face{position:absolute;left:var(--x);top:calc(var(--y) - 12px);transform:translate(-50%,-100%);white-space:nowrap}
+#achat-geste{width:max-content;max-width:calc(2*var(--x) - 24px);padding:11px 18px;white-space:normal!important;text-align:center;text-wrap:balance;background:rgba(18,14,10,.82);color:var(--creme);font-size:.88rem;transition:opacity .6s,visibility .6s}
+#achat-geste.gone{opacity:0;visibility:hidden}
+@media (hover:hover){#mur button:hover{background:#fff}}
+#achat{position:fixed;z-index:3;top:0;right:0;bottom:0;width:min(420px,100vw);overflow:auto;overscroll-behavior:contain;background:var(--creme);color:var(--nuit);--filet:rgba(21,18,15,.24);--gris:#655c50;--marge:34px;animation:venir .5s cubic-bezier(.2,.7,.2,1)}
 @keyframes venir{from{transform:translateX(40px);opacity:0}}
-#achat form{display:flex;flex-direction:column;justify-content:center;min-height:100%;padding:36px 34px}
+#achat:focus{outline:none;box-shadow:none}
+#achat-plier{display:none}
+#achat form{display:flex;flex-direction:column;justify-content:center;min-height:100%;padding:36px var(--marge)}
 #achat h2{font-size:2.1rem;line-height:1.05}
 #achat header p{margin-top:7px;color:var(--gris);font-size:.92rem}
 #achat fieldset{margin:26px 0 0;padding:0;border:0}
-#achat-photos{position:relative;display:flex;gap:6px;margin:22px -34px 0;padding:3px 34px;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 34px calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,transparent,#000 34px calc(100% - 34px),transparent)}
+#achat-photos{position:relative;display:flex;gap:6px;margin:22px calc(-1*var(--marge)) 0;padding:3px var(--marge);overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 34px calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,transparent,#000 34px calc(100% - 34px),transparent)}
 #achat-photos::-webkit-scrollbar{display:none}
 #achat-photos button{flex:none;height:62px;background-image:url(apercus.webp);opacity:.62;transition:opacity .2s}
 #achat-photos button[aria-current]{opacity:1;outline:2px solid var(--nuit);outline-offset:1px}
@@ -102,15 +117,10 @@ canvas.glisse{cursor:grabbing}
 #achat .choix input:focus-visible+span{outline:2px solid var(--nuit);outline-offset:2px}
 #achat :focus-visible{outline-color:var(--nuit);box-shadow:none}
 #achat-echelle{margin:10px 0 0;font-size:.84rem;line-height:1.45;color:var(--gris)}
-/* les cotes du tirage, le long de ses bords */
-#cotes{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden;color:#2b241c;font-size:.8rem;font-weight:600;line-height:1;animation:coter .6s .5s both}
-@keyframes coter{from{opacity:0}}
-#cotes p{position:absolute;margin:0;opacity:.86}
-#cotes .large{height:7px;border:solid;border-width:0 1px;background:linear-gradient(currentColor,currentColor) center/100% 1px no-repeat;transform:translateY(-50%)}
-#cotes .haut{width:7px;border:solid;border-width:1px 0;background:linear-gradient(currentColor,currentColor) center/1px 100% no-repeat;transform:translateX(-50%)}
-#cotes span{position:absolute;white-space:nowrap}
-#cotes .large span{left:50%;bottom:11px;transform:translateX(-50%)}
-#cotes .haut span{left:13px;top:50%;transform:translateY(-50%)}
+#achat-bords{display:block}
+/* le prix et le bouton restent sous les yeux ; ce qui ne tient pas défile derrière */
+#achat-pied{position:sticky;bottom:0;margin-inline:calc(-1*var(--marge));padding-inline:var(--marge);background:var(--creme)}
+#achat-pied::before{content:"";position:absolute;inset:-14px 0 auto;height:14px;background:linear-gradient(rgba(246,241,231,0),var(--creme));pointer-events:none}
 #achat-suivi{margin:-8px 0 14px;font-size:.88rem;color:var(--gris)}
 #achat .manque:not(:empty){margin-top:6px;color:#8c2409;font-size:.88rem}
 #achat [aria-invalid]{border-color:#8c2409!important}
@@ -140,6 +150,7 @@ canvas.glisse{cursor:grabbing}
 #loading img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity 1s ease}
 #loading::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(18,14,10,.84),rgba(18,14,10,.6) 30%,transparent 60%),linear-gradient(transparent 62%,rgba(18,14,10,.5));z-index:0}
 #loading>div{position:relative;z-index:1}
+.reprise #loading picture{display:none}
 #loading.pret{background:none}
 #loading.pret img{opacity:0}
 #loading.done{opacity:0;visibility:hidden;pointer-events:none}
@@ -150,7 +161,6 @@ canvas.glisse{cursor:grabbing}
 #barre b{display:block;width:0;height:100%;background:var(--creme);transition:width .35s}
 #seuil{display:flex;gap:10px;margin-top:26px}
 #seuil button{min-height:54px;padding:0 34px;font-size:1rem}
-#seuil button:not(.plein){padding-inline:26px;border:1px solid var(--filet)}
 #mode{margin-top:18px;font-size:.88rem;color:var(--sable)}
 #loading.echec #barre{display:none}
 #secours{display:flex;flex-wrap:wrap;gap:4px 26px;margin:22px 0 0;padding:0;list-style:none;font-size:1.02rem}
@@ -179,14 +189,55 @@ canvas.glisse{cursor:grabbing}
 #viewer.zoom .rond:not(#viewer-close){display:none}
 
 @media (max-width:1000px){.outils .mot{display:none}}
+/* le panneau des tirages : resserré quand l'écran est bas ; en bas de l'écran quand il est plus haut que large */
+@media (max-height:820px){
+  #achat form{padding-block:22px}
+  #achat h2{font-size:1.8rem}
+  #achat header p{margin-top:4px}
+  #achat-photos{margin-top:12px}
+  #achat-photos button{height:52px}
+  #achat fieldset{margin-top:15px}
+  #achat legend{margin-bottom:7px}
+  #achat .choix span{min-height:42px;font-size:.88rem}
+  #achat-finitions .choix{flex:1 1 auto}
+  #achat-echelle{margin-top:8px}
+  #achat-prix{margin:15px 0 8px;font-size:1.4rem}
+  #achat-suivi{margin:-4px 0 10px;font-size:.84rem}
+  #achat .plein{min-height:50px}
+}
+@media (max-width:800px),(max-aspect-ratio:4/5){
+  #achat{--marge:18px;top:auto;left:0;width:auto;max-height:68dvh;animation-name:monter;transition:max-height .32s cubic-bezier(.3,.6,.2,1)}
+  #achat.plie{max-height:var(--replie);overflow:hidden}
+  #achat-choix>:not(#achat-pied){transition:opacity .2s}
+  .plie #achat-choix>:not(#achat-pied){opacity:0}
+  #achat-plier{position:absolute;top:4px;right:calc(50% - min(50%,340px) + 6px);display:grid;place-items:center;width:48px;height:48px}
+  #achat-plier svg{width:24px;fill:none;stroke:currentColor;stroke-width:1.5;transition:transform .3s}
+  .plie #achat-plier svg{transform:rotate(180deg)}
+  @keyframes monter{from{transform:translateY(60px);opacity:0}}
+  #achat form{min-height:0;max-width:680px;margin:auto;padding:14px var(--marge) calc(var(--bas) + 4px)}
+  #achat header{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;padding-right:44px}
+  #achat h2{font-size:1.5rem}
+  #achat header p{margin:0;font-size:.86rem}
+  #achat-photos{margin-top:10px;-webkit-mask-image:none;mask-image:none}
+  #achat-photos button{height:50px}
+  #achat fieldset{margin-top:12px}
+  #achat legend{margin-bottom:6px}
+  #achat .choix span{min-height:44px;padding:0 2px;font-size:min(.86rem,3.9vw);white-space:nowrap}
+  #achat-finitions .choix{flex:1 1 auto}
+  #achat-echelle{margin-top:7px;font-size:.8rem}
+  #achat-choix{padding-bottom:0}
+  #achat-pied{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-block:12px calc(-4px - var(--bas));padding-block:6px var(--bas)}
+  #achat-prix{flex:1 1 auto;margin:0;font-size:1.3rem}
+  #achat-suivi{display:none}
+  #achat-pied .plein{flex:1 1 160px;width:auto;min-height:50px;margin:0;font-size:min(.98rem,4.1vw)}
+  #achat .simple{min-height:46px}
+}
 @media (max-width:800px){
   .mot{display:none}
-  #plan-guide{display:block}
   :root{--haut:max(12px,env(safe-area-inset-top));--bas:max(14px,env(safe-area-inset-bottom));--cote:14px}
   #ui>header{top:calc(var(--haut) - 6px)}
   #ui>header button{font-size:.95rem}
   .outils{gap:20px}
-  body:not(.guidee) #guide,.guidee #rooms,.guidee #heure,.guidee #son{display:none}
   #ui::after{height:260px}
   #cartel{display:block}
   .legende{padding-inline:2px}
@@ -209,19 +260,7 @@ canvas.glisse{cursor:grabbing}
   #carte button.petit{font-size:.76rem;line-height:1}
   #hint{top:calc(var(--haut) + 48px)}
   #bulle{display:none}
-  #achat{top:auto;left:0;width:auto;max-height:66dvh;animation-name:monter}
-  @keyframes monter{from{transform:translateY(60px);opacity:0}}
-  #achat form{min-height:0;padding:18px 18px calc(var(--bas) + 4px)}
-  #achat h2{font-size:1.6rem}
-  #achat header p{margin-top:2px;font-size:.86rem}
-  #achat fieldset{margin-top:14px}
-  #achat-photos{margin:10px -18px 0;padding-inline:18px;-webkit-mask-image:none;mask-image:none}
-  #achat-photos button{height:50px}
-  #achat-suivi{margin:-6px 0 10px;font-size:.82rem}
-  #achat legend{margin-bottom:6px}
-  #achat .choix span{min-height:46px;padding:0 4px;font-size:.86rem}
-  #achat-prix{margin:14px 0 10px;font-size:1.35rem}
-  #achat .simple{min-height:46px}
+  #achat-geste{padding:9px 14px;font-size:.82rem}
   #loading{padding:28px 22px calc(var(--bas) + 22px)}
   #loading::after{background:linear-gradient(transparent 34%,rgba(18,14,10,.55) 62%,rgba(18,14,10,.92))}
   #loading h1{font-size:clamp(3.4rem,19vw,5.4rem)}
@@ -233,6 +272,13 @@ canvas.glisse{cursor:grabbing}
   #viewer-prev,#viewer-next{z-index:1;top:auto;bottom:var(--bas);width:calc(50% - 18px);height:56px;background:rgba(255,255,255,.1)}
   #viewer-prev{left:14px}
   #viewer-next{right:14px}
+}
+@media (max-height:480px),(max-width:800px) and (max-height:720px){#achat-canape{display:none}}
+@media (max-height:480px),(max-width:800px){      /* sur le mur, les boutons ne gardent que leur dessin, dans les coins */
+  #mur button{width:44px;padding:0}
+  #mur button span{display:none}
+  #mur button svg{display:block}
+  #mur #achat-face{left:calc(2*var(--x) - var(--cote));transform:translate(-100%,-100%)}
 }
 @media (max-width:360px){#cartel .actions{grid-template-columns:50px minmax(0,1fr) minmax(0,1fr) 50px;gap:6px}#cartel .actions button{font-size:.82rem}}
 @media (max-height:480px) and (min-width:560px){
@@ -247,7 +293,8 @@ canvas.glisse{cursor:grabbing}
   .legende h2,#cartel.salle h2{font-size:1.5rem}
   #plan{top:8px;bottom:auto;left:auto;right:12px;width:min(480px,70vw);z-index:3;padding:8px 14px 0}
   #carte{width:min(100%,66dvh * 1.376);margin:auto}
-  #achat{top:0;left:auto;bottom:0;width:min(380px,50vw);max-height:none}
+  #achat{--marge:18px;top:0;left:auto;bottom:0;width:min(380px,50vw);max-height:none;animation-name:venir}
+  #achat-plier{display:none}
   #loading h1{font-size:3.4rem}
   #barre,#seuil{margin-top:16px}
   #viewer figure{padding:8px 70px 2px}
@@ -256,8 +303,22 @@ canvas.glisse{cursor:grabbing}
   #viewer .actions{grid-column:auto;margin:0}
   #viewer .actions .plein{min-height:44px}
   #hint{top:auto;bottom:calc(var(--bas) + 60px);padding:8px 14px;font-size:.84rem}
-  #achat form{padding:20px}
-  #achat .choix span{padding:0 2px;font-size:.8rem;white-space:nowrap}
+  #achat form{min-height:100%;padding-block:12px}
+  #achat header{display:flex;align-items:baseline;gap:0 12px;padding:0}
+  #achat h2{font-size:1.4rem}
+  #achat header p{margin:0;font-size:.82rem}
+  #achat-photos{margin-top:7px;-webkit-mask-image:none;mask-image:none}
+  #achat-photos button{height:42px}
+  #achat fieldset{margin-top:8px}
+  #achat legend{margin-bottom:4px;font-size:.84rem}
+  #achat fieldset>div{gap:6px}
+  #achat .choix span{min-height:36px;padding:0 2px;font-size:.8rem;white-space:nowrap}
+  #achat-echelle{margin-top:5px;font-size:.75rem}
+  #achat-pied{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-block:8px -12px;padding-block:4px 12px}
+  #achat-pied::before{display:none}
+  #achat-prix{flex:1 1 auto;margin:0;font-size:1.15rem}
+  #achat-suivi{display:none}
+  #achat-pied .plein{flex:1 1 170px;width:auto;min-height:42px;margin:0;font-size:.88rem}
   #viewer-prev,#viewer-next{top:calc(50% - 40px);bottom:auto;width:60px;background:none}
 }
 @media (prefers-reduced-motion:reduce){*,::before,::after{transition-duration:.01s!important;animation-duration:.01s!important}}
