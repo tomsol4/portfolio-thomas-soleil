@@ -762,16 +762,21 @@ class Musee(Chantier):
 
     # ---------- « Chez vous » : un tirage à sa vraie taille ----------
     def salon(self):
-        s, x0, x1, z0, z1, h, m = 'salon', 2.9, 9.4, 11.3, 16.5, 2.85, 'mur_salon'
+        s, x0, x1, z0, z1, h, m, porte = 'salon', 2.9, 9.4, 11.3, 16.5, 2.85, 'mur_salon', 16.5 - 13.9
         self.rectangle(s, x0, x1, z0, z1)
         self.sol(s, 'parquet', x0, x1, z0, z1, finesse=1.2)
-        self.plafond(s, 'platre', x0, x1, z0, z1, h)
-        ouest = self.mur(s, m, (x0, z1), (x0, z0), h, [cintre(z1 - 13.9, 0.78 + E, 1.62)])
-        est = self.mur(s, m, (x1, z0), (x1, z1), h, finesse=1.3)
-        self.mur(s, m, (x0, z0), (x1, z0), h)
+        # la corniche, peinte, fait tout le tour, comme la plinthe : on se promène dans cette pièce ; murs et plafond s'arrêtent à son bord
+        corniche = [(0, h - 0.105), (0.030, h - 0.105), (0.030, h - 0.070), (0.062, h - 0.070), (0.062, h - 0.035), (0.100, h - 0.035), (0.100, h)]
+        (_, haut_mur), (d, _) = corniche[0], corniche[-1]
+        self.moulure(s, 'platre', x0, x1, z0, z1, corniche)
+        self.moulure(s, 'platre', x0, x1, z0, z1, [(0.016, 0.004), (0.016, 0.115), (0, 0.115)], {'ouest': (porte - 0.78 - E, porte + 0.78 + E)})
+        self.plafond(s, 'platre', x0 + d, x1 - d, z0 + d, z1 - d, h)
+        ouest = self.mur(s, m, (x0, z1), (x0, z0), haut_mur, [cintre(porte, 0.78 + E, 1.62)])
+        self.mur(s, m, (x1, z0), (x1, z1), haut_mur, finesse=1.3)      # le mur du tirage
+        self.mur(s, m, (x0, z0), (x1, z0), haut_mur)
         f0, f1, bas, haut, prof = 5.3, 7.7, 0.12, 2.45, 0.34      # la porte-fenêtre
-        self.mur(s, m, (x1, z1), (x0, z1), h, [(x1 - f1, x1 - f0, bas, haut)])
-        self.porte(s, ouest, z1 - 13.9, 0.78, 1.62, prof=0.7, vers='porche', force=0.18, sol='parquet')
+        self.mur(s, m, (x1, z1), (x0, z1), haut_mur, [(x1 - f1, x1 - f0, bas, haut)])
+        self.porte(s, ouest, porte, 0.78, 1.62, prof=0.7, vers='porche', force=0.18, sol='parquet')
         for o, ex in (((f1, bas, z1), (0, 0, 1)), ((f0, bas, z1 + prof), (0, 0, -1))):
             self.plan(s, m, o, ex, HAUT, [[(0, 0), (prof, 0), (prof, haut - bas), (0, haut - bas)]])
         self.plan(s, m, (f0, haut, z1), (1, 0, 0), (0, 0, 1), [[(0, 0), (f1 - f0, 0), (f1 - f0, prof), (0, prof)]])
@@ -780,17 +785,12 @@ class Musee(Chantier):
         self.lueur(s, [(f1, bas, g), (f0, bas, g), (f0, haut, g), (f1, haut, g)], [2.6, 2.75, 2.5], [4.2, 4.5, 4.8])
         for x in (f0 + 0.025, (f0 + f1) / 2, f1 - 0.025):
             self.pave(s, 'platre', (x - 0.025, bas, g - 0.06), (x + 0.025, haut, g - 0.01), objet=True, pas=0.5)
-        for y in (bas + 0.03, 1.0, 1.72, haut - 0.03):
-            self.pave(s, 'platre', (f0, y - 0.018, g - 0.06), (f1, y + 0.018, g - 0.01), objet=True, pas=0.5)
+        for y in (bas + 0.03, 1.0, 1.72, haut - 0.03):      # entre deux montants, sans entrer dedans : leur lumière se lit à leurs bouts
+            for a, b in ((f0 + 0.052, (f0 + f1) / 2 - 0.027), ((f0 + f1) / 2 + 0.027, f1 - 0.052)):
+                self.pave(s, 'platre', (a, y - 0.018, g - 0.06), (b, y + 0.018, g - 0.01), objet=True, pas=0.5)
         self.aire(s, 'fenetre', ((f0 + f1) / 2, (bas + haut) / 2, g - 0.08), (0, -0.15, -1), HAUT, f1 - f0, haut - bas, 105, (0.93, 0.965, 1.0))
         self.soleil(s, (-0.80, 0.30, 0.52), 4.2, (1.0, 0.86, 0.66), 1.3)      # rasant : il entre par la droite et s'étale sur le mur, à côté du tirage
         self.aire(s, 'plafonnier', ((x0 + x1) / 2, h - 0.03, (z0 + z1) / 2), (0, -1, 0), (0, 0, 1), 5.0, 3.6, 34, (1.0, 0.94, 0.86))
-        # plinthe et corniche peintes
-        for lo, hi in (((x1 - 0.016, 0.004, z0), (x1, 0.115, z1)), ((x0, 0.004, z0), (x1, 0.115, z0 + 0.016)), ((f1 + 0.02, 0.004, z1 - 0.016), (x1, 0.115, z1))):
-            self.pave(s, 'platre', lo, hi, sans='y')
-        for d, y in ((0.030, 0.105), (0.062, 0.070), (0.100, 0.035)):
-            self.pave(s, 'platre', (x1 - d, h - y, z0), (x1, h - y + 0.036, z1), sans='XzZ')
-            self.pave(s, 'platre', (x0, h - y, z0), (x1, h - y + 0.036, z0 + d), sans='xXz')
         # le canapé, sous le tirage : 2,30 m de large (la page le dit, comme repère de taille)
         zc, fond, L = 13.9, x1 - 0.05, CANAPE
         self.tirage = {'mur': 'est', 'centre': [x1, 1.62, zc], 'normale': [-1, 0, 0], 'bas': 1.04, 'canape': L}

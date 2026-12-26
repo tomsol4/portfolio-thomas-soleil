@@ -1,13 +1,14 @@
 // L'interface : la légende de ce que l'on a devant soi, le plan, la photo en grand ; les gestes (souris, doigt, clavier) ;
 // et le bouton « retour » du navigateur, qui recule d'un pas : photo, salle, cloître.
-import { calme } from './visite.js?v=31';
-import { doigt, telephone } from './musee.js?v=31';
-import { Achat } from './achat.js?v=31';
+import { calme } from './visite.js?v=32';
+import { doigt, telephone } from './musee.js?v=32';
+import { Achat } from './achat.js?v=32';
 
 const $ = id => document.getElementById(id);
 const IMG = '../../images/optimized/';
 const majuscule = t => t.charAt(0).toUpperCase() + t.slice(1);
-// à quelle profondeur on est : cloître, salle, photo, puis photo en grand ou tirage chez soi
+// à quelle profondeur on est : cloître, salle, photo, puis photo en grand ou tirage chez soi (vue : « grand », « achat », ou
+// « piece » quand la fenêtre des choix est fermée et que l'on marche autour du tirage)
 const rang = e => e.vue ? 3 : e.photo != null ? 2 : e.salle === 'hall' || e.salle === 'porche' ? 0 : 1;
 
 export class Interface {
@@ -31,7 +32,7 @@ export class Interface {
     return this.plan.salles[salle] ? { salle, photo: this.v.parSalle[salle]?.[n - 1] ?? null } : null;
   }
   adresse({ salle, photo, vue }) {
-    if (vue === 'achat') return `#tirage-${this.oeuvres[photo].id}`;
+    if (vue === 'achat' || vue === 'piece') return `#tirage-${this.oeuvres[photo].id}`;
     if (photo != null) return `#${this.oeuvres[photo].salle}-${this.v.parSalle[this.oeuvres[photo].salle].indexOf(photo) + 1}`;
     return rang({ salle }) ? '#' + salle : location.pathname + location.search;
   }
@@ -54,7 +55,8 @@ export class Interface {
   ecouterRetour() {
     addEventListener('popstate', e => {
       if (this.enRetour) { this.enRetour = false; return this.ecrire(); }
-      const etat = e.state?.etat ?? this.lire() ?? { salle: 'hall', photo: null }, avant = this.etat;
+      const etat = { ...e.state?.etat ?? this.lire() ?? { salle: 'hall', photo: null } }, avant = this.etat;
+      if (etat.vue === 'piece') etat.vue = 'achat';      // en y revenant, la fenêtre est ouverte
       this.pile = e.state?.pile ?? [...this.pile, rang(etat)];
       this.etat = etat; this.aPied = false;
       this.nommerRetour(); this.fermerPlan();
@@ -70,12 +72,12 @@ export class Interface {
   // en haut à gauche : toujours un pas en arrière
   nommerRetour() {
     const { salle, photo, vue } = this.etat;
-    $('retour-texte').textContent = vue === 'achat' ? 'Revenir à la photo' : photo != null ? this.plan.salles[salle].titre : rang(this.etat) ? 'Cloître' : 'Retour au site';
+    $('retour-texte').textContent = vue === 'achat' || vue === 'piece' ? 'Revenir à la photo' : photo != null ? this.plan.salles[salle].titre : rang(this.etat) ? 'Cloître' : 'Retour au site';
   }
   reculer() {
     this.fermerPlan(); this.aider();
     const { salle, photo, vue } = this.etat;
-    if (vue === 'achat') this.achat.fermer();
+    if (vue === 'achat' || vue === 'piece') this.achat.fermer();
     else if (photo != null) this.voirSalle();
     else if (rang(this.etat)) this.allerSalle('hall');
     else location.href = '../index.html';
@@ -98,17 +100,19 @@ export class Interface {
   // quand une partie des photos seulement est en vente, on dit lesquelles ne le sont pas
   refus(o) { this.enVente ??= this.oeuvres.some(q => q.vente.length); return this.enVente && !o.vente.length ? 'Pas en vente' : ''; }
   cartel(i) {
-    const devant = i !== null, o = devant ? this.oeuvres[i] : null, id = o?.salle ?? this.v.salle, s = this.plan.salles[id], n = this.v.parSalle[id]?.length ?? 0;
+    const devant = i !== null, o = devant ? this.oeuvres[i] : null, id = o?.salle ?? this.v.salle, s = this.plan.salles[id], n = this.v.parSalle[id]?.length ?? 0, chez = !devant && id === 'salon', ferme = chez && this.etat.vue === 'piece';
     if (devant) this.quittee = i;
     this.courante = i;
     $('cartel').classList.toggle('salle', !devant);
-    const [titre, detail] = devant ? this.legende(o) : [s.titre, [s.phrase, n && `${n}\u00a0photographies`].filter(Boolean).join(' ')];
+    $('cartel').classList.toggle('chez', chez);
+    const [titre, detail] = devant ? this.legende(o) : [s.titre, chez && this.v.musee.tiree ? this.achat.auMur : [s.phrase, n && `${n}\u00a0photographies`].filter(Boolean).join(' ')];
     $('cartel-titre').textContent = titre;
     $('cartel-texte').textContent = devant ? [detail, `Photo\u00a0${this.place(i)}`, this.refus(o)].filter(Boolean).join(' · ') : detail;
     $('cartel-description').textContent = o?.description ?? '';
     this.lien($('cartel-album'), devant ? {} : s);
     $('acheter').hidden = !(devant ? o.vente.length : id === 'salon');
-    $('acheter').firstChild.data = devant ? 'Acheter' : 'Choisir';
+    $('acheter').firstChild.data = devant ? 'Acheter' : ferme ? 'Rouvrir' : 'Choisir';
+    $('acheter').lastElementChild.textContent = ferme ? ' les choix' : ' un tirage';
     $('voir').textContent = devant ? 'Voir en grand' : 'Voir les photos';
     for (const l of $('carte').querySelectorAll('.photo')) l.classList.toggle('ici', +l.dataset.photo === i);
     if (devant && this.pret && doigt && telephone) this.conseillerBalayage();
@@ -141,6 +145,12 @@ export class Interface {
   versRecul(i) {
     const p = this.v.recul(i);
     if (this.sansMarcher) this.versSalle(this.oeuvres[i].salle); else this.v.marcher(p.x, p.z, { ...p, seuil: true });
+  }
+  // le tirage du salon : on va le voir de près, sans le quitter des yeux ; une deuxième fois, on recule
+  versTirage() {
+    const { pose: { pos }, musee: { tiree } } = this.v, pres = this.v.devantTirage(), but = Math.hypot(pres.x - pos.x, pres.z - pos.z) < 0.3 ? this.v.arrivee('salon') : pres;
+    this.aPied = true;
+    if (calme) this.v.poser(but.x, but.z, but.cap, but.tangage, but.y); else this.v.marcher(but.x, but.z, { ...but, vers: tiree });
   }
   // … et en l'écrivant
   allerSalle(id) { this.fermerPlan(); this.aider(); this.noter({ salle: id, photo: null }); this.versSalle(id); }
@@ -177,7 +187,7 @@ export class Interface {
       Object.assign(b, { type: 'button', textContent: salles[id].titre, className: (salles[id].sombre ? 'sombre' : '') + (salles[id].annexe ? ' petit' : '') + (id === 'hall' ? ' cour' : id === 'porche' ? ' seuil' : '') });
       b.dataset.salle = id;
       Object.assign(b.style, { left: pc(Math.min(...xs) - vx, vw), top: pc(Math.min(...zs) - vy, vh), width: pc(Math.max(...xs) - Math.min(...xs), vw), height: pc(Math.max(...zs) - Math.min(...zs), vh) });
-      b.onclick = () => { if (id === 'salon') { this.fermerPlan(); this.achat.ouvrir(this.achat.parDefaut()); } else this.allerSalle(id); this.v.canvas.focus({ preventScroll: true }); };
+      b.onclick = () => { this.v.canvas.focus({ preventScroll: true }); if (id === 'salon') { this.fermerPlan(); this.achat.ouvrir(this.achat.parDefaut()); } else this.allerSalle(id); };
       $('carte').append(b);
     }
   }
@@ -318,7 +328,7 @@ export class Interface {
       this.aider(); this.v.montrerRepere(null);
       if (this.achat.ouvert) { if (q.genre === 'tirage') this.achat.approcher(); else if (q.genre === 'sol') this.v.rejoindre(q.x, q.z); }
       else if (q.genre === 'oeuvre') { if (q.index === this.v.posee) this.ouvrir(q.index); else this.allerPhoto(q.index); }
-      else if (q.genre === 'tirage') this.achat.ouvrir(this.achat.index ?? this.achat.parDefaut());
+      else if (q.genre === 'tirage') this.versTirage();
       else if (q.genre === 'salle') { if (q.id === 'salon') this.achat.ouvrir(this.achat.parDefaut()); else this.allerSalle(q.id); }
       else if (q.genre === 'eau') this.toucherEau(q);
       else { this.aPied = true; if (calme) this.v.poser(q.x, q.z, this.v.pose.cap, this.v.pose.tangage); else this.v.marcher(q.x, q.z, telephone ? { cap: this.v.regardVers(q.x, q.z) } : {}); }
@@ -344,7 +354,7 @@ export class Interface {
     addEventListener('keydown', e => {
       if (e.ctrlKey || e.metaKey || e.altKey || !this.pret) return;
       if (this.achat.ouvert) {      // dans le panneau, les flèches changent le choix ; ailleurs, elles tournent autour du tirage
-        if (e.code === 'Escape') return this.achat.fermer();
+        if (e.code === 'Escape') return this.achat.sortir();
         if (!/^(Key[WASD]|Arrow\w+)$/.test(e.code) || e.target.closest?.('form')) return;
       }
       if (this.ouverte !== null) {

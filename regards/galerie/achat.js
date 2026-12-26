@@ -1,7 +1,7 @@
 // Acheter un tirage : la photo s'accroche au-dessus d'un canapé, à la taille et dans le cadre choisis, et l'on tourne autour ;
 // puis une demande part par le même formulaire que le reste du site. Tailles, prix et liens de paiement : data/tirages.json.
-import { calme } from './visite.js?v=31';
-import { doigt } from './musee.js?v=31';
+import { calme } from './visite.js?v=32';
+import { doigt } from './musee.js?v=32';
 
 const $ = id => document.getElementById(id);
 // en arrivant, on regarde le mur de loin, au téléobjectif : de près, le canapé (il avance vers nous) paraîtrait un tiers trop
@@ -26,14 +26,16 @@ export class Achat {
     $('achat-suite').onclick = () => this.etape('coordonnees');
     $('achat-modifier').onclick = () => { this.etape('choix'); $('achat-suite').focus({ preventScroll: true }); };
     $('achat-fermer').onclick = $('achat-continuer').onclick = () => this.fermer();
+    $('achat-croix').onclick = () => this.sortir();
     $('achat-form').addEventListener('submit', e => { e.preventDefault(); this.envoyer(); });
   }
 
   get oeuvre() { return this.ui.oeuvres[this.index]; }
   get visible() { return this.ouvert && !$('achat').hidden; }
-  // la dernière photo regardée, si elle est en vente ; sinon la première de la salle, puis de la galerie
+  // dans la pièce, le tirage qui est au mur ; d'ailleurs, la dernière photo regardée, si elle est en vente ; sinon la plus grande
   parDefaut() {
-    const { oeuvres, quittee } = this.ui, bon = i => i != null && oeuvres[i].vente.length;
+    const { oeuvres, quittee } = this.ui, { salle, musee: { tiree } } = this.v, bon = i => i != null && oeuvres[i].vente.length;
+    if (salle === 'salon' && tiree) return this.index;
     if (bon(quittee)) return quittee;
     if (bon(this.index)) return this.index;
     return oeuvres.filter(o => o.vente.length).sort((a, b) => b.w * b.h - a.w * a.h)[0]?.index;
@@ -42,31 +44,64 @@ export class Achat {
 
   ouvrir(i) { if (i == null || !this.ui.oeuvres[i]?.vente.length) return; this.ui.noter({ salle: this.ui.oeuvres[i].salle, photo: i, vue: 'achat' }); this.ui.cacherLoupe(); this.montrer(i); }
   montrer(i, reprise = null) {      // reprise : la page vient d'être actualisée, on retrouve son choix, vu du même endroit
+    const { v } = this;
     this.ui.aider(); this.ui.fermerPlan();
     this.ouvert = true;
-    if (reprise) { this.voulu = reprise.voulu ?? this.voulu; if (this.plan.tirages.finitions.some(f => f.id === reprise.finition)) this.choix.finition = reprise.finition; }
+    if (!reprise && i === this.index && v.salle === 'salon' && v.musee.tiree && !v.fige) {      // la fenêtre se rouvre : les choix sont là, la vue revient au tirage sans coupure
+      if (this.ou === 'merci') this.etape('choix');
+      return this.etaler(true);
+    }
+    if (reprise) this.reprendre(reprise);
     this.preparer(i);
     const installer = async () => {
-      const { musee, canvas } = this.v;
-      await musee.batir('salon').catch(() => {});
-      if (!this.ouvert) return;
-      await this.accrocher();
-      await Promise.race([musee.tiree?.image.nette, new Promise(r => setTimeout(r, 700))]);      // la photo déjà nette, si elle vient vite
-      if (!this.ouvert) return;
-      this.v.orbite = null;
-      this.v.montrerRepere(null); this.ui.bulle(null); canvas.classList.remove('pointe', 'glisse');
-      $('ui').inert = true; $('ui').hidden = true;
-      $('achat').hidden = $('mur').hidden = false;
-      this.plier(!!reprise?.plie);
-      if (reprise?.ou === 'coordonnees') this.etape('coordonnees');
-      this.montrerChoisie(false);
-      this.placer();
-      if (reprise?.r) this.v.cibler(reprise.a, reprise.r, 1e9);
-      this.expliquer();
-      $('achat').scrollTop = 0;
-      $('achat').focus({ preventScroll: true });
+      if (!await this.remettre() || !this.ouvert) return;
+      v.orbite = null;
+      this.etaler(false, reprise);
     };
     return reprise ? installer() : this.ui.fondu(installer);
+  }
+  // le panneau et les cotes ; ici : on est déjà dans la pièce
+  etaler(ici, reprise) {
+    const { v } = this, panneau = $('achat');
+    clearTimeout(this.sortie);
+    v.montrerRepere(null); this.ui.bulle(null); v.canvas.classList.remove('pointe', 'glisse');
+    $('ui').inert = true; $('ui').hidden = true;
+    panneau.classList.remove('part'); panneau.inert = false;
+    panneau.hidden = $('mur').hidden = false;
+    this.plier(!!reprise?.plie);
+    if (reprise?.ou === 'coordonnees') this.etape('coordonnees');
+    this.montrerChoisie(false);
+    this.placer(ici);
+    if (reprise?.r) v.cibler(reprise.a, reprise.r, 1e9);
+    this.expliquer();
+    panneau.scrollTop = 0;
+    panneau.focus({ preventScroll: true });
+  }
+  reprendre({ voulu, finition }) { this.voulu = voulu ?? this.voulu; if (this.plan.tirages.finitions.some(f => f.id === finition)) this.choix.finition = finition; }
+  // le tirage choisi au mur du salon ; la photo déjà nette, si elle vient vite
+  async remettre() {
+    const { musee } = this.v;
+    await musee.batir('salon').catch(() => {});
+    if (!this.ouvert && this.ui.etat.vue !== 'piece') return false;
+    await this.accrocher();
+    await Promise.race([musee.tiree?.image.nette, new Promise(r => setTimeout(r, 700))]);
+    return true;
+  }
+  // La croix : la fenêtre se ferme, et l'on reste dans la pièce, libre d'y marcher. Le tirage ne quitte pas le mur, ni les choix
+  // leur place : on la rouvre quand on veut
+  sortir() {
+    const { v, ui } = this, panneau = $('achat');
+    if (!this.visible || v.fige) return;
+    this.ouvert = false;
+    ui.noter({ salle: this.oeuvre.salle, photo: this.index, vue: 'piece' });
+    v.liberer();
+    panneau.classList.add('part'); panneau.inert = true;
+    this.sortie = setTimeout(() => { panneau.hidden = true; panneau.classList.remove('part'); }, calme ? 0 : 340);
+    $('mur').hidden = true;
+    $('ui').hidden = false; $('ui').offsetWidth; $('ui').inert = false;
+    ui.cartel(null); ui.eveil?.();
+    if (!this.sorti) { this.sorti = true; ui.conseiller(doigt ? 'Touchez le sol pour avancer, glissez pour regarder' : 'Cliquez au sol pour avancer, glissez pour regarder autour', 9000); }      // une seule fois
+    v.canvas.focus({ preventScroll: true });
   }
   // ce qu'il faut retenir pour revenir au même point
   get choisi() { const o = this.v.orbite; return { voulu: this.format?.taille[1], finition: this.choix.finition, ou: this.ou, plie: this.plie, a: o?.va, r: o?.vr }; }
@@ -132,14 +167,13 @@ export class Achat {
   pixels({ l, h, dessous }) { return dessous ? Math.min(h / 2.14, l / 2.9) : Math.min(h / 3.7, l / 3.2); }      // par mètre, sur le mur, vu de face
   // Le tirage au milieu de cette place, et l'on tourne autour (visite.js). Un grand cadre garde sa cote à l'écran : l'image
   // descend s'il le faut
-  placer() {
+  placer(ici) {
     if (this.plie) this.plier(true);      // l'écran a pu tourner
     const { centre: [x, y, z], normale } = this.plan.tirage, t = this.v.musee.tiree, { l, h, dessous } = this.zone, H = innerHeight, c = this.v.pose.pos.clone();
     const e = this.echelle = this.pixels({ l, h, dessous });
     const horizon = Math.max(dessous ? h / 2 : h * 0.415, t ? 42 + (t.coins[0].y + t.cadre - OEIL) * e : 0);
-    this.v.recentrage = null;
     this.v.ouverture = 2 * Math.atan(H / e / 2 / LOIN) * 180 / Math.PI;
-    this.v.entourer({ c: c.set(x, t ? (t.coins[0].y + t.coins[2].y) / 2 : y, z), n: c.clone().set(...normale), loin: LOIN, fond: 6.05, large: 2.2, angles: ANGLES, oeil: OEIL, gauche: (innerWidth - l) / 2, haut: H / 2 - horizon, milieu: (H - h) / 2 });
+    this.v.entourer({ c: c.set(x, t ? (t.coins[0].y + t.coins[2].y) / 2 : y, z), n: c.clone().set(...normale), loin: LOIN, fond: 6.05, large: 2.2, angles: ANGLES, oeil: OEIL, gauche: (innerWidth - l) / 2, haut: H / 2 - horizon, milieu: (H - h) / 2, pres: t ? this.pres : 1 }, ici);
     $('mur').style.cssText = `--x:${l / 2}px;--y:${h}px`;
     this.aCoter = true;
   }
@@ -164,7 +198,6 @@ export class Achat {
     panneau.classList.toggle('plie', this.plie);
     for (const id of ['photos', 'formats', 'finitions']) $(`achat-${id}`).inert = this.plie;
     b.setAttribute('aria-expanded', String(!this.plie));
-    b.setAttribute('aria-label', this.plie ? 'Rouvrir les choix' : 'Réduire les choix, pour voir le mur');
   }
   // une seule fois : comment se déplacer
   expliquer() {
@@ -198,9 +231,10 @@ export class Achat {
     if (face.ariaLabel !== mot) face.ariaLabel = face.lastElementChild.textContent = mot;
     if (ecarte && !this.tourne) { this.tourne = true; $('achat-geste').classList.add('gone'); }
   }
+  // revenir à la photo, que la fenêtre soit ouverte ou non
   fermer() {
     const i = this.index, mer = /^[a-z]+-\d+$/.exec(new URLSearchParams(location.search).get('mer') ?? '');
-    if (!this.ouvert) return;
+    if (!this.ouvert && this.ui.etat.vue !== 'piece') return;
     if (mer) return location.replace(`../galerie-nuit/index.html#${mer[0]}`);      // venu de la traversée : on la retrouve
     this.ui.noter({ salle: this.oeuvre.salle, photo: i }); this.cacher(); this.ui.versPhoto(i);
   }
@@ -243,6 +277,7 @@ export class Achat {
   get format() { return this.plan.tirages.formats[this.choix.format]; }
   get finition() { return this.plan.tirages.finitions.find(f => f.id === this.choix.finition); }
   get image() { return this.v.musee.imprimee(this.oeuvre, this.dimensions(this.oeuvre, this.format)).map(v => Math.round(v)).join(' × '); }      // la photo sans ses bords blancs, en centimètres
+  get auMur() { return `${this.ui.legende(this.oeuvre)[0]}, ${this.dimensions(this.oeuvre, this.format).join(' × ')}\u00a0cm, ${this.finition.nom.toLowerCase()}`; }      // ce qu'on a sous les yeux, fenêtre fermée
   resume() { return `Tirage ${this.dimensions(this.oeuvre, this.format).join(' × ')} cm avec bords blancs (image ${this.image} cm), ${this.finition.nom.toLowerCase()}${this.finition.id === 'seul' ? '' : ' et passe-partout blanc'}`; }
   // un prix n'est affiché que s'il est connu en entier : la taille et le cadre
   total() { const { prix } = this.format, plus = this.finition.id === 'seul' ? this.finition.supplement ?? 0 : this.finition.supplement; return prix == null || plus == null ? null : prix + plus; }
@@ -259,7 +294,7 @@ export class Achat {
   changer() { this.tarif(); this.accrocher(); }
   async accrocher() {
     await this.v.musee.tirer(this.oeuvre, this.dimensions(this.oeuvre, this.format), this.choix.finition).catch(() => {});
-    if (this.visible) this.placer();
+    if (this.visible) this.placer(); else if (!this.ouvert && this.v.salle === 'salon') this.ui.cartel(null);
     this.v.salir(3);
   }
 

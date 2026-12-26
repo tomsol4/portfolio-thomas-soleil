@@ -10,14 +10,14 @@
 <link rel="icon" type="image/png" sizes="32x32" href="../../images/favicon-32.png">
 <link rel="preload" as="font" type="font/woff2" href="../../fonts/CormorantGaramond-normal-latin.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="../../fonts/Montserrat-latin-0.woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=31">
+<link rel="stylesheet" href="style.css?v=32">
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 <link rel="modulepreload" href="lib/three.module.min.js">
-<link rel="modulepreload" href="musee.js?v=31">
-<link rel="modulepreload" href="pellicule.js?v=31">
-<link rel="modulepreload" href="visite.js?v=31">
-<link rel="modulepreload" href="interface.js?v=31">
-<link rel="modulepreload" href="achat.js?v=31">
+<link rel="modulepreload" href="musee.js?v=32">
+<link rel="modulepreload" href="pellicule.js?v=32">
+<link rel="modulepreload" href="visite.js?v=32">
+<link rel="modulepreload" href="interface.js?v=32">
+<link rel="modulepreload" href="achat.js?v=32">
 <link rel="preload" as="image" href="accueil.jpg" media="(min-aspect-ratio: 1/1)">
 <link rel="preload" as="image" href="accueil-debout.jpg" media="(max-aspect-ratio: 9999/10000)">
 <script>if (location.protocol !== 'file:') { window.planGalerie = fetch('plan.json', { cache: 'no-cache' }); window.planGalerie.catch(() => {}); }
@@ -72,8 +72,9 @@ try {
   <button type="button" id="achat-face" aria-label="Revoir de face" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 13.5a7 7 0 1 0 1.7-6.3L4.6 9.5M4.6 4.6v4.9h4.9"/></svg><span>Revoir de face</span></button>
 </div>
 <section id="achat" hidden aria-labelledby="achat-titre" tabindex="-1">
+  <button type="button" id="achat-croix" aria-label="Fermer cette fenêtre et se déplacer dans la pièce" title="Fermer et se déplacer dans la pièce"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5.5 5.5 13 13m0-13-13 13"/></svg></button>
   <form id="achat-form" novalidate>
-    <header><h2 id="achat-titre"></h2><p id="achat-sous"></p><button type="button" id="achat-plier" aria-expanded="true" aria-controls="achat-choix"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></button></header>
+    <header><h2 id="achat-titre"></h2><p id="achat-sous"></p><button type="button" id="achat-plier" aria-label="Rouvrir les choix" aria-expanded="true" aria-controls="achat-choix"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 15 7-7 7 7"/></svg></button></header>
     <div id="achat-choix">
       <div id="achat-photos" role="group" aria-label="Essayer une autre photo"></div>
       <fieldset id="achat-formats"><legend>Format du tirage</legend><div></div><p id="achat-echelle"><span id="achat-bords"></span><span id="achat-canape">À l’échelle : le canapé mesure 2,30 m de large.</span></p></fieldset>
@@ -152,6 +153,6 @@ function panne() {
   document.getElementById('secours').hidden = false;
 }
 </script>
-<script type="module" src="galerie.js?v=31" onerror="panne()"></script>
+<script type="module" src="galerie.js?v=32" onerror="panne()"></script>
 </body>
 </html>

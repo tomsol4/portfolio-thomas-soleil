@@ -1,11 +1,13 @@
 // Le visiteur : où il est, où il regarde, comment il marche. Et l'image : reflets, œil qui s'habitue, nuages qui
 // passent, finesse réglée sur la puissance de l'appareil.
 import * as THREE from 'three';
-import { commun, doigt, telephone } from './musee.js?v=31';
-import { Pellicule } from './pellicule.js?v=31';
+import { commun, doigt, telephone } from './musee.js?v=32';
+import { Pellicule } from './pellicule.js?v=32';
 
 export const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const MARGE = 0.36, PAS = 0.2, TAU = Math.PI * 2, HAUT_PORTE = 3.05;
+// fenêtre des choix ouverte, l'image est plus serrée : on se tient un peu plus loin du tirage que quand on marche librement
+const RETRAIT = 1.17;
 // l'image, de la plus belle à la plus légère : bords lissés, finesse, halo, reflets
 const QUALITES = [[4, 1, true, 1], [2, 1, true, 1], [2, 0.85, true, 1], [2, 0.7, true, 1], [2, 0.7, false, 1], [2, 0.55, false, 1], [2, 0.55, false, 0]];
 const borne = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -66,11 +68,11 @@ class Sol {
     const n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.06));
     let avance = false;
     for (let k = 0; k < n; k++) {
-      const ux = dx / n, uz = dz / n;
+      const ux = dx / n, uz = dz / n, dehors = !this.libre(pos.x, pos.z);      // dehors : au-dessus d'un meuble, d'où il faut pouvoir sortir
       // tout droit, sinon de biais, sinon le long du mur : un banc ou un angle ne bloque pas
       for (const a of [0, 0.35, -0.35, 0.7, -0.7, 1.05, -1.05, 1.35, -1.35]) {
         const c = Math.cos(a), s = Math.sin(a), f = c, x = pos.x + (ux * c - uz * s) * f, z = pos.z + (ux * s + uz * c) * f;
-        if (this.libre(x, z)) { pos.x = x; pos.z = z; avance = true; break; }
+        if (this.libre(x, z) || dehors && this.salleEn(x, z, MARGE)) { pos.x = x; pos.z = z; avance = true; break; }
       }
     }
     return avance;
@@ -202,7 +204,8 @@ export class Visite {
   }
 
   decaler(dx, dy) { this.decalage = [dx, dy]; this.cadrer(); this.salir(3); }
-  recentrer(dure = 1.8) { this.recentrage = { de: this.decalage ?? [0, 0], t: 0, dure }; }      // l'image glisse vers son milieu en marchant
+  // l'image glisse vers son milieu, et retrouve son champ habituel ; sens -1 : elle en repart, vers la vue d'un tirage
+  recentrer(dure = 1.8, sens = 1) { this.recentrage = { t: this.recentrage?.t ?? (sens > 0 ? 0 : 1), sens, dure: calme ? 0.01 : dure }; }
   cadrer() {      // l'image est décalée sans incliner la tête : les cadres restent droits
     const w = innerWidth, h = innerHeight, repos = [0, h * (this.camera.aspect < 0.8 ? 0.07 : 0.042)], [dx, dy] = this.decalage?.some(Boolean) ? this.decalage : repos, r = this.recentrage;
     const k = r ? doux(0, 1, r.t) : 0;
@@ -240,15 +243,16 @@ export class Visite {
   // le regard suit un peu le doigt, sans quitter la photo ; 0 : on revient bien en face
   pencher(d) { if (this.trajet || this.face === null) return; const n = this.musee.oeuvres[this.face].n; this.vise.cap = this.pose.cap + ecartAngle(this.pose.cap, Math.atan2(n.x, n.z)) + borne(d, -0.5, 0.5); this.salir(); }
 
-  marcher(x, z, { cap = null, tangage = 0, oeuvre = null, y = this.plan.oeil, seuil = false, reculer = false } = {}) {
-    const p = this.pose.pos, pts = this.sol.chemin([p.x, p.z], [x, z]);
+  // vers : ce que l'on regarde en marchant ({ c, n }) ; droit : par-dessus les meubles, sans les contourner
+  marcher(x, z, { cap = null, tangage = 0, oeuvre = null, vers = null, y = this.plan.oeil, seuil = false, reculer = false, droit = false } = {}) {
+    const p = this.pose.pos, pts = droit ? [[p.x, p.z], [x, z]] : this.sol.chemin([p.x, p.z], [x, z]);
     if (!pts) return false;
     const cumul = [0];
     for (let i = 1; i < pts.length; i++) cumul.push(cumul[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
     const long = cumul.at(-1), tour = cap === null ? 0 : Math.abs(ecartAngle(this.pose.cap, cap));
     this.vel.set(0, 0, 0); this.face = null; this.seuil = seuil; this.derive = null;
     const duree = borne(Math.max(0.7 + long / 2.5 - Math.max(0, long - 8) * 0.22, tour * 0.8 + 0.5), 0.9, 9);
-    this.trajet = { y0: this.pose.pos.y, y, pts, cumul, long, t: 0, duree, tan0: this.pose.tangage, cap, tangage, oeuvre, reculer, libre: false, tourne: 0 };
+    this.trajet = { y0: this.pose.pos.y, y, pts, cumul, long, t: 0, duree, tan0: this.pose.tangage, cap, tangage, oeuvre, vers: oeuvre !== null ? this.musee.oeuvres[oeuvre] : vers, reculer, libre: false, tourne: 0 };
     this.salir();
     return true;
   }
@@ -256,7 +260,7 @@ export class Visite {
   regardVers(x, z) {
     const p = this.pose.pos, sens = Math.hypot(x - p.x, z - p.z) > 0.6 ? Math.atan2(p.x - x, p.z - z) : this.pose.cap;
     let mieux = null;
-    for (const { c, n } of this.musee.oeuvres) {
+    for (const { c, n } of this.salle === 'salon' && this.musee.tiree ? [this.musee.tiree] : this.musee.oeuvres) {
       const vx = c.x - x, vz = c.z - z, d = Math.hypot(vx, vz), cap = Math.atan2(-vx, -vz), e = Math.abs(ecartAngle(sens, cap)), note = e + d * 0.07;
       if (d < 1.2 || d > 9 || e > 1 || -(vx * n.x + vz * n.z) / d < 0.35 || note > (mieux?.note ?? 9) || !this.sol.voit([x, z], [c.x + n.x * 0.1, c.z + n.z * 0.1])) continue;
       mieux = { note, cap };
@@ -275,16 +279,26 @@ export class Visite {
     return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * t, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * t];
   }
 
-  // Le bon recul devant une photo : entière à l'écran, avec de l'air autour, et bien en face
+  // Le bon recul devant un cadre : entier à l'écran, avec de l'air autour
+  reculPour([large, haut]) {
+    const tv = Math.tan(THREE.MathUtils.degToRad(this.champ / 2)), th = tv * this.camera.aspect, debout = this.camera.aspect < 0.8, couche = innerHeight < 500;
+    return Math.max(haut / 2 / (tv * (debout ? 0.58 : couche ? 0.60 : 0.645)), large / 2 / (th * (debout ? 0.93 : 0.62)), 1.2);
+  }
+  // … et bien en face
   devantPhoto(index, air = 1) {
-    const o = this.musee.oeuvres[index], tv = Math.tan(THREE.MathUtils.degToRad(this.champ / 2)), th = tv * this.camera.aspect;
-    const debout = this.camera.aspect < 0.8, couche = innerHeight < 500, cap = Math.atan2(o.n.x, o.n.z);
-    const ideal = air * Math.max(o.cadre[1] / 2 / (tv * (debout ? 0.58 : couche ? 0.60 : 0.645)), o.cadre[0] / 2 / (th * (debout ? 0.93 : 0.62)), 1.2);
+    const o = this.musee.oeuvres[index], cap = Math.atan2(o.n.x, o.n.z), ideal = air * this.reculPour(o.cadre);
     for (const e of [0, 0.35, -0.35, 0.7, -0.7]) for (let d = ideal; d > Math.max(0.8, ideal * 0.55); d -= 0.05) {
       const x = o.c.x + o.n.x * d + o.droite.x * e, z = o.c.z + o.n.z * d + o.droite.z * e;
       if (this.sol.libre(x, z) && this.sol.voit([x, z], [o.c.x + o.n.x * 0.1, o.c.z + o.n.z * 0.1])) return { x, z, cap, y: o.c.y, tangage: 0, oeuvre: index };
     }
     return { ...this.arrivee(o.salle), tangage: 0, oeuvre: index };
+  }
+  // devant le tirage du salon : au plus près d'où on le voit en entier, là où les meubles laissent la place de se tenir
+  devantTirage() {
+    const { c, n, papier, cadre } = this.musee.tiree, p = { cap: Math.atan2(n.x, n.z), tangage: 0, y: c.y };
+    let d = this.reculPour(papier.map(cm => cm / 100 + 2 * cadre));
+    while (d < 5 && !this.sol.libre(c.x + n.x * d, c.z + n.z * d)) d += 0.05;
+    return { ...p, x: c.x + n.x * d, z: c.z + n.z * d };
   }
 
   regarder(dcap, dtan) {
@@ -299,34 +313,59 @@ export class Visite {
   // ---------- Autour d'un tirage (achat.js) ----------
   // On tourne autour de lui et l'on s'en approche sans jamais le quitter des yeux. a : l'angle, depuis sa face ; r : la
   // distance. va et vr sont ceux que l'on demande (souris, doigts, clavier, clic au sol) ; la vue les rejoint en douceur
-  entourer(o) {
-    const { orbite } = this;
-    if (!orbite) this.poser(o.c.x + o.n.x * o.loin, o.c.z + o.n.z * o.loin, Math.atan2(o.n.x, o.n.z), 0, o.oeil, true);
-    this.orbite = { a: 0, va: 0, r: o.loin, vr: o.loin, vif: 9, ...orbite, ...o };
+  // ici : on est déjà dans la pièce ; la vue part de là, et le regard revient vers le tirage
+  entourer(o, ici = false) {
+    const { orbite, pose: { pos, cap, tangage } } = this, depart = {};
+    if (!orbite && ici) {
+      const [a, r] = this.depuis(o, pos.x, pos.z);
+      Object.assign(depart, { a, r, va: borne(a, ...o.angles), vr: borne(r * RETRAIT, o.pres, o.loin), vif: 4, venue: { pos: pos.clone(), cap, tangage, t: 0 } });
+      this.poser(pos.x, pos.z, cap, tangage, pos.y, true);
+      this.recentrer(1, -1);
+    } else if (!orbite) this.poser(o.c.x + o.n.x * o.loin, o.c.z + o.n.z * o.loin, Math.atan2(o.n.x, o.n.z), 0, o.oeil, true);
+    if (this.recentrage?.sens > 0) this.recentrage = null;
+    this.orbite = { a: 0, va: 0, r: o.loin, vr: o.loin, vif: 9, ...orbite, ...depart, ...o };
     this.autour();
   }
+  // la fenêtre se ferme : on marche librement. On garde sa place ; mais on se tient dans la pièce, ni sur le pas de sa porte ni
+  // au-dessus d'un meuble. Le regard ne quitte pas le tirage
+  liberer() {
+    const { c } = this.orbite, { pos, cap } = this.pose, r = Math.hypot(pos.x - c.x, pos.z - c.z), la = d => [c.x + (pos.x - c.x) * d / r, c.z + (pos.z - c.z) * d / r];
+    let d = r / RETRAIT;
+    while (d < 5.9 && !this.sol.libre(...la(d))) d += 0.05;
+    const [x, z] = la(d);
+    this.orbite = null;
+    this.recentrer(1);
+    if (calme) return this.poser(x, z, cap, 0, this.plan.oeil, true);
+    this.marcher(x, z, { droit: true });
+    this.trajet.libre = true;
+  }
+  depuis({ c, n }, x, z) { const vx = x - c.x, vz = z - c.z; return [Math.atan2(vx * n.z - vz * n.x, vx * n.x + vz * n.z), Math.hypot(vx, vz)]; }      // un point de la pièce, vu du tirage : angle et distance
   cibler(a, r, vif = 4) { Object.assign(this.orbite, { va: borne(a, ...this.orbite.angles), vr: borne(r, 1, this.orbite.loin), vif }); this.salir(); }
   tourner(da, vif = 16) { if (this.orbite) this.cibler(this.orbite.va + da, this.orbite.vr, vif); }
   approcher(k) { if (!this.orbite) return; const { va, vr } = this.orbite, d = this.distance(va, vr) * k; this.cibler(va, k > 1 ? Math.max(vr, d) : d, 10); }
-  rejoindre(x, z) { const { c, n } = this.orbite, vx = x - c.x, vz = z - c.z; this.cibler(Math.atan2(vx * n.z - vz * n.x, vx * n.x + vz * n.z), Math.hypot(vx, vz)); }
+  rejoindre(x, z) { this.cibler(...this.depuis(this.orbite, x, z)); }
   get ecarte() { const o = this.orbite; return !!o && (Math.abs(o.va) > 0.03 || o.vr < o.loin - 0.1); }
   // la pièce a des murs : à quelle distance du tirage on peut se tenir de ce côté
   distance(a, r) { const { fond, large } = this.orbite, c = Math.cos(a); return borne(r, 1 / c, Math.min(fond / c, large / Math.max(1e-6, Math.abs(Math.sin(a))))); }
   graviter(dt) {
-    const o = this.orbite, { avant, cote, tour } = this.envie;
+    const o = this.orbite, { avant, cote, tour } = this.envie, { venue } = o;
+    if (venue && (calme || (venue.t += dt) >= 1)) o.venue = null;
     if (tour || cote) this.tourner((tour || cote) * dt * 0.9);
     if (avant) this.approcher(Math.exp(-avant * dt));
     const da = o.va - o.a, dr = this.distance(o.va, o.vr) - o.r, k = calme || Math.abs(da) < 3e-4 && Math.abs(dr) < 1e-3 ? 1 : 1 - Math.exp(-dt * o.vif);
-    if (!da && !dr) return false;
+    if (!da && !dr && !venue) return false;
     o.a = k === 1 ? o.va : o.a + da * k;
     o.r = this.distance(o.a, k === 1 ? o.vr : o.r + dr * k);
     this.autour();
     return true;
   }
   autour() {      // de près, l'œil monte à la hauteur du tirage, et l'image se centre sur lui
-    const { c, n, a, r, loin, oeil, gauche, haut, milieu } = this.orbite, { pose, vise } = this, p = 1 - doux(2.4, loin, r), cos = Math.cos(a) * r, sin = Math.sin(a) * r;
-    pose.pos.set(c.x + n.x * cos + n.z * sin, this.hauteur = oeil + (c.y - oeil) * p, c.z + n.z * cos - n.x * sin);
-    pose.cap = vise.cap = Math.atan2(pose.pos.x - c.x, pose.pos.z - c.z); pose.tangage = vise.tangage = 0;
+    const { c, n, a, r, loin, oeil, gauche, haut, milieu, venue } = this.orbite, { pose, vise } = this, p = 1 - doux(2.4, loin, r), cos = Math.cos(a) * r, sin = Math.sin(a) * r;
+    pose.pos.set(c.x + n.x * cos + n.z * sin, oeil + (c.y - oeil) * p, c.z + n.z * cos - n.x * sin);
+    let cap = Math.atan2(pose.pos.x - c.x, pose.pos.z - c.z), tangage = 0;
+    if (venue) { const m = 1 - doux(0, 1, venue.t); pose.pos.lerp(venue.pos, m); cap += ecartAngle(cap, venue.cap) * m; tangage = venue.tangage * m; }
+    this.hauteur = pose.pos.y;
+    pose.cap = vise.cap = cap; pose.tangage = vise.tangage = tangage;
     this.decaler(gauche, haut + (milieu - haut) * p);
   }
 
@@ -461,7 +500,7 @@ export class Visite {
       pose.pos.y = this.hauteur = T.y0 + (T.y - T.y0) * doux(0.35, 1, u);
       if (!T.libre) {
         // on regarde où l'on va ; dès que la photo est en vue, on ne la quitte plus des yeux
-        const o = T.oeuvre !== null ? this.musee.oeuvres[T.oeuvre] : null, p = this.surLeChemin(Math.min(T.long, s + 1.7)), d = Math.hypot(p[0] - x, p[1] - z);
+        const o = T.vers, p = this.surLeChemin(Math.min(T.long, s + 1.7)), d = Math.hypot(p[0] - x, p[1] - z);
         if (d > 0.4) T.route = Math.atan2(x - p[0], z - p[1]);
         let but = T.route ?? T.cap ?? pose.cap;
         if (o) {
@@ -520,7 +559,12 @@ export class Visite {
     // les couleurs d'une photo sont exactes dès qu'on se tourne vers elle
     for (const o of this.musee.oeuvres) { const p = o.mesh?.material.uniforms.propre; if (!p) continue; const q = (o.index === this.devant ? 1 : 0) - p.value; if (Math.abs(q) > 0.01) { p.value += q * (1 - Math.exp(-dt * 4)); this.salir(); } else if (q) p.value += q; }
     if (this.arrive && !bouge) { const T = this.arrive; this.arrive = null; this.surArrivee(T); }
-    if (this.recentrage) { const r = this.recentrage; r.t = Math.min(1, r.t + dt / r.dure); this.cadrer(); this.salir(); if (r.t >= 1) { this.recentrage = null; this.decalage = null; this.ouverture = null; this.cadrer(); } }
+    if (this.recentrage) {
+      const r = this.recentrage;
+      r.t = borne(r.t + r.sens * dt / r.dure, 0, 1);
+      if (r.t === (r.sens > 0 ? 1 : 0)) { this.recentrage = null; if (r.sens > 0) this.decalage = this.ouverture = null; }
+      this.cadrer(); this.salir();
+    }
     // la nuit tombe, le jour se lève
     if (this.heure !== this.nuitVoulue) { this.heure = calme ? this.nuitVoulue : this.heure < this.nuitVoulue ? Math.min(1, this.heure + dt / 3.6) : Math.max(0, this.heure - dt / 3.6); this.lune = true; }
     // des nuages passent devant le soleil ; l'eau, le vent et la poussière bougent

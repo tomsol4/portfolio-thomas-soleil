@@ -45,6 +45,7 @@ canvas.glisse{cursor:grabbing}
 .legende p{margin-top:5px;font-size:.88rem;color:var(--sable)}
 #cartel-album{display:inline-block;padding:8px 0 0;font-size:.88rem}
 #cartel.salle h2{font-size:clamp(2.7rem,5vw,4.6rem);line-height:.95;letter-spacing:-.01em}
+#cartel.chez #voir,#cartel.chez .pas{display:none}      /* chez soi, il n'y a qu'un tirage */
 .actions{display:flex;flex:none;gap:10px}
 .actions button{min-height:52px;padding:0 24px;font-size:.92rem;white-space:nowrap;transition:background .2s,color .2s,border-color .2s}
 .actions button:not(.plein){border:1px solid var(--filet)}
@@ -93,12 +94,18 @@ canvas.glisse{cursor:grabbing}
 #achat-geste{width:max-content;max-width:calc(2*var(--x) - 24px);padding:11px 18px;white-space:normal!important;text-align:center;text-wrap:balance;background:rgba(18,14,10,.82);color:var(--creme);font-size:.88rem;transition:opacity .6s,visibility .6s}
 #achat-geste.gone{opacity:0;visibility:hidden}
 @media (hover:hover){#mur button:hover{background:#fff}}
-#achat{position:fixed;z-index:3;top:0;right:0;bottom:0;width:min(420px,100vw);overflow:auto;overscroll-behavior:contain;background:var(--creme);color:var(--nuit);--filet:rgba(21,18,15,.24);--gris:#655c50;--marge:34px;animation:venir .5s cubic-bezier(.2,.7,.2,1)}
+#achat{position:fixed;z-index:3;top:0;right:0;bottom:0;width:min(420px,100vw);overflow:auto;overscroll-behavior:contain;background:var(--creme);color:var(--nuit);--filet:rgba(21,18,15,.24);--gris:#655c50;--marge:34px;animation:venir .5s cubic-bezier(.2,.7,.2,1);transition:transform .32s cubic-bezier(.5,0,.8,.4)}
+#achat.part{animation:none;transform:translateX(100%)}
 @keyframes venir{from{transform:translateX(40px);opacity:0}}
 #achat:focus{outline:none;box-shadow:none}
+/* la croix reste dans son coin, même quand le panneau défile, et ne prend pas de place */
+#achat-croix{position:sticky;z-index:1;top:10px;display:grid;place-items:center;width:44px;height:44px;margin:0 10px -44px auto;background:var(--creme);transition:background .2s}
+#achat-croix svg,#achat-plier svg{width:24px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
+@media (hover:hover){#achat-croix:hover{background:#e6dfd1}}
 #achat-plier{display:none}
 #achat form{display:flex;flex-direction:column;justify-content:center;min-height:100%;padding:36px var(--marge)}
 #achat h2{font-size:2.1rem;line-height:1.05}
+#achat header{padding-right:24px}
 #achat header p{margin-top:7px;color:var(--gris);font-size:.92rem}
 #achat fieldset{margin:26px 0 0;padding:0;border:0}
 #achat-photos{position:relative;display:flex;gap:6px;margin:22px calc(-1*var(--marge)) 0;padding:3px var(--marge);overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 34px calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,transparent,#000 34px calc(100% - 34px),transparent)}
@@ -206,13 +213,15 @@ canvas.glisse{cursor:grabbing}
   #achat .plein{min-height:50px}
 }
 @media (max-width:800px),(max-aspect-ratio:4/5){
-  #achat{--marge:18px;top:auto;left:0;width:auto;max-height:68dvh;animation-name:monter;transition:max-height .32s cubic-bezier(.3,.6,.2,1)}
+  #achat{--marge:18px;top:auto;left:0;width:auto;max-height:68dvh;animation-name:monter;transition:max-height .32s cubic-bezier(.3,.6,.2,1),transform .32s cubic-bezier(.5,0,.8,.4)}
+  #achat.part{transform:translateY(100%)}
   #achat.plie{max-height:var(--replie);overflow:hidden}
   #achat-choix>:not(#achat-pied){transition:opacity .2s}
   .plie #achat-choix>:not(#achat-pied){opacity:0}
-  #achat-plier{position:absolute;top:4px;right:calc(50% - min(50%,340px) + 6px);display:grid;place-items:center;width:48px;height:48px}
-  #achat-plier svg{width:24px;fill:none;stroke:currentColor;stroke-width:1.5;transition:transform .3s}
-  .plie #achat-plier svg{transform:rotate(180deg)}
+  #achat-croix{top:4px;width:48px;height:48px;margin:0 calc(50% - min(50%,340px) + 6px) -48px auto}
+  /* replié, une flèche prend la place de la croix : elle rouvre les choix */
+  .plie #achat-croix{display:none}
+  .plie #achat-plier{position:absolute;top:4px;right:calc(50% - min(50%,340px) + 6px);display:grid;place-items:center;width:48px;height:48px}
   @keyframes monter{from{transform:translateY(60px);opacity:0}}
   #achat form{min-height:0;max-width:680px;margin:auto;padding:14px var(--marge) calc(var(--bas) + 4px)}
   #achat header{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;padding-right:44px}
@@ -253,6 +262,8 @@ canvas.glisse{cursor:grabbing}
   #acheter{order:3}
   #next{order:4}
   #acheter[hidden]~#voir{grid-column:span 2}
+  #cartel.chez .actions{grid-template-columns:1fr}
+  #cartel.chez #acheter span{display:inline}
   #plan{top:auto;bottom:var(--bas);right:12px;left:12px;width:auto;padding:16px 10px 4px;z-index:3}
   #plan>p{padding-inline:10px}
   #carte button{font-size:.92rem}
@@ -294,7 +305,9 @@ canvas.glisse{cursor:grabbing}
   #plan{top:8px;bottom:auto;left:auto;right:12px;width:min(480px,70vw);z-index:3;padding:8px 14px 0}
   #carte{width:min(100%,66dvh * 1.376);margin:auto}
   #achat{--marge:18px;top:0;left:auto;bottom:0;width:min(380px,50vw);max-height:none;animation-name:venir}
-  #achat-plier{display:none}
+  #achat.part{transform:translateX(100%)}
+  #achat-croix{top:4px;width:40px;height:40px;margin:0 6px -40px auto}
+  .plie #achat-plier{display:none}
   #loading h1{font-size:3.4rem}
   #barre,#seuil{margin-top:16px}
   #viewer figure{padding:8px 70px 2px}
@@ -304,7 +317,7 @@ canvas.glisse{cursor:grabbing}
   #viewer .actions .plein{min-height:44px}
   #hint{top:auto;bottom:calc(var(--bas) + 60px);padding:8px 14px;font-size:.84rem}
   #achat form{min-height:100%;padding-block:12px}
-  #achat header{display:flex;align-items:baseline;gap:0 12px;padding:0}
+  #achat header{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px;padding:0 26px 0 0}
   #achat h2{font-size:1.4rem}
   #achat header p{margin:0;font-size:.82rem}
   #achat-photos{margin-top:7px;-webkit-mask-image:none;mask-image:none}

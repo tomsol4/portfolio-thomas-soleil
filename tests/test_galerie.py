@@ -43,9 +43,19 @@ PRINT_ROOM = r"""() => { const { musee, visite, ui } = __galerie, t = musee.tire
         if (g.style.opacity === '0' || !dedans(r) || touche(r, tirage) || boutons.some(s => touche(r, s))) faux.push(['cote illisible', r]); }
     return { angle: o.a * 180 / Math.PI, distance: o.r, ecart, faux, bonne: t.photo === ui.achat.oeuvre.photo, choix: ui.achat.resume(), taille: ui.achat.format.taille[1], centre: ecran(a.clone().add(c).multiplyScalar(0.5)) }; }"""
 # Où l'on est, pour comparer avant et après avoir actualisé la page.
-PLACE = """() => { const { visite, ui, pose } = __galerie, o = visite.orbite, n = v => Math.round(v * 1000) / 1000;
+PLACE = """() => { const { visite, ui, pose, musee: { tiree } } = __galerie, o = visite.orbite, n = v => Math.round(v * 1000) / 1000;
     return { vue: [pose.pos.x, pose.pos.y, pose.pos.z, Math.cos(pose.cap), Math.sin(pose.cap), pose.tangage].map(n), salle: visite.salle, photo: visite.face, nuit: visite.nuitVoulue, adresse: location.hash,
-        ecran: ui.etat.vue ?? null, tirage: o && ui.achat.resume(), etape: o && ui.achat.ou, replie: o && ui.achat.plie }; }"""
+        ecran: ui.etat.vue ?? null, tirage: o && ui.achat.resume(), etape: o && ui.achat.ou, replie: o && ui.achat.plie, mur: ui.etat.vue === 'piece' && [tiree.photo, tiree.papier.join(' × '), tiree.cadre] }; }"""
+# La croix de la fenêtre des choix : pour chaque photo, ce qui la cache ou la touche.
+CROSS = """() => { const { ui } = __galerie, panneau = document.getElementById('achat'), croix = document.getElementById('achat-croix'), boite = e => e.getBoundingClientRect(), faux = [];
+    for (const o of ui.oeuvres) if (o.vente.length) {
+        ui.achat.preparer(o.index); panneau.scrollTop = 0;
+        const c = boite(croix), touche = (r, marge) => r.width && r.right > c.left + marge && r.left < c.right - marge && r.bottom > c.top + marge && r.top < c.bottom - marge;
+        if (!croix.contains(document.elementFromPoint((c.left + c.right) / 2, (c.top + c.bottom) / 2))) faux.push([o.id, 'cachée']);
+        for (const id of ['achat-titre', 'achat-sous']) { const r = document.createRange(); r.selectNodeContents(document.getElementById(id)); if ([...r.getClientRects()].some(q => touche(q, 8))) faux.push([o.id, id]); }
+        for (const e of panneau.querySelectorAll('button:not(#achat-croix), label')) if (touche(boite(e), 1)) faux.push([o.id, e.id || e.textContent.trim() || 'une photo de la bande']);
+    }
+    return faux; }"""
 
 
 class Gallery(unittest.TestCase):
@@ -496,9 +506,154 @@ class GalleryInBrowser(unittest.TestCase):
         for button in strip.locator('button').all()[-4:]:
             button.evaluate('e => e.click()')
         self.print_room(page)
+        # Échap ferme la fenêtre, comme la croix ; encore une fois : retour à la photo
+        page.keyboard.press('Escape')
+        expect(page.locator('#achat')).to_be_hidden()
+        self.assertEqual(page.evaluate('__galerie.visite.salle'), 'salon')
         page.keyboard.press('Escape')
         self.settled(page, page.evaluate('__galerie.ui.achat.index'))
         self.assertFalse(errors, errors)
+
+    def test_closing_the_choices_to_walk_in_the_room(self):
+        self.walk_in_the_room(phone=False)
+
+    def test_closing_the_choices_on_a_phone(self):
+        self.walk_in_the_room(phone=True)
+
+    def walk_in_the_room(self, phone):
+        """La croix ferme la fenêtre des choix : la vue s'élargit sans à-coup et l'on marche librement dans la pièce, le même
+        tirage au mur. Les choix se rouvrent comme on les avait laissés ; page actualisée et bouton « retour » suivent."""
+        index, other = [i for i, art in enumerate(self.plan['oeuvres']) if len(art['vente']) > 2 and art['salle'] == 'garde'][:2]
+        film = """void (window.film = [], (function image(t) { const { musee, visite } = __galerie, p = musee.tiree.c.clone().project(visite.camera);
+            film.push([t ?? performance.now(), (p.x + 1) / 2 * innerWidth, (1 - p.y) / 2 * innerHeight]); if (film.length < 200) requestAnimationFrame(image); })())"""
+        where = '() => { const { visite: v, pose: p } = __galerie; return [p.pos.x, p.pos.z, p.cap, v.sol.libre(p.pos.x, p.pos.z), v.salle]; }'
+        page, errors = self.visit('#garde', phone=phone)
+        press = lambda name: page.locator(name).tap() if phone else page.locator(name).click()
+        touch = lambda point: page.touchscreen.tap(*point) if phone else page.mouse.click(*point)
+        still = lambda: page.wait_for_function('!__galerie.visite.trajet && !__galerie.visite.recentrage && !__galerie.visite.enMarche', timeout=20000)
+
+        def close(smooth=False):
+            if smooth:
+                page.evaluate(film)
+            press('#achat-croix')
+            expect(page.locator('#achat')).to_be_hidden()
+            expect(page.locator('#acheter')).to_have_text('Rouvrir les choix')
+            still()
+            x, z, _, free, room = page.evaluate(where)
+            self.assertTrue(free and room == 'salon', (x, z, room))
+
+        def shown():
+            return self.print_room(page)['choix'], page.evaluate(wall)
+        wall = '[__galerie.musee.tiree.photo, ...__galerie.musee.tiree.papier]'
+        page.evaluate(f'__galerie.ui.allerPhoto({index})')
+        self.settled(page, index)
+        press('#acheter')
+        self.print_room(page)
+        page.evaluate(f'__galerie.ui.achat.essayer({other})')      # une autre photo, prise dans la bande
+        self.choose(page, 'finitions', 'chene')
+        self.choose(page, 'formats', str(self.plan['oeuvres'][other]['vente'][-1]))
+        chosen, address, steps = shown(), page.url, page.evaluate('history.length')
+        close(smooth=True)
+        frames = page.evaluate('film')
+        jump = max(math.dist(a[1:], b[1:]) / max(16, b[0] - a[0]) * 16 for a, b in zip(frames, frames[1:]))
+        self.assertLess(jump, 15, 'l’image glisse, sans saut')
+        self.assertGreater(math.dist(frames[0][1:], frames[-1][1:]), 60, 'elle s’est élargie')
+        self.assertEqual(page.evaluate(wall), chosen[1], 'le même tirage au mur')
+        self.assertEqual((page.url, page.evaluate('history.length')), (address, steps))
+        expect(page.locator('#cartel-texte')).to_contain_text(re.compile('chêne', re.I))
+        # marcher et regarder partout : clavier, souris ou doigt
+        if not phone:
+            before = page.evaluate(where)
+            page.keyboard.down('ArrowUp')
+            page.wait_for_timeout(500)
+            page.keyboard.up('ArrowUp')
+            still()
+            self.assertGreater(page.evaluate(where)[0], before[0] + 0.3, 'les flèches font avancer')
+            page.mouse.move(700, 300)
+            page.mouse.down()
+            page.mouse.move(400, 300, steps=8)
+            page.mouse.up()
+            still()
+            self.assertGreater(abs(page.evaluate(where)[2] - before[2]), 0.2, 'glisser fait tourner la tête')
+        facing = 'void __galerie.visite.poser(4.35, 13.9, -Math.PI / 2)'
+        page.evaluate(facing)
+        page.wait_for_timeout(100)
+        touch(page.evaluate("""() => { for (let y = innerHeight * 0.8; y > innerHeight / 2; y -= 8) for (const x of [0.3, 0.7, 0.15, 0.85]) if (__galerie.visite.viser(x * innerWidth, y)?.genre === 'sol' && document.elementFromPoint(x * innerWidth, y).id === 'scene') return [x * innerWidth, y]; }"""))
+        page.wait_for_timeout(100)
+        still()
+        self.assertGreater(math.dist((4.35, 13.9), page.evaluate(where)[:2]), 0.3, 'toucher le sol y mène')
+        # toucher le tirage : on va le voir de près, bien en face ; une deuxième fois : on recule
+        centre = '() => { const { musee, visite } = __galerie, p = musee.tiree.c.clone().project(visite.camera); return [(p.x + 1) / 2 * innerWidth, (1 - p.y) / 2 * innerHeight]; }'
+        page.evaluate(facing)
+        page.wait_for_timeout(100)
+        for near in (True, False):
+            touch(page.evaluate(centre))
+            page.wait_for_timeout(100)
+            still()
+            x, z, _, free, _ = page.evaluate(where)
+            self.assertEqual((x > 5.5, free), (near, True))
+            self.assertAlmostEqual(z, 13.9, delta=0.02)
+            self.assertAlmostEqual(page.evaluate(centre)[0], page.viewport_size['width'] / 2, delta=3)
+        expect(page.locator('#achat')).to_be_hidden()
+        press('#acheter')
+        self.assertEqual(shown(), chosen, 'la photo et les choix n’ont pas bougé')
+        close()
+        # page actualisée au milieu de la pièce : même place, même tirage, fenêtre toujours fermée
+        page.evaluate('void __galerie.visite.poser(5.1, 12.4, -1.2, 0.05)')
+        self.refreshed(page)
+        expect(page.locator('#achat')).to_be_hidden()
+        press('#acheter')
+        self.assertEqual(shown(), chosen)
+        # tout contre le tirage, on était au-dessus du canapé : on se retrouve debout dans la pièce
+        page.evaluate('void __galerie.visite.cibler(0.3, 1, 1e9)')
+        self.print_room(page)
+        close()
+        page.go_back()
+        self.settled(page, index)
+        page.go_forward()
+        self.assertEqual(shown(), chosen)
+        close()
+        press('#retour')
+        self.settled(page, other)
+        self.assertFalse(errors, errors)
+
+    def test_leaving_the_print_room_on_foot(self):
+        """Fenêtre fermée, on sort par la porte et l'on revient : « Choisir un tirage » rouvre celui qui est resté au mur, même si
+        la dernière photo regardée dans les salles en est une autre."""
+        index, other = [i for i, art in enumerate(self.plan['oeuvres']) if len(art['vente']) > 2 and art['salle'] == 'garde'][:2]
+        page, errors = self.visit('#garde')
+        page.evaluate(f'__galerie.ui.allerPhoto({index})')
+        self.settled(page, index)
+        page.locator('#acheter').click()
+        self.print_room(page)
+        page.evaluate(f'__galerie.ui.achat.essayer({other})')
+        self.choose(page, 'finitions', 'noir')
+        chosen = self.print_room(page)['choix']
+        page.locator('#achat-croix').click()
+        page.evaluate('void __galerie.visite.poser(4.6, 13.9, Math.PI / 2)')
+        for key, room in (('ArrowUp', 'porche'), ('ArrowDown', 'salon')):
+            page.keyboard.down(key)
+            page.wait_for_function(f"__galerie.visite.salle === '{room}'", timeout=20000)
+            page.wait_for_timeout(300)
+            page.keyboard.up(key)
+            page.wait_for_function('!__galerie.visite.enMarche', timeout=20000)
+            self.assertIsNone(page.evaluate('__galerie.ui.etat.vue ?? null'), 'sorti à pied : on visite')
+        page.locator('#acheter').click()
+        self.assertEqual(self.print_room(page)['choix'], chosen)
+        self.assertEqual(page.evaluate('[__galerie.ui.achat.index, __galerie.musee.tiree.photo]'), [other, self.plan['oeuvres'][other]['photo']])
+        self.assertFalse(errors, errors)
+
+    def test_cross_is_always_within_reach(self):
+        """Quelle que soit la photo, du petit téléphone au grand écran, la croix se touche et ne gêne ni le titre ni un choix."""
+        for phone, sizes in ((True, ((320, 568), (360, 640), (390, 844), (667, 375), (844, 390))), (False, ((544, 780), (1024, 600), (1366, 650), (1920, 1080)))):
+            page, errors = self.visit(f"#tirage-{next(art['id'] for art in self.plan['oeuvres'] if art['vente'])}", phone=phone)
+            self.print_room(page)
+            for width, height in sizes:
+                with self.subTest(screen=f'{width} × {height}'):
+                    page.set_viewport_size({'width': width, 'height': height})
+                    page.wait_for_timeout(200)
+                    self.assertFalse(page.evaluate(CROSS))
+            self.assertFalse(errors, errors)
 
     def test_print_room_on_a_phone(self):
         """Au doigt : glisser tourne autour du tirage, écarter deux doigts approche ; toucher le tirage le montre de près et

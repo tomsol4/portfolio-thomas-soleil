@@ -24,10 +24,12 @@ export const commun = {
   ondes: { value: Array.from({ length: 6 }, () => V4(0, 0, -99, 0)) },      // ronds dans l'eau : x, z, instant, force
 };
 
+// La lumière se lit toujours dans la surface même (centroid) : au bord, un pixel à cheval la lirait à côté, chez sa voisine
 const SOMMETS = `
 attribute vec2 uv1;
 varying vec3 vP, vN;
-varying vec2 vU, vL;
+varying vec2 vU;
+centroid varying vec2 vL;
 void main() {
 	vec4 p = modelMatrix * vec4( position, 1.0 );
 	vP = p.xyz; vN = normal; vU = uv; vL = uv1;
@@ -36,7 +38,8 @@ void main() {
 const SOMMETS_OBJET = `
 attribute vec4 lumJour, lumLampes;
 uniform vec2 K;
-varying vec3 vP, vN, vJ, vA;
+varying vec3 vP, vN;
+centroid varying vec3 vJ, vA;
 varying vec2 vU;
 void main() {
 	vec4 p = modelMatrix * vec4( position, 1.0 );
@@ -125,10 +128,10 @@ varying vec3 vP, vN;
 varying vec2 vU;
 uniform vec3 albedo;
 #ifdef OBJET
-varying vec3 vJ, vA;
+centroid varying vec3 vJ, vA;
 uniform float lampes;
 #else
-varying vec2 vL;
+centroid varying vec2 vL;
 ${LUMIERE}
 #endif
 #ifdef CAUSTIQUE
@@ -273,7 +276,8 @@ void main() {
 const EAU = `
 ${SORTIE}
 varying vec3 vP, vN;
-varying vec2 vU, vL;
+varying vec2 vU;
+centroid varying vec2 vL;
 uniform vec3 albedo;
 uniform vec4 soleil, ondes[ 6 ];
 ${LUMIERE}
@@ -318,7 +322,8 @@ void main() {
 const OEUVRE = `
 ${SORTIE}
 varying vec3 vP, vN;
-varying vec2 vU, vL;
+varying vec2 vU;
+centroid varying vec2 vL;
 ${LUMIERE}
 uniform sampler2D tPhoto, tApercu;
 uniform vec4 part;              // la place de cette photo sur la planche des aperçus
@@ -999,7 +1004,7 @@ export class Musee {
     if (this.tiree) { this.tiree.g.removeFromParent(); this.tiree.g.traverse(q => { q.geometry?.dispose(); q.material?.dispose(); }); this.cibles.splice(this.cibles.indexOf(this.tiree.mesh), 1); if (!meme && this.tiree.image.tPhoto.value !== this.vide) this.tiree.image.tPhoto.value.dispose(); }
     // les coins du papier (haut gauche, haut droit, bas droit), pour en écrire les cotes
     const coins = [[-1, 1], [1, 1], [1, -1]].map(([a, k]) => c.clone().addScaledVector(droite, a * dx).addScaledVector(HAUT, k * dy).addScaledVector(n, e));
-    this.tiree = { g, mesh, image, photo: o.photo, papier, coins, cadre: b, epaisseur: e };      // cadre : la baguette, autour du papier ; coins et épaisseur : de sa face avant au mur
+    this.tiree = { g, mesh, image, photo: o.photo, papier, coins, cadre: b, epaisseur: e, c, n };      // cadre : la baguette, autour du papier ; coins et épaisseur : de sa face avant au mur ; c, n : son centre, et vers où il regarde
     this.cibles.push(mesh);
     this.groupes.salon.add(g);
     this.surChangement();

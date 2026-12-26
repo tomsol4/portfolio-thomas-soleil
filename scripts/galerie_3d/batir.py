@@ -215,11 +215,12 @@ class Chantier:
                     pan['uv'].append((a, PLINTHE))
                     pan['normales'].append(n)
                 pan['faces'] += [(base, base + 1, base + 2), (base, base + 2, base + 3)]
-            # joint creux au pied du mur : une ombre fine entre le mur et le sol
-            sols, a = [f for f in formes if f[2]((f[0] + f[1]) / 2)[0] < 0.01], 0.0
+            # joint creux au pied du mur : une ombre fine entre le mur et le sol, cachée derrière le mur même sous une fenêtre basse
+            seuil = lambda f: f[2]((f[0] + f[1]) / 2)[0]
+            sols, a, sommet = [f for f in formes if seuil(f) < 0.01], 0.0, min([PLINTHE + 0.16, *(seuil(f) - 0.01 for f in formes if seuil(f) >= 0.01)])
             for f in sorted(sols, key=lambda f: f[0]) + [(long, long, None)]:
                 if f[0] > a + 0.01:
-                    self.joints.append({'salle': salle, 'fond': matiere, 'pied': (add(o, ex, a), add(o, ex, f[0]), ex, n, a < 1e-6, f[0] > long - 1e-6)})
+                    self.joints.append({'salle': salle, 'fond': matiere, 'haut': sommet, 'pied': (add(o, ex, a), add(o, ex, f[0]), ex, n, a < 1e-6, f[0] > long - 1e-6)})
                 a = f[1]
         if nom:
             self.cimaises[(salle, nom)] = (o, ex, n, 0.0, long)
@@ -239,7 +240,7 @@ class Chantier:
             d0 = (-0.03 if rentrant(p, -1) else 0.02) if debut else 0
             d1 = (0.03 if rentrant(q, 1) else -0.02) if fin else 0
             a, b = add(add(p, ex, d0), n, -0.02), add(add(q, ex, d1), n, -0.02)
-            j['quad'] = [add(a, HAUT, -0.15), add(b, HAUT, -0.15), add(b, HAUT, PLINTHE + 0.16), add(a, HAUT, PLINTHE + 0.16)]
+            j['quad'] = [add(a, HAUT, -0.15), add(b, HAUT, -0.15), add(b, HAUT, j['haut']), add(a, HAUT, j['haut'])]
 
     def cimaise(self, salle, nom, mur, a0, a1):
         """Portion d'un mur où l'on accroche des photos."""
@@ -308,6 +309,24 @@ class Chantier:
             p = self.plan(salle, matiere, o, ex, ey, [[(0, 0), (a, 0), (a, b), (0, b)]], uv0=u0, finesse=finesse)
             if tourne:
                 p['uv'] = [(v, u) for u, v in p['uv']]
+
+    def moulure(self, salle, matiere, x0, x1, z0, z1, profil, portes=None, finesse=1.0):
+        """Moulure qui fait le tour d'une pièce rectangulaire, coupée d'onglet dans les angles : rien ne se rentre dedans, la
+        lumière s'y lit jusqu'au bord. Dans la carte de lumière, ses bandes étroites sont étirées en largeur : il leur faut assez
+        de points. profil : [(saillie, hauteur)…] de bas en haut ; portes : {côté: (a0, a1)}, comme dans `mur`."""
+        for cote, o, ex, long in (('nord', (x0, 0, z0), (1, 0, 0), x1 - x0), ('est', (x1, 0, z0), (0, 0, 1), z1 - z0),
+                                  ('sud', (x1, 0, z1), (-1, 0, 0), x1 - x0), ('ouest', (x0, 0, z1), (0, 0, -1), z1 - z0)):
+            n, porte = cross(ex, HAUT), (portes or {}).get(cote)
+            for (d0, y0), (d1, y1) in zip(profil, profil[1:]):
+                ey, b = norm(add(add((0, 0, 0), n, d1 - d0), HAUT, y1 - y0)), math.dist((d0, y0), (d1, y1))
+                bouts = [(d0, porte[0], porte[0], d1), (porte[1], long - d0, long - d1, porte[1])] if porte else [(d0, long - d0, long - d1, d1)]
+                pan = self.plan(salle, matiere, add(add(o, n, d0), HAUT, y0), ex, ey, [[(p, 0), (q, 0), (r, b), (s, b)] for p, q, r, s in bouts],
+                                uv0=(o[0] + o[2], d0 * 5.1 + y0 * 7.3), finesse=finesse)
+                pan['lm'] = [(u * 0.4, v * max(1, 0.2 / b)) for u, v in pan['lm']]
+            coupe = list(dict.fromkeys([(0, profil[0][1]), *profil, (0, profil[-1][1])]))
+            for a, avant in zip(porte or (), (True, False)):      # ses deux bouts, de part et d'autre de la porte
+                pan = self.plan(salle, matiere, add(o, ex, a), HAUT if avant else n, n if avant else HAUT, [[(y, d) if avant else (d, y) for d, y in coupe]], finesse=finesse)
+                pan['lm'] = [(u * 4, v * 4) for u, v in pan['lm']]
 
     def poutre(self, salle, matiere, p, q, large, haut, dessus=HAUT, pas=0.35, bouts=True):
         """Poutre de p à q (axe), large × haut, en objet : le fil du bois suit sa longueur."""

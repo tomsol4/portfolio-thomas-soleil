@@ -3,9 +3,9 @@
 //   pellicule.js  halo et développement de l'image       interface.js  légende, plan, photo en grand, gestes
 //   achat.js      choisir et demander un tirage          son.js        ce que l'on entend, si on le demande
 import * as THREE from 'three';
-import { Musee, doigt, telephone } from './musee.js?v=31';
-import { Visite, calme } from './visite.js?v=31';
-import { Interface } from './interface.js?v=31';
+import { Musee, doigt, telephone } from './musee.js?v=32';
+import { Visite, calme } from './visite.js?v=32';
+import { Interface } from './interface.js?v=32';
 
 const $ = id => document.getElementById(id);
 const attendre = ms => new Promise(r => setTimeout(r, ms));
@@ -67,7 +67,7 @@ async function ouvrir() {
   const reste = (async () => {
     for (const id of ['montagne', 'garde', 'messe', 'couvent', 'toulouse', 'porche', 'salon', 'hall']) await musee.batir(id).catch(() => {});
     const i = ui.achat.parDefaut();
-    if (!ui.achat.ouvert && i >= 0) { ui.achat.preparer(i); await ui.achat.accrocher(); }
+    if (!ui.achat.ouvert && !musee.tiree && i >= 0) { ui.achat.preparer(i); await ui.achat.accrocher(); }
   })();
 
   const loading = $('loading'), commencer = async () => {
@@ -76,17 +76,19 @@ async function ouvrir() {
     canvas.focus({ preventScroll: true });
     ui.ecouterRetour();
     ui.partir({ salle, photo, vue });
-    if (vue === 'achat') await ui.achat.montrer(photo, place?.achat ?? {});      // l'image d'accueil attend que le tirage soit au mur
+    // l'image d'accueil attend que le tirage soit au mur, fenêtre des choix ouverte ou non
+    if (vue === 'achat') await ui.achat.montrer(photo, place?.achat ?? {});
+    else if (vue === 'piece') { ui.achat.reprendre(place.achat ?? {}); ui.achat.preparer(photo); await ui.achat.remettre(); }
     loading.classList.add('done');
     setTimeout(() => loading.remove(), 1500);
     if (!demande) visite.recentrer();
+    ui.reposer();
     if (vue === 'achat') return;
     if (vue === 'grand') ui.montrerLoupe(photo);
     else if (!place) ui.conseiller(demande ? (doigt ? 'Touchez une photo ou une porte' : 'Cliquez sur une photo ou une porte, glissez pour regarder autour')
       : doigt ? 'Touchez le sol pour avancer, glissez pour regarder' : 'Cliquez au sol pour avancer, glissez pour regarder autour', 14000);
-    ui.reposer();
   };
-  import('./son.js?v=31').then(({ Son }) => { ui.son = new Son(ui); }).catch(() => { $('son').hidden = true; });
+  import('./son.js?v=32').then(({ Son }) => { ui.son = new Son(ui); }).catch(() => { $('son').hidden = true; });
 
   if (demande) await commencer();
   else {
