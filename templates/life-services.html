@@ -1,0 +1,45 @@
+<main id="contenu" class="life-services-page">
+  <header class="bandeau">
+    {{WEDDING_SERVICES_PHOTO}}
+    <h1>Mes tarifs</h1>
+  </header>
+  <nav class="sommaire petit" aria-label="Les prestations"><a href="#mariage">Mariages</a><a href="#bapteme">Baptême</a><a href="#autres-evenements">Fiançailles, couple et famille</a></nav>
+
+  <section id="mariage" class="formules" aria-labelledby="life-wedding-prices">
+    <div class="centre"><h2 id="life-wedding-prices">Les <em>mariages</em></h2><span class="filet"></span><p>Trois formules, trois durées. Ce sont les tarifs de ma première saison de mariages.</p></div>
+    <div class="life-price-list">{{FORMULES}}</div>
+  </section>
+
+  <section class="compris" aria-labelledby="compris-title">
+    <h2 id="compris-title">Dans chaque <em>formule</em></h2>
+    <dl>
+      <div><dt>Avant le mariage</dt><dd>Un rendez-vous pour préparer la journée ensemble.</dd></div>
+      <div><dt>Les photos</dt><dd>Des premières photos dès le lendemain. Toutes les autres en un mois maximum, triées et retouchées, dans une galerie privée en ligne.</dd></div>
+      <div><dt>Combien de photos&nbsp;?</dt><dd>100 photos pour la cérémonie, 250 pour la demi-journée et 400 pour la journée. C’est le minimum&nbsp;: s’il y en a plus de bonnes, je vous les donne aussi.</dd></div>
+      <div><dt>Et l’argentique&nbsp;?</dt><dd>Il peut s’ajouter à chaque formule, en option. Dites-moi si vous en avez envie&nbsp;: on en parle au rendez-vous, et le prix dépend du nombre de pellicules.</dd></div>
+      <div><dt>Déplacement et hébergement</dt><dd>Ils sont à la charge des mariés. Le montant est écrit dans le devis.</dd></div>
+      <div><dt>Pour réserver</dt><dd>Un contrat et un acompte bloquent votre date.</dd></div>
+    </dl>
+  </section>
+
+  <section id="bapteme" class="travail bapteme" aria-labelledby="life-baptism-title">
+    <div class="duo">{{BAPTISM_DETAIL}}{{BAPTISM_CEREMONY}}</div>
+    <div>
+      <h2 id="life-baptism-title">Le baptême</h2>
+      <p class="prix"><small>À partir de</small> {{PRIX_BAPTEME}}</p>
+      <p>La cérémonie, puis les photos avec la famille, le parrain et la marraine. Photos retouchées, livrées dans une galerie privée.</p>
+      <a class="button" href="contact.html?projet=bapteme">Demander un devis</a>
+    </div>
+  </section>
+
+  <section id="autres-evenements" class="autres" aria-labelledby="life-other-title">
+    <div class="centre"><h2 id="life-other-title">Fiançailles, couple <em>&amp; famille</em></h2><span class="filet"></span></div>
+    <div class="autres-liste">
+      <article><h3>Fiançailles</h3><p class="prix">{{PRIX_FIANCAILLES}}</p><p>La fête, le couple et les deux familles.</p><a class="button" href="contact.html?projet=fiancailles" aria-label="Demander un devis pour des fiançailles">Demander un devis</a></article>
+      <article><h3>Couple</h3><p class="prix">{{PRIX_SEANCE_COUPLE}}</p><p>Une séance à deux, dans un lieu que vous choisissez.</p><a class="button" href="contact.html?projet=couple" aria-label="Demander un devis pour une séance de couple">Demander un devis</a></article>
+      <article><h3>Famille</h3><p class="prix">{{PRIX_SEANCE_FAMILLE}}</p><p>Une séance chez vous ou dehors.</p><a class="button" href="contact.html?projet=famille" aria-label="Demander un devis pour une séance en famille">Demander un devis</a></article>
+    </div>
+    <p class="autres-suite">Vous préparez autre chose&nbsp;? <a href="contact.html?projet=evenement">Parlez-moi de votre événement</a>.</p>
+  </section>
+  {{VOTRE_DATE}}
+</main>

@@ -1,0 +1,26 @@
+/* Album de baptême (protégé). Les pages de l'univers mariage sont habillées par css/mariage.css. */
+.instants-de-vie-page{--bg:#f7f5f0;--paper:#fffdf9;--sand:#efebe3;--ink:#2c2928;--muted:#625d58;--line:#d8d2c8;--accent:#735538;--dark:#2c2928;--on-dark:#f7f5f0;--on-dark-muted:#d9d3c8}
+.instants-de-vie-page h1,.instants-de-vie-page h2,.instants-de-vie-page h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;letter-spacing:.01em}
+.instants-de-vie-page h1 em,.instants-de-vie-page h2 em{font-weight:400}
+.instants-de-vie-page main .kicker{font-size:.75rem;letter-spacing:.16em;color:var(--accent)}
+.instants-de-vie-page .logo span{color:var(--muted)}
+.instants-de-vie-page .site-nav{padding-block:13px}
+.instants-de-vie-page .nav-links{gap:26px}
+.instants-de-vie-page .nav-links a{letter-spacing:.04em}
+.instants-de-vie-page .nav-links a[aria-current=page]{text-decoration:underline;text-underline-offset:.5em}
+.instants-de-vie-page .nav-links .nav-contact{border-color:var(--ink);padding-inline:20px;transition:background-color .2s,color .2s}
+.instants-de-vie-page .nav-links .nav-contact:hover{background:var(--ink);color:var(--bg);text-decoration:none}
+
+.instants-de-vie-page .button{--btn-bg:var(--ink);--btn-fg:var(--bg);background:var(--btn-bg);color:var(--btn-fg);border-color:var(--btn-bg);min-height:46px;padding:11px 24px;gap:14px;font-size:.75rem;font-weight:500;letter-spacing:.12em;text-transform:uppercase;text-align:center;max-width:100%;overflow-wrap:anywhere;transition:background-color .2s,color .2s}
+.instants-de-vie-page .button:hover{filter:none;background:transparent;color:var(--btn-bg)}
+.instants-de-vie-page .button.outline{background:transparent;color:var(--btn-bg);border-color:var(--btn-bg)}
+.instants-de-vie-page .button.outline:hover{background:var(--btn-bg);color:var(--btn-fg)}
+
+@media(max-width:1000px){
+ .instants-de-vie-page .nav-links{gap:14px}
+ .instants-de-vie-page .nav-links a{font-size:.75rem;letter-spacing:0}
+}
+@media(max-width:760px){
+ .instants-de-vie-page .logo .brand-mark{width:54px;height:54px}
+ .instants-de-vie-page .button{padding-inline:20px;letter-spacing:.08em}
+}

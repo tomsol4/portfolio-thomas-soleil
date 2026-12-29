@@ -1,0 +1,12 @@
+{
+ "_aide": "Les photos n’ont pas de titre, c’est voulu : devant une photo, on lit le nom de la salle et son numéro. Pour en donner un quand même (titre, lieu, date, tout est facultatif) : dans « photos », \"la_garde_2026_02_LaGarde-10\": {\"titre\": \"…\"} ; « salles » vaut pour toutes les photos d’une salle. Ensuite : python scripts/galerie.py --sans-lumiere",
+ "salles": {
+  "hall": {},
+  "toulouse": {},
+  "couvent": {},
+  "garde": {},
+  "messe": {},
+  "montagne": {}
+ },
+ "photos": {}
+}

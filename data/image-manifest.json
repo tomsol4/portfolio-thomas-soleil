@@ -1,0 +1,7652 @@
+{
+ "images/argentique/argentique_couvent/argentiqueNB-13.jpg": {
+  "width": 2080,
+  "height": 3367,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2080": 82
+  }
+ },
+ "images/argentique/argentique_couvent/argentiqueNB-14.jpg": {
+  "width": 2080,
+  "height": 3271,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2080": 82
+  }
+ },
+ "images/argentique/argentique_couvent/argentiqueNB-15.jpg": {
+  "width": 1871,
+  "height": 3001,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "1871": 82,
+   "160": 80
+  }
+ },
+ "images/argentique/argentique_couvent/argentiqueNB-16.jpg": {
+  "width": 2016,
+  "height": 3352,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2016": 82
+  }
+ },
+ "images/argentique/argentique_couvent/argentiqueNB-17.jpg": {
+  "width": 2016,
+  "height": 3367,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2016": 82
+  }
+ },
+ "images/argentique/argentique_couvent/argentiqueNB-4.jpg": {
+  "width": 3023,
+  "height": 1872,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  }
+ },
+ "images/argentique/argentique_couvent/argentiqueNB-5.jpg": {
+  "width": 3343,
+  "height": 2016,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  }
+ },
+ "images/argentique/argentique_couvent/argentiqueNB-6.jpg": {
+  "width": 3271,
+  "height": 2016,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  }
+ },
+ "images/argentique/argentique_couvent/argentiqueNB-7.jpg": {
+  "width": 3019,
+  "height": 1861,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  }
+ },
+ "images/argentique/argentique_couvent/argentiqueNB-8.jpg": {
+  "width": 3165,
+  "height": 1959,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  }
+ },
+ "images/argentique/argentique_toulouse/argentiqueNB-10.jpg": {
+  "width": 3319,
+  "height": 2056,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  }
+ },
+ "images/argentique/argentique_toulouse/argentiqueNB-11.jpg": {
+  "width": 3312,
+  "height": 2056,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  }
+ },
+ "images/argentique/argentique_toulouse/argentiqueNB-22.jpg": {
+  "width": 2056,
+  "height": 3328,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2056": 82
+  }
+ },
+ "images/argentique/argentique_toulouse/argentiqueNB-23.jpg": {
+  "width": 2056,
+  "height": 3328,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2056": 82
+  }
+ },
+ "images/argentique/argentique_toulouse/argentiqueNB-9.jpg": {
+  "width": 3328,
+  "height": 2056,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82,
+   "160": 80
+  }
+ },
+ "images/bapteme/bapteme-8289.jpg": {
+  "width": 4101,
+  "height": 3076,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#505050"
+ },
+ "images/bapteme/bapteme-8443.jpg": {
+  "width": 3043,
+  "height": 4057,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#ae9187"
+ },
+ "images/concert/4B9A0589.jpg": {
+  "width": 5362,
+  "height": 3575,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#0c0c0c"
+ },
+ "images/concert/4B9A0686.jpg": {
+  "width": 4975,
+  "height": 3316,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#552312"
+ },
+ "images/concert/4B9A1007.jpg": {
+  "width": 3057,
+  "height": 4585,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#323232"
+ },
+ "images/concert/4B9A1047.jpg": {
+  "width": 3364,
+  "height": 5048,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#46262a"
+ },
+ "images/concert/4B9A1283.jpg": {
+  "width": 3470,
+  "height": 5204,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#1b2125"
+ },
+ "images/concert/4B9A1722.jpg": {
+  "width": 5472,
+  "height": 3648,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#301d37"
+ },
+ "images/concert/4B9A1809.jpg": {
+  "width": 4557,
+  "height": 3039,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#212121"
+ },
+ "images/concert/Photo concert noel 2026 Chor unum/4B9A2229.jpg": {
+  "width": 3550,
+  "height": 5326,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#62180e"
+ },
+ "images/concert/Photo concert noel 2026 Chor unum/4B9A2296.jpg": {
+  "width": 5444,
+  "height": 3630,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#4f352a"
+ },
+ "images/concert/Photo concert noel 2026 Chor unum/4B9A2301.jpg": {
+  "width": 5472,
+  "height": 3648,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#754739"
+ },
+ "images/concert/Photo concert noel 2026 Chor unum/4B9A2417.jpg": {
+  "width": 3160,
+  "height": 4741,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80,
+   "2560": 82
+  },
+  "couleur": "#130a10"
+ },
+ "images/concert/Photo concert noel 2026 Chor unum/4B9A2422.jpg": {
+  "width": 3180,
+  "height": 4770,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80,
+   "2560": 82
+  },
+  "couleur": "#28122a"
+ },
+ "images/concert/Photo concert noel 2026 Chor unum/4B9A2502.jpg": {
+  "width": 3648,
+  "height": 5472,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80,
+   "2560": 82
+  },
+  "couleur": "#1f1128"
+ },
+ "images/concert/Photo concert noel 2026 Chor unum/4B9A2616.jpg": {
+  "width": 4864,
+  "height": 3648,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80,
+   "2560": 82
+  },
+  "couleur": "#150d14"
+ },
+ "images/concert/Photo concert noel 2026 Chor unum/IMG_0623.jpg": {
+  "width": 4000,
+  "height": 6000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#0c0c0c"
+ },
+ "images/concert/Photo concert noel 2026 Chor unum/IMG_1015.jpg": {
+  "width": 5694,
+  "height": 4000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80,
+   "2560": 82
+  },
+  "couleur": "#281918"
+ },
+ "images/concert/concert_sinfonia_bougie-8.jpg": {
+  "width": 5102,
+  "height": 3401,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#191b15"
+ },
+ "images/concert/concertsinfonia/IMG_2070.jpg": {
+  "width": 3809,
+  "height": 5713,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#785e4c"
+ },
+ "images/concert/concertsinfonia/IMG_2080 (1).jpg": {
+  "width": 3814,
+  "height": 5720,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#838383"
+ },
+ "images/concert/concertsinfonia/IMG_2080.jpg": {
+  "width": 3814,
+  "height": 5720,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#9d7d6e"
+ },
+ "images/concert/concertsinfonia/IMG_2096.jpg": {
+  "width": 6000,
+  "height": 4000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#684f42"
+ },
+ "images/concert/concertsinfonia/IMG_2104 (1).jpg": {
+  "width": 3779,
+  "height": 5038,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#5b5b5b"
+ },
+ "images/concert/concertsinfonia/IMG_2109.jpg": {
+  "width": 3362,
+  "height": 5043,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#9e898b"
+ },
+ "images/concert/concertsinfonia/IMG_2115 (1).jpg": {
+  "width": 5873,
+  "height": 3303,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#775a49"
+ },
+ "images/concert/concertsinfonia/IMG_2119.jpg": {
+  "width": 3394,
+  "height": 5091,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#715645"
+ },
+ "images/concert/concertsinfonia/IMG_2133.jpg": {
+  "width": 5224,
+  "height": 3483,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#52282c"
+ },
+ "images/concert/concertsinfonia/IMG_2138 (1).jpg": {
+  "width": 4000,
+  "height": 6000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#3d3d3d"
+ },
+ "images/concert/concertsinfonia/IMG_2146.jpg": {
+  "width": 5267,
+  "height": 3512,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#683e3b"
+ },
+ "images/concert/concertsinfonia/IMG_2153.jpg": {
+  "width": 4000,
+  "height": 6000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#5d4638"
+ },
+ "images/concert/concertsinfonia/IMG_2160 (1).jpg": {
+  "width": 4000,
+  "height": 6000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#18110d"
+ },
+ "images/concert/concertsinfonia/IMG_2165 (1).jpg": {
+  "width": 3722,
+  "height": 5584,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#181818"
+ },
+ "images/concert/concertsinfonia/IMG_2191.jpg": {
+  "width": 3538,
+  "height": 5307,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#6c5039"
+ },
+ "images/concert/concertsinfonia/IMG_2199.jpg": {
+  "width": 3021,
+  "height": 4028,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#242424"
+ },
+ "images/concert/concertsinfonia/IMG_2227 (1) (1).jpg": {
+  "width": 3544,
+  "height": 5317,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#636363"
+ },
+ "images/concert/concertsinfonia/IMG_2234.jpg": {
+  "width": 3756,
+  "height": 5633,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#614a36"
+ },
+ "images/concert/concertsinfonia/IMG_2241.jpg": {
+  "width": 4000,
+  "height": 6000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#414141"
+ },
+ "images/concert/concertsinfonia/IMG_2246 (1).jpg": {
+  "width": 4000,
+  "height": 6000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#705847"
+ },
+ "images/concert/concertsinfonia/IMG_2259.jpg": {
+  "width": 5660,
+  "height": 3773,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#522a24"
+ },
+ "images/concert/concertsinfonia/IMG_2262.jpg": {
+  "width": 5741,
+  "height": 3828,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#85543a"
+ },
+ "images/concert/concertsinfonia/IMG_2264.jpg": {
+  "width": 6000,
+  "height": 4000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#543e2f"
+ },
+ "images/concert/concertsinfonia/IMG_2300 (1).jpg": {
+  "width": 4000,
+  "height": 6000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#441916"
+ },
+ "images/concert/concertsinfonia/IMG_2319 (2).jpg": {
+  "width": 3665,
+  "height": 5498,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#666666"
+ },
+ "images/concert/concertsinfonia/IMG_8511.jpg": {
+  "width": 2728,
+  "height": 4092,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#745f4b"
+ },
+ "images/concert/concertsinfonia/IMG_8520.jpg": {
+  "width": 3824,
+  "height": 5737,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#9f8a7f"
+ },
+ "images/concert/concertsinfonia/IMG_8524.jpg": {
+  "width": 2903,
+  "height": 4355,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#7f7570"
+ },
+ "images/concert/concertsinfonia/IMG_8557.jpg": {
+  "width": 4000,
+  "height": 6000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#8c6f5e"
+ },
+ "images/concert/concertsinfonia/IMG_8561.jpg": {
+  "width": 3302,
+  "height": 4953,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#856854"
+ },
+ "images/concert/concertsinfonia/IMG_8572 (1) (1).jpg": {
+  "width": 4000,
+  "height": 6000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#795e4f"
+ },
+ "images/concert/concertsinfonia/IMG_8578.jpg": {
+  "width": 3505,
+  "height": 5259,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#191919"
+ },
+ "images/concert/concertsinfonia/IMG_8581.jpg": {
+  "width": 3861,
+  "height": 5792,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#222222"
+ },
+ "images/concert/concertsinfonia/IMG_8585.jpg": {
+  "width": 3804,
+  "height": 5072,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#404040"
+ },
+ "images/concert/concertsinfonia/IMG_8589.jpg": {
+  "width": 3034,
+  "height": 4551,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#907b6f"
+ },
+ "images/concert/concertsinfonia/IMG_8621.jpg": {
+  "width": 4000,
+  "height": 6000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#241a14"
+ },
+ "images/concert/concertsinfonia/IMG_8628.jpg": {
+  "width": 4346,
+  "height": 2898,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#592d2d"
+ },
+ "images/concert/concertsinfonia/IMG_8656 (1) (1).jpg": {
+  "width": 3868,
+  "height": 5158,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#292929"
+ },
+ "images/concert/noelchorunum/chorunumnoel-10.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#8c7461"
+ },
+ "images/concert/noelchorunum/chorunumnoel-101.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#684f3c"
+ },
+ "images/concert/noelchorunum/chorunumnoel-102.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#664c3a"
+ },
+ "images/concert/noelchorunum/chorunumnoel-104.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#5d493e"
+ },
+ "images/concert/noelchorunum/chorunumnoel-105.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#483932"
+ },
+ "images/concert/noelchorunum/chorunumnoel-109.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#80654e"
+ },
+ "images/concert/noelchorunum/chorunumnoel-11.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#735f56"
+ },
+ "images/concert/noelchorunum/chorunumnoel-111.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#957657"
+ },
+ "images/concert/noelchorunum/chorunumnoel-112.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#9a7c5c"
+ },
+ "images/concert/noelchorunum/chorunumnoel-113.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#826754"
+ },
+ "images/concert/noelchorunum/chorunumnoel-114.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#7d6046"
+ },
+ "images/concert/noelchorunum/chorunumnoel-115.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#a6886c"
+ },
+ "images/concert/noelchorunum/chorunumnoel-117.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#8b6c52"
+ },
+ "images/concert/noelchorunum/chorunumnoel-12.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#a58b72"
+ },
+ "images/concert/noelchorunum/chorunumnoel-121.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#967456"
+ },
+ "images/concert/noelchorunum/chorunumnoel-122.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#896b53"
+ },
+ "images/concert/noelchorunum/chorunumnoel-124.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#7b6456"
+ },
+ "images/concert/noelchorunum/chorunumnoel-125.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#6e513e"
+ },
+ "images/concert/noelchorunum/chorunumnoel-126.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#8b6f5a"
+ },
+ "images/concert/noelchorunum/chorunumnoel-127.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#8e725d"
+ },
+ "images/concert/noelchorunum/chorunumnoel-128.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#5f493d"
+ },
+ "images/concert/noelchorunum/chorunumnoel-129.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#5f493d"
+ },
+ "images/concert/noelchorunum/chorunumnoel-13.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#756358"
+ },
+ "images/concert/noelchorunum/chorunumnoel-130.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#6b5241"
+ },
+ "images/concert/noelchorunum/chorunumnoel-133.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#5b3f33"
+ },
+ "images/concert/noelchorunum/chorunumnoel-135.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#6c5342"
+ },
+ "images/concert/noelchorunum/chorunumnoel-137.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#705647"
+ },
+ "images/concert/noelchorunum/chorunumnoel-138.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#71584a"
+ },
+ "images/concert/noelchorunum/chorunumnoel-139.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#6a5242"
+ },
+ "images/concert/noelchorunum/chorunumnoel-14.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#685b57"
+ },
+ "images/concert/noelchorunum/chorunumnoel-140.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#705d53"
+ },
+ "images/concert/noelchorunum/chorunumnoel-141.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#695448"
+ },
+ "images/concert/noelchorunum/chorunumnoel-142.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#8c715d"
+ },
+ "images/concert/noelchorunum/chorunumnoel-143.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#8b7263"
+ },
+ "images/concert/noelchorunum/chorunumnoel-144.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#8b715c"
+ },
+ "images/concert/noelchorunum/chorunumnoel-145.webp": {
+  "width": 2000,
+  "height": 1500,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#756054"
+ },
+ "images/concert/noelchorunum/chorunumnoel-146.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#745d4e"
+ },
+ "images/concert/noelchorunum/chorunumnoel-147.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#755e53"
+ },
+ "images/concert/noelchorunum/chorunumnoel-148.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#90796a"
+ },
+ "images/concert/noelchorunum/chorunumnoel-149.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#997a60"
+ },
+ "images/concert/noelchorunum/chorunumnoel-15.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#997e6d"
+ },
+ "images/concert/noelchorunum/chorunumnoel-150.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#7e6355"
+ },
+ "images/concert/noelchorunum/chorunumnoel-151.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#72574a"
+ },
+ "images/concert/noelchorunum/chorunumnoel-152.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#6f5448"
+ },
+ "images/concert/noelchorunum/chorunumnoel-153.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#6f5342"
+ },
+ "images/concert/noelchorunum/chorunumnoel-154.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#886a56"
+ },
+ "images/concert/noelchorunum/chorunumnoel-155.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#a98c77"
+ },
+ "images/concert/noelchorunum/chorunumnoel-156.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#867260"
+ },
+ "images/concert/noelchorunum/chorunumnoel-157.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#7e6b5c"
+ },
+ "images/concert/noelchorunum/chorunumnoel-159.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#746159"
+ },
+ "images/concert/noelchorunum/chorunumnoel-16.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#5d4a38"
+ },
+ "images/concert/noelchorunum/chorunumnoel-160.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#9c8779"
+ },
+ "images/concert/noelchorunum/chorunumnoel-162.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#503222"
+ },
+ "images/concert/noelchorunum/chorunumnoel-163.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#736051"
+ },
+ "images/concert/noelchorunum/chorunumnoel-164.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#6d584a"
+ },
+ "images/concert/noelchorunum/chorunumnoel-165.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#6b584c"
+ },
+ "images/concert/noelchorunum/chorunumnoel-166.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#6b594c"
+ },
+ "images/concert/noelchorunum/chorunumnoel-167.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#9a8067"
+ },
+ "images/concert/noelchorunum/chorunumnoel-168.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#a0826a"
+ },
+ "images/concert/noelchorunum/chorunumnoel-169.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#9a7c65"
+ },
+ "images/concert/noelchorunum/chorunumnoel-170.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#917660"
+ },
+ "images/concert/noelchorunum/chorunumnoel-172.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#947c67"
+ },
+ "images/concert/noelchorunum/chorunumnoel-173.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#8b725f"
+ },
+ "images/concert/noelchorunum/chorunumnoel-174.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#957b69"
+ },
+ "images/concert/noelchorunum/chorunumnoel-175.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#816652"
+ },
+ "images/concert/noelchorunum/chorunumnoel-176.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#836854"
+ },
+ "images/concert/noelchorunum/chorunumnoel-177.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#806655"
+ },
+ "images/concert/noelchorunum/chorunumnoel-178.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#8a6f5c"
+ },
+ "images/concert/noelchorunum/chorunumnoel-179.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#806657"
+ },
+ "images/concert/noelchorunum/chorunumnoel-18.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#806855"
+ },
+ "images/concert/noelchorunum/chorunumnoel-180.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#a78b73"
+ },
+ "images/concert/noelchorunum/chorunumnoel-183.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#aa917c"
+ },
+ "images/concert/noelchorunum/chorunumnoel-184.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#554135"
+ },
+ "images/concert/noelchorunum/chorunumnoel-185.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#66503f"
+ },
+ "images/concert/noelchorunum/chorunumnoel-186.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#9c8068"
+ },
+ "images/concert/noelchorunum/chorunumnoel-187.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#a98d73"
+ },
+ "images/concert/noelchorunum/chorunumnoel-188.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#af957d"
+ },
+ "images/concert/noelchorunum/chorunumnoel-189.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#b2957c"
+ },
+ "images/concert/noelchorunum/chorunumnoel-19.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#766156"
+ },
+ "images/concert/noelchorunum/chorunumnoel-190.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#917662"
+ },
+ "images/concert/noelchorunum/chorunumnoel-191.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#836a57"
+ },
+ "images/concert/noelchorunum/chorunumnoel-192.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#9a8171"
+ },
+ "images/concert/noelchorunum/chorunumnoel-193.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#7d6556"
+ },
+ "images/concert/noelchorunum/chorunumnoel-194.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#8b7362"
+ },
+ "images/concert/noelchorunum/chorunumnoel-195.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#8d7a6c"
+ },
+ "images/concert/noelchorunum/chorunumnoel-196.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#917c6b"
+ },
+ "images/concert/noelchorunum/chorunumnoel-197.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#a5876d"
+ },
+ "images/concert/noelchorunum/chorunumnoel-198.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#987a62"
+ },
+ "images/concert/noelchorunum/chorunumnoel-2.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#9b816d"
+ },
+ "images/concert/noelchorunum/chorunumnoel-200.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#8e715d"
+ },
+ "images/concert/noelchorunum/chorunumnoel-201.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#7d6555"
+ },
+ "images/concert/noelchorunum/chorunumnoel-202.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#7f6450"
+ },
+ "images/concert/noelchorunum/chorunumnoel-203.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#634d3e"
+ },
+ "images/concert/noelchorunum/chorunumnoel-204.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#5c473a"
+ },
+ "images/concert/noelchorunum/chorunumnoel-205.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#4d3225"
+ },
+ "images/concert/noelchorunum/chorunumnoel-206.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#756054"
+ },
+ "images/concert/noelchorunum/chorunumnoel-207.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#a38976"
+ },
+ "images/concert/noelchorunum/chorunumnoel-208.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#755f51"
+ },
+ "images/concert/noelchorunum/chorunumnoel-209.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#6e5849"
+ },
+ "images/concert/noelchorunum/chorunumnoel-210.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#8b6e58"
+ },
+ "images/concert/noelchorunum/chorunumnoel-211.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#725f53"
+ },
+ "images/concert/noelchorunum/chorunumnoel-212.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#6e4c34"
+ },
+ "images/concert/noelchorunum/chorunumnoel-213.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#7e6b61"
+ },
+ "images/concert/noelchorunum/chorunumnoel-214.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#8f7967"
+ },
+ "images/concert/noelchorunum/chorunumnoel-215.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#a0856f"
+ },
+ "images/concert/noelchorunum/chorunumnoel-216.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#8f7562"
+ },
+ "images/concert/noelchorunum/chorunumnoel-217.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#a9917d"
+ },
+ "images/concert/noelchorunum/chorunumnoel-218.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#ac937e"
+ },
+ "images/concert/noelchorunum/chorunumnoel-219.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#a48c78"
+ },
+ "images/concert/noelchorunum/chorunumnoel-22.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#524a48"
+ },
+ "images/concert/noelchorunum/chorunumnoel-220.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#685144"
+ },
+ "images/concert/noelchorunum/chorunumnoel-221.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#5f493e"
+ },
+ "images/concert/noelchorunum/chorunumnoel-222.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#8e7869"
+ },
+ "images/concert/noelchorunum/chorunumnoel-223.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#967f6f"
+ },
+ "images/concert/noelchorunum/chorunumnoel-224.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#756051"
+ },
+ "images/concert/noelchorunum/chorunumnoel-225.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#795e4d"
+ },
+ "images/concert/noelchorunum/chorunumnoel-226.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#745843"
+ },
+ "images/concert/noelchorunum/chorunumnoel-227.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#4d3a30"
+ },
+ "images/concert/noelchorunum/chorunumnoel-228.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#70543d"
+ },
+ "images/concert/noelchorunum/chorunumnoel-229.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#745a45"
+ },
+ "images/concert/noelchorunum/chorunumnoel-23.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#63544b"
+ },
+ "images/concert/noelchorunum/chorunumnoel-230.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#755a46"
+ },
+ "images/concert/noelchorunum/chorunumnoel-231.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#735945"
+ },
+ "images/concert/noelchorunum/chorunumnoel-232.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#654b39"
+ },
+ "images/concert/noelchorunum/chorunumnoel-233.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#6d5745"
+ },
+ "images/concert/noelchorunum/chorunumnoel-234.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#6a503d"
+ },
+ "images/concert/noelchorunum/chorunumnoel-235.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#6b4e38"
+ },
+ "images/concert/noelchorunum/chorunumnoel-236.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#533727"
+ },
+ "images/concert/noelchorunum/chorunumnoel-237.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#7e6c62"
+ },
+ "images/concert/noelchorunum/chorunumnoel-238.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#503c32"
+ },
+ "images/concert/noelchorunum/chorunumnoel-239.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#88674c"
+ },
+ "images/concert/noelchorunum/chorunumnoel-24.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#74625f"
+ },
+ "images/concert/noelchorunum/chorunumnoel-240.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#755842"
+ },
+ "images/concert/noelchorunum/chorunumnoel-241.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#8c7058"
+ },
+ "images/concert/noelchorunum/chorunumnoel-242.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#876d59"
+ },
+ "images/concert/noelchorunum/chorunumnoel-243.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#957c6c"
+ },
+ "images/concert/noelchorunum/chorunumnoel-244.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#917359"
+ },
+ "images/concert/noelchorunum/chorunumnoel-245.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#646269"
+ },
+ "images/concert/noelchorunum/chorunumnoel-246.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#9199ab"
+ },
+ "images/concert/noelchorunum/chorunumnoel-247.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#939bac"
+ },
+ "images/concert/noelchorunum/chorunumnoel-248.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#8d92a2"
+ },
+ "images/concert/noelchorunum/chorunumnoel-249.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#4a5269"
+ },
+ "images/concert/noelchorunum/chorunumnoel-25.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#6d5a57"
+ },
+ "images/concert/noelchorunum/chorunumnoel-250.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#818bad"
+ },
+ "images/concert/noelchorunum/chorunumnoel-251.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#6e6c79"
+ },
+ "images/concert/noelchorunum/chorunumnoel-252.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#6c6e7b"
+ },
+ "images/concert/noelchorunum/chorunumnoel-253.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#756a70"
+ },
+ "images/concert/noelchorunum/chorunumnoel-254.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#655b67"
+ },
+ "images/concert/noelchorunum/chorunumnoel-255.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#7b86ac"
+ },
+ "images/concert/noelchorunum/chorunumnoel-256.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#64789a"
+ },
+ "images/concert/noelchorunum/chorunumnoel-257.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#5371bb"
+ },
+ "images/concert/noelchorunum/chorunumnoel-258.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#5a75c0"
+ },
+ "images/concert/noelchorunum/chorunumnoel-259.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#8088a8"
+ },
+ "images/concert/noelchorunum/chorunumnoel-26.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#614843"
+ },
+ "images/concert/noelchorunum/chorunumnoel-260.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#7d8aad"
+ },
+ "images/concert/noelchorunum/chorunumnoel-27.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#785c4d"
+ },
+ "images/concert/noelchorunum/chorunumnoel-28.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#82726d"
+ },
+ "images/concert/noelchorunum/chorunumnoel-29.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#604c44"
+ },
+ "images/concert/noelchorunum/chorunumnoel-3.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#767676"
+ },
+ "images/concert/noelchorunum/chorunumnoel-30.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#5d4437"
+ },
+ "images/concert/noelchorunum/chorunumnoel-32.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#8f735f"
+ },
+ "images/concert/noelchorunum/chorunumnoel-33.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#7a533c"
+ },
+ "images/concert/noelchorunum/chorunumnoel-34.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#6a5347"
+ },
+ "images/concert/noelchorunum/chorunumnoel-35.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#7a6152"
+ },
+ "images/concert/noelchorunum/chorunumnoel-36.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#624939"
+ },
+ "images/concert/noelchorunum/chorunumnoel-37.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#8f7359"
+ },
+ "images/concert/noelchorunum/chorunumnoel-38.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#7a7a7a"
+ },
+ "images/concert/noelchorunum/chorunumnoel-39.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#624c40"
+ },
+ "images/concert/noelchorunum/chorunumnoel-4.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#866b51"
+ },
+ "images/concert/noelchorunum/chorunumnoel-41.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#635044"
+ },
+ "images/concert/noelchorunum/chorunumnoel-45.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#755741"
+ },
+ "images/concert/noelchorunum/chorunumnoel-46.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#6f5e5a"
+ },
+ "images/concert/noelchorunum/chorunumnoel-47.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#725c54"
+ },
+ "images/concert/noelchorunum/chorunumnoel-49.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#675550"
+ },
+ "images/concert/noelchorunum/chorunumnoel-5.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#856c57"
+ },
+ "images/concert/noelchorunum/chorunumnoel-51.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#634f47"
+ },
+ "images/concert/noelchorunum/chorunumnoel-52.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#665550"
+ },
+ "images/concert/noelchorunum/chorunumnoel-54.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#6b5749"
+ },
+ "images/concert/noelchorunum/chorunumnoel-56.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#654b3a"
+ },
+ "images/concert/noelchorunum/chorunumnoel-6.webp": {
+  "width": 1334,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1334": "original"
+  },
+  "couleur": "#8a766b"
+ },
+ "images/concert/noelchorunum/chorunumnoel-62.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#523e34"
+ },
+ "images/concert/noelchorunum/chorunumnoel-63.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#513b2e"
+ },
+ "images/concert/noelchorunum/chorunumnoel-64.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#6d5441"
+ },
+ "images/concert/noelchorunum/chorunumnoel-65.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#6e5546"
+ },
+ "images/concert/noelchorunum/chorunumnoel-66.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#7a6357"
+ },
+ "images/concert/noelchorunum/chorunumnoel-7.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#775e4d"
+ },
+ "images/concert/noelchorunum/chorunumnoel-71.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#867266"
+ },
+ "images/concert/noelchorunum/chorunumnoel-72.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#9b826f"
+ },
+ "images/concert/noelchorunum/chorunumnoel-75.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#a79182"
+ },
+ "images/concert/noelchorunum/chorunumnoel-77.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#76655c"
+ },
+ "images/concert/noelchorunum/chorunumnoel-78.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#67564e"
+ },
+ "images/concert/noelchorunum/chorunumnoel-79.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#604b3f"
+ },
+ "images/concert/noelchorunum/chorunumnoel-80.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#6b5448"
+ },
+ "images/concert/noelchorunum/chorunumnoel-82.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#493c37"
+ },
+ "images/concert/noelchorunum/chorunumnoel-84.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#674534"
+ },
+ "images/concert/noelchorunum/chorunumnoel-85.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#634f48"
+ },
+ "images/concert/noelchorunum/chorunumnoel-86.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#795f53"
+ },
+ "images/concert/noelchorunum/chorunumnoel-88.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#716156"
+ },
+ "images/concert/noelchorunum/chorunumnoel-89.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#7f695c"
+ },
+ "images/concert/noelchorunum/chorunumnoel-9.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#6f584e"
+ },
+ "images/concert/noelchorunum/chorunumnoel-90.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#635649"
+ },
+ "images/concert/noelchorunum/chorunumnoel-91.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#584940"
+ },
+ "images/concert/noelchorunum/chorunumnoel-94.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#9c887c"
+ },
+ "images/concert/noelchorunum/chorunumnoel-97.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#5c4a40"
+ },
+ "images/concert/noelchorunum/chorunumnoel-98.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 80
+  },
+  "couleur": "#7f6759"
+ },
+ "images/concert/noelchorunum/chorunumnoel-99.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#685244"
+ },
+ "images/concert/repetition_bougie_sinfonia/2026_09_RepetBougie-13.jpg": {
+  "width": 3195,
+  "height": 4792,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#3d2813"
+ },
+ "images/concert/repetition_bougie_sinfonia/2026_09_RepetBougie-150.jpg": {
+  "width": 3189,
+  "height": 4783,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#130f0c"
+ },
+ "images/concert/repetition_bougie_sinfonia/2026_09_RepetBougie-19.jpg": {
+  "width": 5472,
+  "height": 3648,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#321e11"
+ },
+ "images/concert/repetition_bougie_sinfonia/2026_09_RepetBougie-22.jpg": {
+  "width": 3515,
+  "height": 5272,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#432b18"
+ },
+ "images/concert/repetition_bougie_sinfonia/2026_09_RepetBougie-25.jpg": {
+  "width": 3235,
+  "height": 4852,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#2a180a"
+ },
+ "images/concert/repetition_bougie_sinfonia/2026_09_RepetBougie-27.jpg": {
+  "width": 3648,
+  "height": 5472,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#17110d"
+ },
+ "images/concert/repetition_bougie_sinfonia/2026_09_RepetBougie-28.jpg": {
+  "width": 3088,
+  "height": 4632,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#272727"
+ },
+ "images/concert/repetition_bougie_sinfonia/2026_09_RepetBougie-3.jpg": {
+  "width": 3008,
+  "height": 4011,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#3c2b1c"
+ },
+ "images/concert/repetition_bougie_sinfonia/2026_09_RepetBougie-33.jpg": {
+  "width": 3648,
+  "height": 5472,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#654020"
+ },
+ "images/concert/repetition_bougie_sinfonia/2026_09_RepetBougie-36.jpg": {
+  "width": 5472,
+  "height": 3648,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#513316"
+ },
+ "images/concert/repetition_bougie_sinfonia/2026_09_RepetBougie-37.jpg": {
+  "width": 3648,
+  "height": 5472,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#4d2c15"
+ },
+ "images/concert/repetition_bougie_sinfonia/2026_09_RepetBougie-38.jpg": {
+  "width": 3473,
+  "height": 4630,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#595959"
+ },
+ "images/concert/repetition_bougie_sinfonia/2026_09_RepetBougie-39.jpg": {
+  "width": 3355,
+  "height": 5032,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#533b22"
+ },
+ "images/concert/repetition_bougie_sinfonia/2026_09_RepetBougie-43.jpg": {
+  "width": 3648,
+  "height": 5472,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#53360b"
+ },
+ "images/concert/repetition_bougie_sinfonia/2026_09_RepetBougie-44.jpg": {
+  "width": 3378,
+  "height": 4504,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#29180a"
+ },
+ "images/concert/repetition_bougie_sinfonia/2026_09_RepetBougie-47.jpg": {
+  "width": 3473,
+  "height": 5209,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#3c2009"
+ },
+ "images/concert/repetition_bougie_sinfonia/2026_09_RepetBougie-48.jpg": {
+  "width": 3435,
+  "height": 5152,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#494949"
+ },
+ "images/concert/repetition_bougie_sinfonia/2026_09_RepetBougie-52.jpg": {
+  "width": 3648,
+  "height": 5472,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#613819"
+ },
+ "images/concert/repetition_bougie_sinfonia/2026_09_RepetBougie-56.jpg": {
+  "width": 3648,
+  "height": 4864,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#525252"
+ },
+ "images/concert/repetition_bougie_sinfonia/2026_09_RepetBougie-62.jpg": {
+  "width": 3363,
+  "height": 5045,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#251306"
+ },
+ "images/concert/repetition_bougie_sinfonia/2026_09_RepetBougie-64.jpg": {
+  "width": 2937,
+  "height": 3916,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#422f15"
+ },
+ "images/concert/repetition_bougie_sinfonia/2026_09_RepetBougie-67.jpg": {
+  "width": 3648,
+  "height": 5472,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#1d120a"
+ },
+ "images/concert/repetition_bougie_sinfonia/2026_09_RepetBougie-70.jpg": {
+  "width": 3275,
+  "height": 4912,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#643d20"
+ },
+ "images/concert/repetition_bougie_sinfonia/2026_09_RepetBougie-73.jpg": {
+  "width": 5472,
+  "height": 3648,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#3e240c"
+ },
+ "images/concert/repetition_bougie_sinfonia/2026_09_RepetBougie-75.jpg": {
+  "width": 3008,
+  "height": 4512,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#472c0e"
+ },
+ "images/concert/repetition_bougie_sinfonia/2026_09_RepetBougie-82.jpg": {
+  "width": 3648,
+  "height": 5472,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#292929"
+ },
+ "images/concert/repetition_bougie_sinfonia/2026_09_RepetBougie-85.jpg": {
+  "width": 5472,
+  "height": 3648,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#110c07"
+ },
+ "images/concert/repetition_bougie_sinfonia/2026_09_RepetBougie-9.jpg": {
+  "width": 2201,
+  "height": 3301,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2201": 82
+  },
+  "couleur": "#502e1f"
+ },
+ "images/concert/repetition_bougie_sinfonia/2026_09_RepetBougie-96.jpg": {
+  "width": 5472,
+  "height": 3648,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#1e1309"
+ },
+ "images/mariage/mariage_argentique (1).jpg": {
+  "width": 1260,
+  "height": 1889,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1260": 82
+  },
+  "couleur": "#868279"
+ },
+ "images/mariage/mariage_argentique (10).jpg": {
+  "width": 1952,
+  "height": 1301,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "1952": 82
+  },
+  "couleur": "#4d3e35"
+ },
+ "images/mariage/mariage_argentique (11).jpg": {
+  "width": 2224,
+  "height": 1301,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2224": 82
+  },
+  "couleur": "#514945"
+ },
+ "images/mariage/mariage_argentique (12).jpg": {
+  "width": 1366,
+  "height": 2048,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1366": 82
+  },
+  "couleur": "#322017"
+ },
+ "images/mariage/mariage_argentique (13).jpg": {
+  "width": 2167,
+  "height": 3251,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2167": 82
+  },
+  "couleur": "#47403e"
+ },
+ "images/mariage/mariage_argentique (14).jpg": {
+  "width": 2227,
+  "height": 3361,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2227": 82
+  },
+  "couleur": "#353535"
+ },
+ "images/mariage/mariage_argentique (15).jpg": {
+  "width": 2046,
+  "height": 3069,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2046": 82
+  },
+  "couleur": "#3d3d3d"
+ },
+ "images/mariage/mariage_argentique (16).jpg": {
+  "width": 2933,
+  "height": 1945,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#30271d"
+ },
+ "images/mariage/mariage_argentique (17).jpg": {
+  "width": 2266,
+  "height": 3399,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2266": 82
+  },
+  "couleur": "#353535"
+ },
+ "images/mariage/mariage_argentique (18).jpg": {
+  "width": 2225,
+  "height": 3231,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2225": 82
+  },
+  "couleur": "#443937"
+ },
+ "images/mariage/mariage_argentique (19).jpg": {
+  "width": 2084,
+  "height": 1242,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2084": 82
+  },
+  "couleur": "#6a5d4c"
+ },
+ "images/mariage/mariage_argentique (2).jpg": {
+  "width": 1312,
+  "height": 1968,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1312": 82
+  },
+  "couleur": "#707662"
+ },
+ "images/mariage/mariage_argentique (20).jpg": {
+  "width": 877,
+  "height": 1096,
+  "qualites": {
+   "480": 80,
+   "877": 82
+  },
+  "couleur": "#4d463c"
+ },
+ "images/mariage/mariage_argentique (21).jpg": {
+  "width": 1992,
+  "height": 1328,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "1992": 82
+  },
+  "couleur": "#848377"
+ },
+ "images/mariage/mariage_argentique (22).jpg": {
+  "width": 1992,
+  "height": 1328,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "1992": 82
+  },
+  "couleur": "#71715f"
+ },
+ "images/mariage/mariage_argentique (23).jpg": {
+  "width": 1842,
+  "height": 1240,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "1842": 82
+  },
+  "couleur": "#6f7b58"
+ },
+ "images/mariage/mariage_argentique (24).jpg": {
+  "width": 1240,
+  "height": 1842,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1240": 82
+  },
+  "couleur": "#968f83"
+ },
+ "images/mariage/mariage_argentique (25).jpg": {
+  "width": 1240,
+  "height": 1842,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1240": 82
+  },
+  "couleur": "#7a7468"
+ },
+ "images/mariage/mariage_argentique (26).jpg": {
+  "width": 1842,
+  "height": 1240,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "1842": 82
+  },
+  "couleur": "#788264"
+ },
+ "images/mariage/mariage_argentique (27).jpg": {
+  "width": 1842,
+  "height": 1240,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "1842": 82
+  },
+  "couleur": "#767e5f"
+ },
+ "images/mariage/mariage_argentique (28).jpg": {
+  "width": 1240,
+  "height": 1842,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1240": 82
+  },
+  "couleur": "#778068"
+ },
+ "images/mariage/mariage_argentique (29).jpg": {
+  "width": 1464,
+  "height": 984,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1464": 82
+  },
+  "couleur": "#a7a58f"
+ },
+ "images/mariage/mariage_argentique (3).jpg": {
+  "width": 2229,
+  "height": 1312,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2229": 82
+  },
+  "couleur": "#686856"
+ },
+ "images/mariage/mariage_argentique (30).jpg": {
+  "width": 1842,
+  "height": 1240,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "1842": 82
+  },
+  "couleur": "#878e7a"
+ },
+ "images/mariage/mariage_argentique (31).jpg": {
+  "width": 1240,
+  "height": 1842,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1240": 82
+  },
+  "couleur": "#737e5b"
+ },
+ "images/mariage/mariage_argentique (32).jpg": {
+  "width": 1240,
+  "height": 1842,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1240": 82
+  },
+  "couleur": "#766258"
+ },
+ "images/mariage/mariage_argentique (33).jpg": {
+  "width": 1842,
+  "height": 1240,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "1842": 82
+  },
+  "couleur": "#717858"
+ },
+ "images/mariage/mariage_argentique (34).jpg": {
+  "width": 2224,
+  "height": 1312,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2224": 82
+  },
+  "couleur": "#657743"
+ },
+ "images/mariage/mariage_argentique (35).jpg": {
+  "width": 2224,
+  "height": 1312,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2224": 82
+  },
+  "couleur": "#5b6749"
+ },
+ "images/mariage/mariage_argentique (36).jpg": {
+  "width": 2224,
+  "height": 1312,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2224": 82
+  },
+  "couleur": "#5a5a5a"
+ },
+ "images/mariage/mariage_argentique (37).jpg": {
+  "width": 1271,
+  "height": 2051,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1271": 82
+  },
+  "couleur": "#4b3c37"
+ },
+ "images/mariage/mariage_argentique (4).jpg": {
+  "width": 1312,
+  "height": 2219,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1312": 82
+  },
+  "couleur": "#685f5f"
+ },
+ "images/mariage/mariage_argentique (5).jpg": {
+  "width": 1237,
+  "height": 2093,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1237": 82
+  },
+  "couleur": "#747474"
+ },
+ "images/mariage/mariage_argentique (6).jpg": {
+  "width": 2219,
+  "height": 1312,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2219": 82
+  },
+  "couleur": "#36302f"
+ },
+ "images/mariage/mariage_argentique (7).jpg": {
+  "width": 1217,
+  "height": 2053,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1217": 82
+  },
+  "couleur": "#4a3430"
+ },
+ "images/mariage/mariage_argentique (8).jpg": {
+  "width": 1890,
+  "height": 1188,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "1890": 82
+  },
+  "couleur": "#393939"
+ },
+ "images/mariage/mariage_argentique (9).jpg": {
+  "width": 2208,
+  "height": 1301,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2208": 82
+  },
+  "couleur": "#4f433b"
+ },
+ "images/montagne/Montagne-11.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  }
+ },
+ "images/montagne/Montagne-14.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2000": "original"
+  }
+ },
+ "images/montagne/Montagne-15.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2000": "original"
+  }
+ },
+ "images/montagne/Montagne-16.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  }
+ },
+ "images/montagne/Montagne-17.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2000": "original"
+  }
+ },
+ "images/montagne/Montagne-18.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2000": "original"
+  }
+ },
+ "images/montagne/Montagne-19.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2000": "original"
+  }
+ },
+ "images/montagne/Montagne-20.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2000": "original"
+  }
+ },
+ "images/montagne/Montagne-21.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2000": "original"
+  }
+ },
+ "images/montagne/Montagne-22.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2000": "original"
+  }
+ },
+ "images/montagne/Montagne-23.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2000": "original"
+  }
+ },
+ "images/montagne/Montagne-24.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  }
+ },
+ "images/montagne/Montagne-25.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  }
+ },
+ "images/montagne/Montagne-26.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  }
+ },
+ "images/montagne/Montagne-28.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  }
+ },
+ "images/montagne/Montagne-29.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  }
+ },
+ "images/montagne/Montagne-3.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2000": "original"
+  }
+ },
+ "images/montagne/Montagne-30.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  }
+ },
+ "images/montagne/Montagne-31.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2000": "original"
+  }
+ },
+ "images/montagne/Montagne-32.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2000": "original"
+  }
+ },
+ "images/montagne/Montagne-33.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2000": "original"
+  }
+ },
+ "images/montagne/Montagne-34.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2000": "original"
+  }
+ },
+ "images/montagne/Montagne-35.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2000": "original"
+  }
+ },
+ "images/montagne/Montagne-36.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2000": "original"
+  }
+ },
+ "images/montagne/Montagne-37.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2000": "original"
+  }
+ },
+ "images/montagne/Montagne-38.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2000": "original"
+  }
+ },
+ "images/montagne/Montagne-39.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2000": "original"
+  }
+ },
+ "images/montagne/Montagne-40.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2000": "original"
+  }
+ },
+ "images/montagne/Montagne-41.webp": {
+  "width": 2000,
+  "height": 1099,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2000": "original"
+  }
+ },
+ "images/montagne/Montagne-42.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2000": "original"
+  }
+ },
+ "images/montagne/Montagne-43.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  }
+ },
+ "images/montagne/Montagne-44.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2000": "original"
+  }
+ },
+ "images/montagne/Montagne-45.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2000": "original"
+  }
+ },
+ "images/montagne/Montagne-46.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2000": "original"
+  }
+ },
+ "images/montagne/Montagne-47.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  }
+ },
+ "images/montagne/Montagne-48.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2000": "original"
+  }
+ },
+ "images/montagne/Montagne-49.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  }
+ },
+ "images/montagne/Montagne-5.webp": {
+  "width": 1600,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": "original"
+  }
+ },
+ "images/montagne/Montagne-50.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2000": "original"
+  }
+ },
+ "images/montagne/Montagne-51.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  }
+ },
+ "images/montagne/Montagne-52.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2000": "original"
+  }
+ },
+ "images/montagne/Montagne-53.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  }
+ },
+ "images/montagne/Montagne-54.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2000": "original"
+  }
+ },
+ "images/montagne/Montagne-55.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2000": "original"
+  }
+ },
+ "images/montagne/Montagne-56.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2000": "original"
+  }
+ },
+ "images/montagne/Montagne-57.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  }
+ },
+ "images/montagne/Montagne-58.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  }
+ },
+ "images/montagne/Montagne-59.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2000": "original",
+   "160": 80
+  }
+ },
+ "images/montagne/Montagne-60.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  }
+ },
+ "images/montagne/Montagne-61.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2000": "original"
+  }
+ },
+ "images/montagne/Montagne-62.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2000": "original"
+  }
+ },
+ "images/montagne/Montagne-63.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2000": "original"
+  }
+ },
+ "images/montagne/Montagne-64.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  }
+ },
+ "images/montagne/Montagne-65.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2000": "original"
+  }
+ },
+ "images/montagne/Montagne-66.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2000": "original"
+  }
+ },
+ "images/montagne/Montagne-67.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2000": "original"
+  }
+ },
+ "images/montagne/Montagne-68.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  }
+ },
+ "images/montagne/Montagne-69.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2000": "original"
+  }
+ },
+ "images/montagne/Montagne-7.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2000": "original"
+  }
+ },
+ "images/montagne/Montagne-9.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2000": "original"
+  }
+ },
+ "images/portrait.jpg": {
+  "width": 3243,
+  "height": 4863,
+  "digest": "7f01c14dcbfa",
+  "qualites": {
+   "480": 80,
+   "960": 80
+  },
+  "couleur": "#161616"
+ },
+ "images/projet_perso/argentique/argentique_couvent/argentiqueNB-13.jpg": {
+  "width": 2080,
+  "height": 3367,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2080": 82
+  },
+  "couleur": "#686868"
+ },
+ "images/projet_perso/argentique/argentique_couvent/argentiqueNB-14.jpg": {
+  "width": 2080,
+  "height": 3271,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2080": 82
+  },
+  "couleur": "#646464"
+ },
+ "images/projet_perso/argentique/argentique_couvent/argentiqueNB-15.jpg": {
+  "width": 1871,
+  "height": 3001,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "1871": 82
+  },
+  "couleur": "#454545"
+ },
+ "images/projet_perso/argentique/argentique_couvent/argentiqueNB-16.jpg": {
+  "width": 2016,
+  "height": 3352,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2016": 82
+  },
+  "couleur": "#565656"
+ },
+ "images/projet_perso/argentique/argentique_couvent/argentiqueNB-17.jpg": {
+  "width": 2016,
+  "height": 3367,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2016": 82
+  },
+  "couleur": "#5a5a5a"
+ },
+ "images/projet_perso/argentique/argentique_couvent/argentiqueNB-4.jpg": {
+  "width": 3023,
+  "height": 1872,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#616161"
+ },
+ "images/projet_perso/argentique/argentique_couvent/argentiqueNB-5.jpg": {
+  "width": 3343,
+  "height": 2016,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#393939"
+ },
+ "images/projet_perso/argentique/argentique_couvent/argentiqueNB-6.jpg": {
+  "width": 3271,
+  "height": 2016,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#4f4f4f"
+ },
+ "images/projet_perso/argentique/argentique_couvent/argentiqueNB-7.jpg": {
+  "width": 3019,
+  "height": 1861,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#606060"
+ },
+ "images/projet_perso/argentique/argentique_couvent/argentiqueNB-8.jpg": {
+  "width": 3165,
+  "height": 1959,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#737373"
+ },
+ "images/projet_perso/argentique/argentique_toulouse/argentiqueNB-10.jpg": {
+  "width": 3319,
+  "height": 2056,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#484848"
+ },
+ "images/projet_perso/argentique/argentique_toulouse/argentiqueNB-11.jpg": {
+  "width": 3312,
+  "height": 2056,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#5c5c5c"
+ },
+ "images/projet_perso/argentique/argentique_toulouse/argentiqueNB-22.jpg": {
+  "width": 2056,
+  "height": 3328,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2056": 82
+  },
+  "couleur": "#727272"
+ },
+ "images/projet_perso/argentique/argentique_toulouse/argentiqueNB-23.jpg": {
+  "width": 2056,
+  "height": 3328,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2056": 82
+  },
+  "couleur": "#989898"
+ },
+ "images/projet_perso/argentique/argentique_toulouse/argentiqueNB-9.jpg": {
+  "width": 3328,
+  "height": 2056,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#8a8a8a"
+ },
+ "images/projet_perso/la_garde/2026_02_LaGarde-10.jpg": {
+  "width": 3967,
+  "height": 5951,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#606060"
+ },
+ "images/projet_perso/la_garde/2026_02_LaGarde-11.jpg": {
+  "width": 2852,
+  "height": 4278,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#a67d51"
+ },
+ "images/projet_perso/la_garde/2026_02_LaGarde-12.jpg": {
+  "width": 2383,
+  "height": 3574,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2383": 82
+  },
+  "couleur": "#848484"
+ },
+ "images/projet_perso/la_garde/2026_02_LaGarde-121.jpg": {
+  "width": 3492,
+  "height": 4656,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#8f8f8f"
+ },
+ "images/projet_perso/la_garde/2026_02_LaGarde-126.jpg": {
+  "width": 5930,
+  "height": 3953,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#979797"
+ },
+ "images/projet_perso/la_garde/2026_02_LaGarde-13.jpg": {
+  "width": 3384,
+  "height": 5076,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#755739"
+ },
+ "images/projet_perso/la_garde/2026_02_LaGarde-14.jpg": {
+  "width": 2697,
+  "height": 4045,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#856746"
+ },
+ "images/projet_perso/la_garde/2026_02_LaGarde-15.jpg": {
+  "width": 5176,
+  "height": 3451,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#656565"
+ },
+ "images/projet_perso/la_garde/2026_02_LaGarde-16.jpg": {
+  "width": 5879,
+  "height": 3919,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#65452a"
+ },
+ "images/projet_perso/la_garde/2026_02_LaGarde-20.jpg": {
+  "width": 3549,
+  "height": 5323,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#7f5f43"
+ },
+ "images/projet_perso/la_garde/2026_02_LaGarde-21.jpg": {
+  "width": 4000,
+  "height": 6000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#5e5e5e"
+ },
+ "images/projet_perso/la_garde/2026_02_LaGarde-24.jpg": {
+  "width": 3407,
+  "height": 5110,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#49331e"
+ },
+ "images/projet_perso/la_garde/2026_02_LaGarde-25.jpg": {
+  "width": 3682,
+  "height": 2945,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#4a4a4a"
+ },
+ "images/projet_perso/la_garde/2026_02_LaGarde-26.jpg": {
+  "width": 3191,
+  "height": 4787,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#464646"
+ },
+ "images/projet_perso/la_garde/2026_02_LaGarde-29.jpg": {
+  "width": 3810,
+  "height": 5715,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#373737"
+ },
+ "images/projet_perso/la_garde/2026_02_LaGarde-32.jpg": {
+  "width": 5762,
+  "height": 3841,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#8a867c"
+ },
+ "images/projet_perso/la_garde/2026_02_LaGarde-39.jpg": {
+  "width": 4482,
+  "height": 2988,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#887f68"
+ },
+ "images/projet_perso/la_garde/2026_02_LaGarde-40.jpg": {
+  "width": 5564,
+  "height": 3709,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#9e9e8e"
+ },
+ "images/projet_perso/la_garde/2026_02_LaGarde-49.jpg": {
+  "width": 6000,
+  "height": 4000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#585046"
+ },
+ "images/projet_perso/la_garde/2026_02_LaGarde-56.jpg": {
+  "width": 2559,
+  "height": 3838,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2559": 82
+  },
+  "couleur": "#666152"
+ },
+ "images/projet_perso/la_garde/2026_02_LaGarde-59.jpg": {
+  "width": 4000,
+  "height": 6000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#757066"
+ },
+ "images/projet_perso/la_garde/2026_02_LaGarde-6.jpg": {
+  "width": 5879,
+  "height": 3919,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#454545"
+ },
+ "images/projet_perso/la_garde/2026_02_LaGarde-61.jpg": {
+  "width": 6000,
+  "height": 4000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#7a736b"
+ },
+ "images/projet_perso/la_garde/2026_02_LaGarde-64.jpg": {
+  "width": 4000,
+  "height": 3000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#7f786a"
+ },
+ "images/projet_perso/la_garde/2026_02_LaGarde-65.jpg": {
+  "width": 4000,
+  "height": 3000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#88806f"
+ },
+ "images/projet_perso/la_garde/2026_02_LaGarde-67.jpg": {
+  "width": 4000,
+  "height": 3000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#726c5a"
+ },
+ "images/projet_perso/la_garde/2026_02_LaGarde-68.jpg": {
+  "width": 4000,
+  "height": 3000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#716f60"
+ },
+ "images/projet_perso/la_garde/2026_02_LaGarde-7.jpg": {
+  "width": 3285,
+  "height": 4927,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#a58f7b"
+ },
+ "images/projet_perso/la_garde/2026_02_LaGarde-71.jpg": {
+  "width": 3555,
+  "height": 5332,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#6a6648"
+ },
+ "images/projet_perso/la_garde/2026_02_LaGarde-73.jpg": {
+  "width": 5229,
+  "height": 3922,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#8e8775"
+ },
+ "images/projet_perso/la_garde/2026_02_LaGarde-74.jpg": {
+  "width": 5086,
+  "height": 3815,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#7e7b6e"
+ },
+ "images/projet_perso/la_garde/2026_02_LaGarde-8.jpg": {
+  "width": 3571,
+  "height": 5356,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#4f3722"
+ },
+ "images/projet_perso/la_garde/2026_02_LaGarde-9.jpg": {
+  "width": 3571,
+  "height": 5357,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#505050"
+ },
+ "images/projet_perso/messe/2026_01_Messe-40.jpg": {
+  "width": 4000,
+  "height": 6000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  }
+ },
+ "images/projet_perso/messe/2026_01_Messe-43.jpg": {
+  "width": 4000,
+  "height": 6000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  }
+ },
+ "images/projet_perso/messe/2026_03_JeudidiSaint-27.jpg": {
+  "width": 4000,
+  "height": 5333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  }
+ },
+ "images/projet_perso/messe/2026_03_JeudidiSaint-32.jpg": {
+  "width": 4000,
+  "height": 5333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#5c5d5e"
+ },
+ "images/projet_perso/messe/2026_03_VendrediSaint-13.jpg": {
+  "width": 3861,
+  "height": 5148,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  }
+ },
+ "images/projet_perso/messe/2026_03_VendrediSaint-31.jpg": {
+  "width": 4000,
+  "height": 5333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#6a5f44"
+ },
+ "images/projet_perso/messe/2026_03_VendrediSaint-33.jpg": {
+  "width": 3371,
+  "height": 4495,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  }
+ },
+ "images/projet_perso/messe/2026_03_VendrediSaint-34.jpg": {
+  "width": 2936,
+  "height": 3915,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#636363"
+ },
+ "images/projet_perso/messe/2026_03_VendrediSaint-51.jpg": {
+  "width": 4000,
+  "height": 5333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#8c7b63"
+ },
+ "images/projet_perso/messe/2026_03_VendrediSaint-6.jpg": {
+  "width": 3328,
+  "height": 4438,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#765c39"
+ },
+ "images/projet_perso/messe/2026_08_MesseDeRentrée-5119.jpg": {
+  "width": 5801,
+  "height": 3867,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#967c58"
+ },
+ "images/projet_perso/messe/2026_08_MesseDeRentrée-5139.jpg": {
+  "width": 3491,
+  "height": 4655,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  }
+ },
+ "images/projet_perso/messe/2026_08_MesseDeRentrée-5197.jpg": {
+  "width": 4000,
+  "height": 6000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#a0a09d"
+ },
+ "images/projet_perso/messe/2026_08_MesseDeRentrée-5203.jpg": {
+  "width": 3423,
+  "height": 5135,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#b2926a"
+ },
+ "images/projet_perso/messe/2026_08_MesseDeRentrée-5223.jpg": {
+  "width": 4000,
+  "height": 6000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#ac8d62"
+ },
+ "images/projet_perso/messe/2026_08_MesseDeRentrée-5232.jpg": {
+  "width": 3719,
+  "height": 5579,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#6e6e6e"
+ },
+ "images/projet_perso/messe/2026_08_MesseDeRentrée-5242.jpg": {
+  "width": 6000,
+  "height": 4000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  }
+ },
+ "images/projet_perso/messe/2026_08_MesseDeRentrée-5270.jpg": {
+  "width": 3737,
+  "height": 5606,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  }
+ },
+ "images/projet_perso/messe/2026_08_MesseDeRentrée-5304.jpg": {
+  "width": 3403,
+  "height": 5104,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  }
+ },
+ "images/projet_perso/messe/2026_08_RentréeScoute-5489.jpg": {
+  "width": 3797,
+  "height": 5063,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#6c5837"
+ },
+ "images/projet_perso/messe/2026_08_RentréeScoute-5511.jpg": {
+  "width": 3491,
+  "height": 5237,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#6a5e53"
+ },
+ "images/projet_perso/messe/2026_08_RentréeScoute-5546.jpg": {
+  "width": 2609,
+  "height": 3914,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#171a1e"
+ },
+ "images/projet_perso/messe/2026_08_RentréeScoute-5582.jpg": {
+  "width": 3255,
+  "height": 4882,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#2e2e2e"
+ },
+ "images/projet_perso/messe/2026_08_RentréeScoute-5586.jpg": {
+  "width": 3179,
+  "height": 4770,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#7d7d7d"
+ },
+ "images/projet_perso/messe/IMG_8460.jpg": {
+  "width": 3999,
+  "height": 5333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#6e5e48"
+ },
+ "images/projet_perso/messe/IMG_8463.jpg": {
+  "width": 2734,
+  "height": 4102,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#81684f"
+ },
+ "images/projet_perso/messe/IMG_8472.jpg": {
+  "width": 4000,
+  "height": 6000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#79654f"
+ },
+ "images/projet_perso/montagne/Montagne-18.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2000": "original"
+  },
+  "couleur": "#88857f"
+ },
+ "images/projet_perso/montagne/Montagne-19.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2000": "original"
+  },
+  "couleur": "#73725e"
+ },
+ "images/projet_perso/montagne/Montagne-21.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2000": "original"
+  },
+  "couleur": "#7e7158"
+ },
+ "images/projet_perso/montagne/Montagne-22.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2000": "original"
+  },
+  "couleur": "#776855"
+ },
+ "images/projet_perso/montagne/Montagne-23.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2000": "original"
+  },
+  "couleur": "#857b68"
+ },
+ "images/projet_perso/montagne/Montagne-24.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#847a66"
+ },
+ "images/projet_perso/montagne/Montagne-25.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#99967f"
+ },
+ "images/projet_perso/montagne/Montagne-28.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#797b75"
+ },
+ "images/projet_perso/montagne/Montagne-31.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2000": "original"
+  },
+  "couleur": "#9c8867"
+ },
+ "images/projet_perso/montagne/Montagne-32.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2000": "original"
+  },
+  "couleur": "#9a958a"
+ },
+ "images/projet_perso/montagne/Montagne-33.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2000": "original"
+  },
+  "couleur": "#857c6b"
+ },
+ "images/projet_perso/montagne/Montagne-35.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2000": "original"
+  },
+  "couleur": "#a2916c"
+ },
+ "images/projet_perso/montagne/Montagne-37.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2000": "original"
+  },
+  "couleur": "#908672"
+ },
+ "images/projet_perso/montagne/Montagne-38.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2000": "original"
+  },
+  "couleur": "#89867e"
+ },
+ "images/projet_perso/montagne/Montagne-40.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2000": "original"
+  },
+  "couleur": "#8b8c88"
+ },
+ "images/projet_perso/montagne/Montagne-42.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2000": "original"
+  },
+  "couleur": "#878a84"
+ },
+ "images/projet_perso/montagne/Montagne-44.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2000": "original"
+  },
+  "couleur": "#9c917b"
+ },
+ "images/projet_perso/montagne/Montagne-45.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2000": "original"
+  },
+  "couleur": "#9f9584"
+ },
+ "images/projet_perso/montagne/Montagne-46.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2000": "original"
+  },
+  "couleur": "#8d8575"
+ },
+ "images/projet_perso/montagne/Montagne-49.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#93948f"
+ },
+ "images/projet_perso/montagne/Montagne-5.webp": {
+  "width": 1600,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": "original"
+  },
+  "couleur": "#88816d"
+ },
+ "images/projet_perso/montagne/Montagne-50.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2000": "original"
+  },
+  "couleur": "#837a67"
+ },
+ "images/projet_perso/montagne/Montagne-51.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#838076"
+ },
+ "images/projet_perso/montagne/Montagne-52.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2000": "original"
+  },
+  "couleur": "#717470"
+ },
+ "images/projet_perso/montagne/Montagne-54.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2000": "original"
+  },
+  "couleur": "#808484"
+ },
+ "images/projet_perso/montagne/Montagne-56.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2000": "original"
+  },
+  "couleur": "#9d9c98"
+ },
+ "images/projet_perso/montagne/Montagne-57.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#a39787"
+ },
+ "images/projet_perso/montagne/Montagne-58.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#767468"
+ },
+ "images/projet_perso/montagne/Montagne-59.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2000": "original"
+  },
+  "couleur": "#8e887b"
+ },
+ "images/projet_perso/montagne/Montagne-62.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2000": "original"
+  },
+  "couleur": "#746a59"
+ },
+ "images/projet_perso/montagne/Montagne-63.webp": {
+  "width": 2000,
+  "height": 1333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2000": "original"
+  },
+  "couleur": "#736652"
+ },
+ "images/projet_perso/montagne/Montagne-64.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#685f51"
+ },
+ "images/projet_perso/vrac/Concours.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original"
+  },
+  "couleur": "#373737"
+ },
+ "images/projet_perso/vrac/chartres-12.webp": {
+  "width": 2000,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2000": "original"
+  },
+  "couleur": "#7b7f81"
+ },
+ "images/projet_perso/vrac/vrac-1.jpg": {
+  "width": 2000,
+  "height": 1334,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2000": 82
+  },
+  "couleur": "#4a83ad"
+ },
+ "images/projet_perso/vrac/vrac-14.jpg": {
+  "width": 1250,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1250": 82
+  },
+  "couleur": "#140e0c"
+ },
+ "images/projet_perso/vrac/vrac-18.jpg": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": 82
+  }
+ },
+ "images/projet_perso/vrac/vrac-2.jpg": {
+  "width": 1500,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1500": 82
+  },
+  "couleur": "#150d04"
+ },
+ "images/projet_perso/vrac/vrac-3.jpg": {
+  "width": 1500,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1500": 82
+  },
+  "couleur": "#707070"
+ },
+ "images/projet_perso/vrac/vrac-8.jpg": {
+  "width": 2000,
+  "height": 1123,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2000": 82
+  },
+  "couleur": "#3a384e"
+ },
+ "images/rugby/TouchCO-5783.jpg": {
+  "width": 6000,
+  "height": 4000,
+  "qualites": {
+   "480": 80,
+   "960": 80
+  },
+  "couleur": "#667873"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-6725.jpg": {
+  "width": 5657,
+  "height": 3771,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#64746b"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-6756.jpg": {
+  "width": 3907,
+  "height": 5209,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#57625a"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-6790.jpg": {
+  "width": 3964,
+  "height": 5946,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#8b958e"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-6797.jpg": {
+  "width": 5210,
+  "height": 3473,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#6b797e"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-6799.jpg": {
+  "width": 4000,
+  "height": 6000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#7a898c"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-6821.jpg": {
+  "width": 2944,
+  "height": 3926,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#50605e"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-6839.jpg": {
+  "width": 3439,
+  "height": 5158,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#4d625f"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-6842.jpg": {
+  "width": 5174,
+  "height": 3449,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#838983"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-6882.jpg": {
+  "width": 5844,
+  "height": 3896,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#3c7a5b"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-6936.jpg": {
+  "width": 2161,
+  "height": 2881,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2161": 82
+  },
+  "couleur": "#455e52"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-6961.jpg": {
+  "width": 3003,
+  "height": 4504,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#606376"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-6967.jpg": {
+  "width": 3636,
+  "height": 4848,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#596863"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-6978.jpg": {
+  "width": 3829,
+  "height": 5105,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#54645b"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-6994.jpg": {
+  "width": 3329,
+  "height": 4994,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#234060"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-7024.jpg": {
+  "width": 3272,
+  "height": 4908,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#67766e"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-7029.jpg": {
+  "width": 3220,
+  "height": 4294,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#4e6156"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-7036.jpg": {
+  "width": 2702,
+  "height": 3603,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#6d7e78"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-7038.jpg": {
+  "width": 2422,
+  "height": 3229,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2422": 82
+  },
+  "couleur": "#5e6e6c"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-7040.jpg": {
+  "width": 3451,
+  "height": 4601,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#6d7c75"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-7042.jpg": {
+  "width": 4000,
+  "height": 5333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#829783"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-7045.jpg": {
+  "width": 4000,
+  "height": 5333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#637570"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-7050.jpg": {
+  "width": 4000,
+  "height": 5333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#697872"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-7051.jpg": {
+  "width": 4000,
+  "height": 5333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#64746e"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-7052.jpg": {
+  "width": 4000,
+  "height": 5333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#788b81"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-7053.jpg": {
+  "width": 4000,
+  "height": 5333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#798b82"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-7067.jpg": {
+  "width": 2681,
+  "height": 3574,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#546355"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-7097.jpg": {
+  "width": 4000,
+  "height": 5333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#848f87"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-7109.jpg": {
+  "width": 4834,
+  "height": 3625,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#777f7c"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-7151.jpg": {
+  "width": 2029,
+  "height": 2706,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2029": 82
+  },
+  "couleur": "#596d81"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-7167.jpg": {
+  "width": 3060,
+  "height": 4080,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#767f7d"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-7175.jpg": {
+  "width": 5276,
+  "height": 3957,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#687977"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-7190.jpg": {
+  "width": 4000,
+  "height": 5333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#708b63"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-7234.jpg": {
+  "width": 2747,
+  "height": 3662,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#5d5d5d"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-7241.jpg": {
+  "width": 3262,
+  "height": 4349,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#6a7772"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-7273.jpg": {
+  "width": 4000,
+  "height": 6000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#678275"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-7289.jpg": {
+  "width": 4000,
+  "height": 6000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#5e716d"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-7292.jpg": {
+  "width": 4000,
+  "height": 6000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#5f716c"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-7300.jpg": {
+  "width": 3769,
+  "height": 5025,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#818c86"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-7310.jpg": {
+  "width": 3868,
+  "height": 5157,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#708174"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-7348.jpg": {
+  "width": 4672,
+  "height": 3504,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#6d7a73"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-7376.jpg": {
+  "width": 3473,
+  "height": 4630,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#657168"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-7389.jpg": {
+  "width": 2891,
+  "height": 3854,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#394d3a"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-7396.jpg": {
+  "width": 3452,
+  "height": 4602,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#657682"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-7405.jpg": {
+  "width": 2975,
+  "height": 5289,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#656d7d"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-7415.jpg": {
+  "width": 5018,
+  "height": 3763,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#767e76"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-7426.jpg": {
+  "width": 3734,
+  "height": 2800,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#667368"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-7444.jpg": {
+  "width": 4680,
+  "height": 3510,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#707d7c"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-7451.jpg": {
+  "width": 3884,
+  "height": 5179,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#5d8660"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-7468.jpg": {
+  "width": 3888,
+  "height": 5184,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#535f6f"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-7478.jpg": {
+  "width": 3939,
+  "height": 2954,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#747474"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-7523.jpg": {
+  "width": 3958,
+  "height": 2969,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#688466"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-7524.jpg": {
+  "width": 4332,
+  "height": 3249,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#5f7067"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-7530.jpg": {
+  "width": 3269,
+  "height": 4359,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#747c7b"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-7589.jpg": {
+  "width": 3736,
+  "height": 4981,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#5c6766"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-7609.jpg": {
+  "width": 3210,
+  "height": 2408,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#555555"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-7631.jpg": {
+  "width": 2614,
+  "height": 3485,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#555555"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-7650.jpg": {
+  "width": 3769,
+  "height": 5025,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#6b936f"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-7656.jpg": {
+  "width": 5333,
+  "height": 3000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#627c66"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-7659.jpg": {
+  "width": 5657,
+  "height": 3771,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#6d7972"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-7676.jpg": {
+  "width": 3394,
+  "height": 4525,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#627366"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-7678.jpg": {
+  "width": 3308,
+  "height": 4410,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#6a7c6a"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-7680.jpg": {
+  "width": 3489,
+  "height": 4652,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#63726d"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-7766.jpg": {
+  "width": 3209,
+  "height": 4278,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#596d6c"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-7777.jpg": {
+  "width": 2911,
+  "height": 3881,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#586a70"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-7792.jpg": {
+  "width": 4790,
+  "height": 3593,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#5a7069"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-7799.jpg": {
+  "width": 4000,
+  "height": 5333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#707b83"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-7815.jpg": {
+  "width": 3027,
+  "height": 4036,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#575757"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-7824.jpg": {
+  "width": 4438,
+  "height": 3328,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#5d776f"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-7836.jpg": {
+  "width": 3736,
+  "height": 4981,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#728178"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-7841.jpg": {
+  "width": 3670,
+  "height": 4893,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#76847a"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-7896.jpg": {
+  "width": 3749,
+  "height": 2812,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#597873"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-7914.jpg": {
+  "width": 3529,
+  "height": 4706,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#677275"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-7929.jpg": {
+  "width": 3241,
+  "height": 4322,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#686868"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-8013.jpg": {
+  "width": 4688,
+  "height": 3516,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#57645e"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-8017.jpg": {
+  "width": 5333,
+  "height": 4000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#929e95"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-8030.jpg": {
+  "width": 3551,
+  "height": 2663,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#6f6f6f"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-8143.jpg": {
+  "width": 3093,
+  "height": 4124,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#646f74"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-8148.jpg": {
+  "width": 5333,
+  "height": 4000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#627879"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-8150.jpg": {
+  "width": 5333,
+  "height": 4000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#627777"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-8192.jpg": {
+  "width": 4915,
+  "height": 3686,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#838383"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-8203.jpg": {
+  "width": 4923,
+  "height": 3692,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#616f68"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-8216.jpg": {
+  "width": 4545,
+  "height": 3409,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#64806e"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-8218.jpg": {
+  "width": 5333,
+  "height": 4000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#868782"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-8237.jpg": {
+  "width": 3604,
+  "height": 4805,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#596b5e"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-8276.jpg": {
+  "width": 3555,
+  "height": 4740,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#54635c"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-8284.jpg": {
+  "width": 4871,
+  "height": 3653,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#707b75"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-8306.jpg": {
+  "width": 3765,
+  "height": 5020,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#6d7974"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-8311.jpg": {
+  "width": 3324,
+  "height": 4432,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#74747d"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-8325.jpg": {
+  "width": 4000,
+  "height": 5333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#5b6d7e"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-8343.jpg": {
+  "width": 4000,
+  "height": 5333,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#475f82"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-8348.jpg": {
+  "width": 5333,
+  "height": 4000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#5a6f73"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-8374.jpg": {
+  "width": 3835,
+  "height": 5113,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#818885"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-8386.jpg": {
+  "width": 5135,
+  "height": 3851,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#456069"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-8397.jpg": {
+  "width": 5587,
+  "height": 3725,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#626e73"
+ },
+ "images/rugby/co_bayonne_espoirs/2026_05_09_CO-BayonneEspoirs-8401.jpg": {
+  "width": 4996,
+  "height": 3747,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#676976"
+ },
+ "images/rugby/co_mhr/2026_05_16_CO-MHR-03733.jpg": {
+  "width": 5048,
+  "height": 3786,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#425f5e"
+ },
+ "images/rugby/co_mhr/2026_05_16_CO-MHR-03741.jpg": {
+  "width": 5113,
+  "height": 3835,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#535656"
+ },
+ "images/rugby/co_mhr/2026_05_16_CO-MHR-03759.jpg": {
+  "width": 3332,
+  "height": 4443,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#354540"
+ },
+ "images/rugby/co_mhr/2026_05_16_CO-MHR-03770.jpg": {
+  "width": 6635,
+  "height": 3732,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#475148"
+ },
+ "images/rugby/co_mhr/2026_05_16_CO-MHR-03772.jpg": {
+  "width": 5629,
+  "height": 4222,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#505b53"
+ },
+ "images/rugby/co_mhr/2026_05_16_CO-MHR-03783.jpg": {
+  "width": 4454,
+  "height": 3340,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#677365"
+ },
+ "images/rugby/co_mhr/2026_05_16_CO-MHR-03786.jpg": {
+  "width": 3601,
+  "height": 2701,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#717e6d"
+ },
+ "images/rugby/co_mhr/2026_05_16_CO-MHR-03797.jpg": {
+  "width": 4942,
+  "height": 3707,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#4d5e49"
+ },
+ "images/rugby/co_mhr/2026_05_16_CO-MHR-03801.jpg": {
+  "width": 5486,
+  "height": 4114,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#54624d"
+ },
+ "images/rugby/co_mhr/2026_05_16_CO-MHR-03803.jpg": {
+  "width": 4967,
+  "height": 3725,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#566e60"
+ },
+ "images/rugby/co_mhr/2026_05_16_CO-MHR-03830.jpg": {
+  "width": 5356,
+  "height": 4017,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#666e6d"
+ },
+ "images/rugby/co_mhr/2026_05_16_CO-MHR-03846.jpg": {
+  "width": 4855,
+  "height": 3641,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#7e9083"
+ },
+ "images/rugby/co_mhr/2026_05_16_CO-MHR-03851.jpg": {
+  "width": 6229,
+  "height": 4672,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#8e9c92"
+ },
+ "images/rugby/co_mhr/2026_05_16_CO-MHR-03852.jpg": {
+  "width": 5518,
+  "height": 4139,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#5b665e"
+ },
+ "images/rugby/co_mhr/2026_05_16_CO-MHR-03871.jpg": {
+  "width": 4462,
+  "height": 3346,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#686366"
+ },
+ "images/rugby/co_mhr/2026_05_16_CO-MHR-03873.jpg": {
+  "width": 3622,
+  "height": 2415,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#6d6d6d"
+ },
+ "images/rugby/co_mhr/2026_05_16_CO-MHR-03885.jpg": {
+  "width": 4248,
+  "height": 5664,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#4e6651"
+ },
+ "images/rugby/co_mhr/2026_05_16_CO-MHR-03888.jpg": {
+  "width": 5372,
+  "height": 4029,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#797f72"
+ },
+ "images/rugby/co_mhr/2026_05_16_CO-MHR-03903.jpg": {
+  "width": 4693,
+  "height": 3520,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#3b7194"
+ },
+ "images/rugby/co_mhr/2026_05_16_CO-MHR-03919.jpg": {
+  "width": 5000,
+  "height": 3750,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#647865"
+ },
+ "images/rugby/co_mhr/2026_05_16_CO-MHR-03951.jpg": {
+  "width": 3884,
+  "height": 5178,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#657d7c"
+ },
+ "images/rugby/co_mhr/2026_05_16_CO-MHR-03962.jpg": {
+  "width": 4100,
+  "height": 5466,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#4a6469"
+ },
+ "images/rugby/co_mhr/2026_05_16_CO-MHR-03971.jpg": {
+  "width": 4139,
+  "height": 5518,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#7b8787"
+ },
+ "images/rugby/co_mhr/2026_05_16_CO-MHR-03973.jpg": {
+  "width": 4672,
+  "height": 6229,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#5a8967"
+ },
+ "images/rugby/co_mhr/2026_05_16_CO-MHR-03980.jpg": {
+  "width": 3689,
+  "height": 4919,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#627a77"
+ },
+ "images/rugby/co_mhr/2026_05_16_CO-MHR-03997.jpg": {
+  "width": 4576,
+  "height": 6101,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#395557"
+ },
+ "images/rugby/co_mhr/2026_05_16_CO-MHR-04016.jpg": {
+  "width": 3688,
+  "height": 4918,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#4b665f"
+ },
+ "images/rugby/co_mhr/2026_05_16_CO-MHR-1620.jpg": {
+  "width": 2919,
+  "height": 3892,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#5e6f69"
+ },
+ "images/rugby/co_mhr/2026_05_16_CO-MHR-1707.jpg": {
+  "width": 4631,
+  "height": 3473,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#71886f"
+ },
+ "images/rugby/co_mhr/2026_05_16_CO-MHR-1756.jpg": {
+  "width": 3893,
+  "height": 2920,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#393e33"
+ },
+ "images/rugby/co_mhr/2026_05_16_CO-MHR-1763.jpg": {
+  "width": 4139,
+  "height": 3104,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#445144"
+ },
+ "images/rugby/co_mhr/2026_05_16_CO-MHR-1767.jpg": {
+  "width": 2675,
+  "height": 3566,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#4d5869"
+ },
+ "images/rugby/co_mhr/2026_05_16_CO-MHR-1855.jpg": {
+  "width": 3291,
+  "height": 2468,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#8b8d8d"
+ },
+ "images/rugby/co_mhr/2026_05_16_CO-MHR-1937.jpg": {
+  "width": 4080,
+  "height": 3060,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#758875"
+ },
+ "images/rugby/co_mhr/2026_05_16_CO-MHR-1940.jpg": {
+  "width": 3562,
+  "height": 2671,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#667266"
+ },
+ "images/rugby/co_mhr/2026_05_16_CO-MHR-1952.jpg": {
+  "width": 2398,
+  "height": 3197,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2398": 82
+  },
+  "couleur": "#4b4f51"
+ },
+ "images/rugby/co_mhr/2026_05_16_CO-MHR-1965.jpg": {
+  "width": 3590,
+  "height": 4786,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#626363"
+ },
+ "images/rugby/co_mhr/2026_05_16_CO-MHR-1978.jpg": {
+  "width": 2757,
+  "height": 2068,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#6f7271"
+ },
+ "images/rugby/co_mhr/2026_05_16_CO-MHR-2019.jpg": {
+  "width": 5074,
+  "height": 3806,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#78887e"
+ },
+ "images/rugby/co_mhr/2026_05_16_CO-MHR-2021.jpg": {
+  "width": 5229,
+  "height": 3922,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#516b55"
+ },
+ "images/rugby/co_mhr/2026_05_16_CO-MHR-2024.jpg": {
+  "width": 3318,
+  "height": 2488,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#566557"
+ },
+ "images/rugby/co_mhr/2026_05_16_CO-MHR-2027.jpg": {
+  "width": 4609,
+  "height": 3457,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#727575"
+ },
+ "images/rugby/co_mhr/2026_05_16_CO-MHR-2038.jpg": {
+  "width": 3321,
+  "height": 4428,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#4c5868"
+ },
+ "images/rugby/co_mhr/2026_05_16_CO-MHR-2044.jpg": {
+  "width": 3051,
+  "height": 2288,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#535c48"
+ },
+ "images/rugby/co_mhr/2026_05_16_CO-MHR-2247.jpg": {
+  "width": 3194,
+  "height": 4258,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#4c585f"
+ },
+ "images/rugby/co_rct/26_06_CO-RCT-0483.jpg": {
+  "width": 5294,
+  "height": 3529,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#455348"
+ },
+ "images/rugby/co_rct/26_06_CO-RCT-0516.jpg": {
+  "width": 6000,
+  "height": 4000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#476841"
+ },
+ "images/rugby/co_rct/26_06_CO-RCT-0555.jpg": {
+  "width": 5091,
+  "height": 3394,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#3f5340"
+ },
+ "images/rugby/co_rct/26_06_CO-RCT-0582.jpg": {
+  "width": 3345,
+  "height": 4181,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#485c41"
+ },
+ "images/rugby/co_rct/26_06_CO-RCT-0596.jpg": {
+  "width": 2244,
+  "height": 2805,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2244": 82
+  },
+  "couleur": "#4b505f"
+ },
+ "images/rugby/co_rct/26_06_CO-RCT-0678.jpg": {
+  "width": 5106,
+  "height": 3404,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#465c58"
+ },
+ "images/rugby/co_rct/26_06_CO-RCT-0682.jpg": {
+  "width": 4753,
+  "height": 3169,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#4c6655"
+ },
+ "images/rugby/co_rct/26_06_CO-RCT-0683.jpg": {
+  "width": 4909,
+  "height": 3273,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#527056"
+ },
+ "images/rugby/co_rct/26_06_CO-RCT-0687.jpg": {
+  "width": 5081,
+  "height": 3387,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#557661"
+ },
+ "images/rugby/co_rct/26_06_CO-RCT-0701.jpg": {
+  "width": 2275,
+  "height": 1517,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2275": 82
+  },
+  "couleur": "#566555"
+ },
+ "images/rugby/co_rct/26_06_CO-RCT-0724.jpg": {
+  "width": 4743,
+  "height": 3162,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#464a4d"
+ },
+ "images/rugby/co_rct/26_06_CO-RCT-0748.jpg": {
+  "width": 3148,
+  "height": 4722,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#425c63"
+ },
+ "images/rugby/co_rct/26_06_CO-RCT-0752.jpg": {
+  "width": 3730,
+  "height": 5595,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#2f5378"
+ },
+ "images/rugby/co_rct/26_06_CO-RCT-0753.jpg": {
+  "width": 3423,
+  "height": 5134,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#2e5476"
+ },
+ "images/rugby/co_rct/26_06_CO-RCT-0796.jpg": {
+  "width": 5642,
+  "height": 3761,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#354e56"
+ },
+ "images/rugby/co_rct/26_06_CO-RCT-0804.jpg": {
+  "width": 5486,
+  "height": 3657,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#4f6a61"
+ },
+ "images/rugby/co_rct/26_06_CO-RCT-0818.jpg": {
+  "width": 2930,
+  "height": 4395,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#3d5d5f"
+ },
+ "images/rugby/co_rct/26_06_CO-RCT-0821.jpg": {
+  "width": 3647,
+  "height": 5470,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#355b67"
+ },
+ "images/rugby/co_rct/26_06_CO-RCT-0825.jpg": {
+  "width": 1813,
+  "height": 2720,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "1813": 82
+  },
+  "couleur": "#485d54"
+ },
+ "images/rugby/co_rct/26_06_CO-RCT-1041.jpg": {
+  "width": 6000,
+  "height": 4000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#33413c"
+ },
+ "images/rugby/co_rct/26_06_CO-RCT-1058.jpg": {
+  "width": 4000,
+  "height": 6000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#2f4430"
+ },
+ "images/rugby/co_rct/26_06_CO-RCT-1063.jpg": {
+  "width": 3335,
+  "height": 5003,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#32473a"
+ },
+ "images/rugby/co_rct/26_06_CO-RCT-1078.jpg": {
+  "width": 5449,
+  "height": 3633,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#2c3c33"
+ },
+ "images/rugby/co_rct/26_06_CO-RCT-1131.jpg": {
+  "width": 2945,
+  "height": 1963,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#293429"
+ },
+ "images/rugby/co_rct/26_06_CO-RCT-1142.jpg": {
+  "width": 1963,
+  "height": 2945,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "1963": 82
+  },
+  "couleur": "#40533e"
+ },
+ "images/rugby/co_rct/26_06_CO-RCT-1149.jpg": {
+  "width": 1707,
+  "height": 2561,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "1707": 82
+  },
+  "couleur": "#454e41"
+ },
+ "images/rugby/co_rct/26_06_CO-RCT-1153.jpg": {
+  "width": 3569,
+  "height": 2379,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#2e4334"
+ },
+ "images/rugby/co_rct/26_06_CO-RCT-1217.jpg": {
+  "width": 4670,
+  "height": 3113,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#43463b"
+ },
+ "images/rugby/co_rct/26_06_CO-RCT-1227.jpg": {
+  "width": 3860,
+  "height": 2573,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#384538"
+ },
+ "images/rugby/co_rct/26_06_CO-RCT-1240.jpg": {
+  "width": 2261,
+  "height": 3392,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2261": 82
+  },
+  "couleur": "#354652"
+ },
+ "images/rugby/co_rct/26_06_CO-RCT-1244.jpg": {
+  "width": 4636,
+  "height": 3709,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#46534c"
+ },
+ "images/rugby/co_rct/26_06_CO-RCT-1285.jpg": {
+  "width": 3751,
+  "height": 5626,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#353f3c"
+ },
+ "images/rugby/co_rct/26_06_CO-RCT-1290.jpg": {
+  "width": 3594,
+  "height": 2396,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#5c6d57"
+ },
+ "images/rugby/co_rct/26_06_CO-RCT-1317.jpg": {
+  "width": 5205,
+  "height": 3470,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#455d4c"
+ },
+ "images/rugby/co_rct/26_06_CO-RCT-1321.jpg": {
+  "width": 2883,
+  "height": 1922,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#36524a"
+ },
+ "images/rugby/co_rct/26_06_CO-RCT-1326.jpg": {
+  "width": 4888,
+  "height": 3259,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#273135"
+ },
+ "images/rugby/co_rct/26_06_CO-RCT-1329.jpg": {
+  "width": 1997,
+  "height": 2996,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "1997": 82
+  },
+  "couleur": "#445150"
+ },
+ "images/rugby/co_rct/26_06_CO-RCT-1362.jpg": {
+  "width": 3013,
+  "height": 4519,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#37424d"
+ },
+ "images/rugby/co_rct/26_06_CO-RCT-1381.jpg": {
+  "width": 4000,
+  "height": 5000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#2e3940"
+ },
+ "images/rugby/co_rct/26_06_CO-RCT-1393.jpg": {
+  "width": 3792,
+  "height": 5688,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#323232"
+ },
+ "images/rugby/co_rct/26_06_CO-RCT-1400.jpg": {
+  "width": 5688,
+  "height": 3792,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#385e3c"
+ },
+ "images/rugby/co_rct/26_06_CO-RCT-1413.jpg": {
+  "width": 6000,
+  "height": 4000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#374c3c"
+ },
+ "images/rugby/co_rct/26_06_CO-RCT-1415.jpg": {
+  "width": 4870,
+  "height": 3896,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#32514b"
+ },
+ "images/rugby/co_rct/26_06_CO-RCT-1430.jpg": {
+  "width": 2483,
+  "height": 3725,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2483": 82
+  },
+  "couleur": "#435439"
+ },
+ "images/rugby/co_rct/26_06_CO-RCT-1432.jpg": {
+  "width": 3200,
+  "height": 4000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#334347"
+ },
+ "images/rugby/co_rct/26_06_CO-RCT-1459.jpg": {
+  "width": 4000,
+  "height": 6000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#314235"
+ },
+ "images/rugby/co_rct/26_06_CO-RCT-1466.jpg": {
+  "width": 6000,
+  "height": 4000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#2f4b3c"
+ },
+ "images/rugby/co_rct/26_06_CO-RCT-1538.jpg": {
+  "width": 6000,
+  "height": 4000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#425540"
+ },
+ "images/rugby/co_rct/26_06_CO-RCT-1629.jpg": {
+  "width": 4000,
+  "height": 6000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#2d3d50"
+ },
+ "images/rugby/co_rct/26_06_CO-RCT-1657.jpg": {
+  "width": 3381,
+  "height": 5072,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#2a3844"
+ },
+ "images/rugby/co_rct/26_06_CO-RCT-1672.jpg": {
+  "width": 4000,
+  "height": 6000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#2d2f2b"
+ },
+ "images/rugby/co_rct/26_06_CO-RCT-1686.jpg": {
+  "width": 4000,
+  "height": 6000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#324251"
+ },
+ "images/rugby/co_rct/26_06_CO-RCT-1693.jpg": {
+  "width": 6000,
+  "height": 4000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#2b4031"
+ },
+ "images/rugby/co_rct/26_06_CO-RCT-1726.jpg": {
+  "width": 4000,
+  "height": 6000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#314e3c"
+ },
+ "images/rugby/co_rct/26_06_CO-RCT-1730.jpg": {
+  "width": 4000,
+  "height": 6000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#2e4444"
+ },
+ "images/rugby/co_rct/26_06_CO-RCT-1747.jpg": {
+  "width": 4000,
+  "height": 6000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#263527"
+ },
+ "images/rugby/co_rct/26_06_CO-RCT-1810.jpg": {
+  "width": 4000,
+  "height": 6000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2560": 82
+  },
+  "couleur": "#3c4e5f"
+ },
+ "images/rugby/vie du club.jpg": {
+  "width": 4989,
+  "height": 3326,
+  "qualites": {
+   "480": 80,
+   "960": 80
+  },
+  "couleur": "#97b199"
+ },
+ "images/vrac/Concours.webp": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": "original",
+   "160": 80
+  }
+ },
+ "images/vrac/chartres-12.webp": {
+  "width": 2000,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2000": "original",
+   "160": 80
+  }
+ },
+ "images/vrac/vrac-1.jpg": {
+  "width": 2000,
+  "height": 1334,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2000": 82,
+   "160": 80
+  }
+ },
+ "images/vrac/vrac-14.jpg": {
+  "width": 1250,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1250": 82,
+   "160": 80
+  }
+ },
+ "images/vrac/vrac-18.jpg": {
+  "width": 1333,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1333": 82,
+   "160": 80
+  }
+ },
+ "images/vrac/vrac-2.jpg": {
+  "width": 1500,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1500": 82,
+   "160": 80
+  }
+ },
+ "images/vrac/vrac-3.jpg": {
+  "width": 1500,
+  "height": 2000,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1500": 82,
+   "160": 80
+  }
+ },
+ "images/vrac/vrac-8.jpg": {
+  "width": 2000,
+  "height": 1123,
+  "qualites": {
+   "480": 80,
+   "960": 80,
+   "1600": 82,
+   "2000": 82,
+   "160": 80
+  }
+ }
+}

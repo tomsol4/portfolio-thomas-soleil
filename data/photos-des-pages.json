@@ -1,0 +1,118 @@
+{
+  "_aide": "Les photos montrées en dehors des albums. Chaque chemin désigne un original du dossier images/ (attention aux majuscules et aux espaces). « texte » décrit la photo pour les personnes aveugles et pour Google ; si la photo a déjà une description dans data/photo-descriptions.json, c'est celle-là qui est utilisée. Relancer python scripts/build.py après une modification.",
+  "accueil": {
+    "_aide": "Pour chaque univers : une photo horizontale (écrans d'ordinateur) et une photo verticale (téléphones).",
+    "mariage": {
+      "horizontale": "images/mariage/mariage_argentique (34).jpg",
+      "verticale": "images/mariage/mariage_argentique (37).jpg",
+      "texte": "Les mariés, le jour de leur mariage"
+    },
+    "rugby": {
+      "horizontale": "images/rugby/co_rct/26_06_CO-RCT-0796.jpg",
+      "verticale": "images/rugby/co_rct/26_06_CO-RCT-0753.jpg",
+      "texte": "Une touche de nuit, pendant un match de rugby"
+    },
+    "concerts": {
+      "horizontale": "images/concert/concertsinfonia/IMG_2133.jpg",
+      "verticale": "images/concert/concertsinfonia/IMG_2300 (1).jpg",
+      "texte": "Sinfonia Garonna en concert"
+    },
+    "projets": {
+      "horizontale": "images/projet_perso/argentique/argentique_toulouse/argentiqueNB-10.jpg",
+      "verticale": "images/projet_perso/vrac/Concours.webp",
+      "texte": "Une photographie en noir et blanc, tirée des projets personnels"
+    },
+    "image_de_partage": "images/hero-photo-accueil_2.webp"
+  },
+  "rugby": {
+    "_aide": "La photo d'ouverture doit venir d'un reportage rugby : sa légende reprend le nom et l'année du reportage.",
+    "ouverture": {
+      "photo": "images/rugby/co_rct/26_06_CO-RCT-0796.jpg",
+      "texte": "Une touche sous les projecteurs, Castres face à Toulon"
+    },
+    "tarifs": {
+      "match": {
+        "photo": "images/rugby/co_rct/26_06_CO-RCT-1078.jpg",
+        "texte": "Action de jeu entre le Castres Olympique et le RC Toulon"
+      },
+      "tournoi": {
+        "photo": "images/rugby/TouchCO-5783.jpg",
+        "texte": "Vue du tournoi TouchCO sur les terrains du stade Pierre-Fabre"
+      },
+      "saison": {
+        "photo": "images/rugby/vie du club.jpg",
+        "texte": "Joueurs réunis autour d’un exercice de touche pendant un entraînement de rugby"
+      }
+    }
+  },
+  "concerts": {
+    "_aide": "La photo d'ouverture et celles de la mosaïque doivent venir d'un reportage de concert. Une photo d'un album protégé choisie ici devient publique (attention aux enfants vus de près) ; dans la mosaïque, elle ouvre son album avec le mot de passe. La mosaïque se lit rangée par rangée.",
+    "ouverture": "images/concert/Photo concert noel 2026 Chor unum/4B9A2229.jpg",
+    "mosaique": [
+      [
+        "images/concert/4B9A1722.jpg",
+        "images/concert/4B9A1047.jpg",
+        "images/concert/Photo concert noel 2026 Chor unum/4B9A2296.jpg"
+      ],
+      [
+        "images/concert/4B9A1007.jpg",
+        "images/concert/concertsinfonia/IMG_2096.jpg",
+        "images/concert/concertsinfonia/IMG_2109.jpg",
+        "images/concert/concertsinfonia/IMG_8656 (1) (1).jpg"
+      ],
+      [
+        "images/concert/repetition_bougie_sinfonia/2026_09_RepetBougie-36.jpg",
+        "images/concert/Photo concert noel 2026 Chor unum/IMG_0623.jpg",
+        "images/concert/4B9A1809.jpg"
+      ],
+      [
+        "images/concert/4B9A1283.jpg",
+        "images/concert/4B9A0589.jpg",
+        "images/concert/concertsinfonia/IMG_8581.jpg",
+        "images/concert/repetition_bougie_sinfonia/2026_09_RepetBougie-96.jpg"
+      ]
+    ]
+  },
+  "mariage": {
+    "_aide": "« ouverture » : une photo horizontale (ordinateur, tablette) et une verticale (téléphone). « titre » : la photo horizontale à droite du titre, sur ordinateur. « tirages » : les photos qui défilent dans le cadre vert, dans l'ordre. « cartes » : les trois prestations. Une photo de baptême choisie ici devient publique.",
+    "ouverture": {
+      "horizontale": "images/mariage/mariage_argentique (19).jpg",
+      "verticale": "images/mariage/mariage_argentique (20).jpg",
+      "texte": "Les mariés, le jour de leur mariage"
+    },
+    "titre": "images/mariage/mariage_argentique (9).jpg",
+    "travail": {
+      "grande": "images/mariage/mariage_argentique (20).jpg",
+      "petite": "images/mariage/mariage_argentique (37).jpg"
+    },
+    "tirages": [
+      "images/mariage/mariage_argentique (34).jpg",
+      "images/mariage/mariage_argentique (10).jpg",
+      "images/mariage/mariage_argentique (37).jpg",
+      "images/mariage/mariage_argentique (6).jpg",
+      "images/mariage/mariage_argentique (19).jpg",
+      "images/mariage/mariage_argentique (28).jpg"
+    ],
+    "cartes": {
+      "mariage": "images/mariage/mariage_argentique (28).jpg",
+      "fiancailles": "images/mariage/mariage_argentique (21).jpg",
+      "bapteme": {
+        "photo": "images/bapteme/bapteme-8443.jpg",
+        "texte": "Une médaille dorée tenue entre les doigts, près de la main d’un bébé"
+      }
+    },
+    "messe": "images/mariage/mariage_argentique (6).jpg",
+    "tarifs": "images/mariage/mariage_argentique (23).jpg",
+    "tarifs_bapteme": [
+      {
+        "photo": "images/bapteme/bapteme-8289.jpg",
+        "texte": "Une main bénit un bébé en tenue blanche pendant son baptême, en noir et blanc"
+      },
+      {
+        "photo": "images/bapteme/bapteme-8443.jpg",
+        "texte": "Une médaille dorée tenue entre les doigts, près de la main d’un bébé"
+      }
+    ],
+    "contact": "images/mariage/mariage_argentique (35).jpg"
+  }
+}

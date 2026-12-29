@@ -1,0 +1,141 @@
+/* Accueil : quatre portes penchées, une par univers. Debout côte à côte sur un écran large, couchées l'une sous l'autre
+   sur un écran en hauteur (téléphone). La porte survolée s'ouvre en grand et le reste quand la souris s'en va ; au départ,
+   celle du mariage est ouverte. Sur un écran tactile, la porte ouverte passe toute seule à la suivante (js/portal.js). */
+.portal-page{--bg:#000;--ink:#f3f0e9;--muted:#bcb8b1;--line:#ffffff26;--accent:#e8dfcf;--stage-side:clamp(20px,3.4vw,48px);
+ --slant:clamp(48px,6.25vw,90px);--seam:6px;--grow-open:1.7;--name-big:clamp(2.5rem,5vw,4.5rem);--name-ratio:.64;
+ --speed:.6s;--ease:cubic-bezier(.25,.8,.25,1)}
+html:has(.portal-page){scroll-padding-top:0}
+
+/* Bandeau posé sur les portes : le nom à gauche, les liens à droite. Il laisse passer la souris vers les portes. */
+.portal-page .site-nav{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 24px;min-height:0;padding:22px var(--stage-side) 64px;border:0;background:linear-gradient(#0000009e,#0000);color:#fff;pointer-events:none}
+.portal-page .site-nav>*{pointer-events:auto}
+.portal-name{font:600 clamp(1.875rem,2.9vw,2.75rem)/1.1 "Cormorant Garamond",Georgia,serif;letter-spacing:.08em;margin:0;text-shadow:0 2px 14px #0008}
+/* Le métier, en petit sous le nom, dans l'écriture des liens du bandeau. */
+.portal-job{display:block;margin-top:.7em;font:500 .75rem/1.2 Montserrat,'Montserrat Repli',Arial,sans-serif;letter-spacing:.18em;text-transform:uppercase;text-shadow:0 1px 10px #000a}
+.portal-page .nav-links{gap:26px;padding:0;width:auto;flex-wrap:wrap;justify-content:flex-end}
+.portal-page .nav-links .portal-link{font-size:.75rem;font-weight:500;letter-spacing:.18em;text-transform:uppercase;text-decoration:none;text-shadow:0 1px 10px #000a}
+.portal-page .nav-links .portal-link:hover{text-decoration:underline;text-underline-offset:.4em}
+.portal-instagram{justify-content:center;width:44px;height:44px;border-radius:50%;transition:background .2s,color .2s}
+.portal-instagram svg{width:24px;height:24px}
+.portal-instagram:hover,.portal-instagram:focus-visible{background:var(--ink);color:var(--bg)}
+
+/* Les portes. Chacune est coupée en biais (clip-path) et mord sur sa voisine ; il reste entre elles un joint noir.
+   La première et la dernière dépassent de l'écran pour que leurs bords penchés ne laissent pas de vide. */
+.home-doors{position:relative;display:flex;height:100vh;height:100svh;min-height:360px;overflow:hidden;background:#0c0c0c;container-type:size}
+.home-door{position:relative;flex:var(--grow) 1 0;min-width:0;margin-right:calc(var(--seam) - var(--slant));clip-path:polygon(var(--slant) 0,100% 0,calc(100% - var(--slant)) 100%,0 100%);overflow:hidden;color:#fff;text-decoration:none;transition:flex-grow var(--speed) var(--ease)}
+.home-door:first-child{margin-left:calc(-1 * var(--slant))}
+.home-door:last-child{margin-right:calc(-1 * var(--slant))}
+
+/* Porte fermée : photo assombrie, nom réduit. Porte ouverte (survolée, choisie au clavier, sinon la dernière ouverte) :
+   plus large, en pleine lumière, nom en grand. Les règles « :has » sont à part : un navigateur ancien ignore toute
+   règle qui en contient une, et les portes disparaissaient. */
+.home-door{--grow:1;--closed:1;--name-scale:var(--name-ratio)}
+.home-doors:has(.home-door:focus-visible) .home-door{--grow:1;--closed:1;--name-scale:var(--name-ratio)}
+.home-door.is-open{--grow:var(--grow-open);--closed:0;--name-scale:1}
+.home-doors:has(.home-door:focus-visible) .home-door:focus-visible{--grow:var(--grow-open);--closed:0;--name-scale:1}
+@media(hover:hover){
+ .home-doors:has(.home-door:hover) .home-door{--grow:1;--closed:1;--name-scale:var(--name-ratio)}
+ .home-doors:has(.home-door:hover) .home-door:hover{--grow:var(--grow-open);--closed:0;--name-scale:1}
+}
+/* La photo garde toujours la taille de la porte ouverte : elle ne grossit pas quand la porte s'ouvre, la porte en montre
+   seulement plus. Elle est accrochée à gauche pour la première porte et pour la dernière, au milieu pour les autres.
+   Concerts et Perso, porte fermée : la photo est décalée vers la gauche et moins assombrie, pour montrer son sujet
+   (les chanteuses, le chef et son pupitre ; la tête du moine et le rayon de lumière) ; elle revient en place quand la
+   porte s'ouvre. L'ombre est un voile noir plus ou moins opaque (plus léger à animer qu'un filtre sur la photo). */
+.home-door picture{position:absolute;inset:0;will-change:transform}
+@supports (width:1cqw){
+ .home-door{--open-size:calc((100cqw + 5 * var(--slant) - 3 * var(--seam)) * var(--grow-open) / (3 + var(--grow-open)))}
+ .home-door picture{inset:0 auto 0 50%;width:var(--open-size);transform:translateX(-50%)}
+ .home-door:first-child picture{left:0;transform:none}
+ .home-door:last-child picture{left:0;transform:translateX(calc(var(--open-size) * -.16 * var(--closed)))}
+ .home-door-concert picture{transform:translateX(calc(-50% - var(--open-size) * .12 * var(--closed)))}
+ .home-door-concert picture,.home-door-art picture{transition:transform var(--speed) var(--ease)}
+}
+.home-door picture::after{content:"";position:absolute;inset:0;background:#000;opacity:calc(var(--closed) * var(--dark,.55));transition:opacity var(--speed) var(--ease)}
+.home-door img{width:100%;height:100%;max-width:none;object-fit:cover}
+.home-door::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(0deg,#000000b3,#0000 42%)}
+.home-door:focus-visible{outline:none}
+.home-door:focus-visible::before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;box-shadow:inset 0 0 0 3px #fff}
+
+/* Le nom de l'univers, en bas de la porte, à l'abri du bord penché. Il est écrit en grand et réduit quand la porte
+   est fermée : il grandit d'un seul mouvement, sans changer de forme. */
+.home-door-label{position:absolute;z-index:2;left:calc(var(--slant) * .78);bottom:clamp(28px,5.2vh,48px);display:flex;flex-direction:column;gap:6px}
+.home-door:first-child .home-door-label{left:calc(var(--slant) + var(--stage-side))}
+.home-door-name{font:600 var(--name-big)/1 "Cormorant Garamond",Georgia,serif;text-shadow:0 2px 18px #0009;transform:scale(var(--name-scale));transform-origin:0 100%;transition:transform var(--speed) var(--ease)}
+.home-door-sub{display:block;margin-top:.12em;font-size:.5em;letter-spacing:.02em}
+.home-door:focus-visible .home-door-name{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.15em}
+
+/* Cadrage des photos dans les portes debout (photos verticales). */
+.home-door-sport img{object-position:50% 30%}.home-door-concert img{object-position:50% 12%}.home-door-art img{object-position:10% 50%}
+@media(orientation:landscape){.home-door-concert,.home-door-art{--dark:.4}}
+
+/* Sous les portes, en défilant : qui je suis (fond clair), puis comment me joindre (fond noir). */
+.portal-eyebrow{font-size:.75rem;text-transform:uppercase;letter-spacing:.17em;line-height:1.7;color:var(--muted)}
+.portal-about{--bg:#f3f0e9;--ink:#171717;--muted:#5a544d;--accent:#171717;--line:#0000001f;background:var(--bg);color:var(--ink);padding-block:clamp(40px,4vw,56px)}
+.portal-about-grid{display:grid;grid-template-columns:280px minmax(0,56ch);gap:clamp(32px,5vw,72px);align-items:center;justify-content:center}
+.portal-portrait img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:center 30%}
+.portal-about-copy h2,.portal-contact h2{font:400 clamp(2.4rem,4.4vw,4.4rem)/1.1 "Cormorant Garamond",Georgia,serif;letter-spacing:.02em;margin:18px 0 28px;overflow-wrap:normal}
+.portal-about-copy h2{font-size:clamp(1.75rem,2.6vw,2.4rem);margin:0 0 16px}
+.portal-about-copy>p:not(.portal-eyebrow):not(.portal-signature){font-size:.9375rem;line-height:1.75;color:var(--muted);margin-bottom:12px;max-width:56ch}
+.portal-about-copy strong{font-weight:500;color:var(--ink)}
+.portal-signature{font:italic 400 1.7rem/1.2 "Cormorant Garamond",Georgia,serif;margin-top:18px}
+.portal-actions{display:flex;align-items:center;gap:12px 28px;flex-wrap:wrap;margin-top:30px}
+.portal-actions .button{gap:12px;font-weight:500}
+/* Contact : centré et étroit ; le titre, puis nom, email et message. */
+.portal-contact{padding-block:clamp(56px,8vw,112px)}
+.portal-contact .frame{max-width:640px}
+.portal-contact .page-header{max-width:none;margin-bottom:clamp(40px,5vw,56px);text-align:center}
+.portal-contact .page-header h2{margin-bottom:0}
+.contact-simple-end{display:flex;justify-content:space-between;align-items:center;gap:18px 24px;margin-top:6px}
+.contact-simple-end .form-note{margin:0;font-size:.875rem;line-height:1.6}
+.contact-simple .button{flex:none;justify-content:center;letter-spacing:.12em;text-transform:uppercase}
+.portal-page input,.portal-page textarea,.portal-page select{border-color:#6f6a63;background:#141414;color-scheme:dark}
+.portal-page input::placeholder,.portal-page textarea::placeholder{color:var(--muted);opacity:1}
+.portal-page input:focus,.portal-page textarea:focus,.portal-page select:focus{border-color:var(--ink)}
+.portal-page .form-status[data-state=error]{color:#ffc8bc}.portal-page .form-status[data-state=success]{color:var(--accent)}
+.portal-page .form-note a{color:var(--ink)}
+
+/* Écran en hauteur (téléphone, tablette debout) : les portes se couchent et s'empilent, bords penchés en haut et en bas,
+   avec la photo horizontale de chaque univers. */
+@media(orientation:portrait){
+ .portal-page{--tilt:clamp(24px,4.6vh,40px);--grow-open:1.5;--name-big:clamp(2.25rem,11.2vw,3.25rem);--name-ratio:.73}
+ .home-doors{flex-direction:column;min-height:480px}
+ .home-door,.home-door:first-child,.home-door:last-child{margin:0 0 calc(var(--seam) - var(--tilt));clip-path:polygon(0 var(--tilt),100% 0,100% calc(100% - var(--tilt)),0 100%)}
+ .home-door:first-child{margin-top:calc(-1 * var(--tilt))}
+ .home-door:last-child{margin-bottom:calc(-1 * var(--tilt))}
+ /* Photo à la hauteur de la bande ouverte, accrochée en haut (première), en bas (dernière), au milieu (les autres). */
+ @supports (height:1cqh){
+  .home-door{--open-size:calc((100cqh + 5 * var(--tilt) - 3 * var(--seam)) * var(--grow-open) / (3 + var(--grow-open)))}
+  .home-door picture,.home-door:first-child picture,.home-door:last-child picture{inset:50% 0 auto;width:auto;height:var(--open-size);transform:translateY(-50%)}
+  .home-door:first-child picture{top:0;transform:none}
+  .home-door:last-child picture{top:auto;bottom:0;transform:none}
+ }
+ .home-door-label,.home-door:first-child .home-door-label{left:var(--stage-side);bottom:calc(var(--tilt) * .6 + 6px);gap:4px}
+ /* La dernière porte dépasse en bas de l'écran : son nom remonte d'autant. */
+ .home-door:last-child .home-door-label{bottom:calc(var(--tilt) * 1.6 + 6px)}
+ .home-door-life img{object-position:50% 62%}.home-door-sport img{object-position:50% 40%}.home-door-concert img{object-position:50% 70%}.home-door-art img{object-position:50% 50%}
+}
+/* Téléphone : bandeau compact. */
+@media(max-width:760px){
+ .portal-page .site-nav{padding:14px var(--stage-side) 40px;gap:4px 12px;background:linear-gradient(#000000c7,#0000009e 55%,#0000)}
+ .portal-name{font-size:clamp(1.25rem,6vw,1.5rem);letter-spacing:.06em}
+ .portal-job{margin-top:.5em;font-size:.75rem;letter-spacing:.12em}
+ .portal-page .nav-links{gap:4px 14px}
+ .portal-page .nav-links .portal-link{letter-spacing:.1em}
+ .portal-about-grid{grid-template-columns:minmax(0,1fr);gap:24px}
+ .portal-portrait{width:min(200px,60vw)}
+ .portal-contact h2{font-size:clamp(1.4rem,9vw,3rem);margin:14px 0 22px;overflow-wrap:anywhere}
+ .portal-about-copy h2{overflow-wrap:anywhere}
+ .portal-actions .button{white-space:normal;text-align:center}
+ .contact-simple-end{flex-direction:column-reverse;align-items:stretch}
+}
+/* Téléphone : l'icône Instagram laisse la place au nom et aux deux liens, sur une seule ligne
+   (Instagram reste dans le pied de page). */
+@media(max-width:419px){.portal-page .nav-links .portal-instagram{display:none}}
+@media(max-width:359px){.portal-name{font-size:1.125rem}.portal-page .nav-links{gap:4px 10px}.portal-page .nav-links .portal-link{letter-spacing:.06em}}
+/* Téléphone tenu à l'horizontale : bandeau plus bas, noms plus petits. */
+@media(orientation:landscape) and (max-height:560px){
+ .portal-page{--name-big:clamp(2rem,11vh,3rem);--name-ratio:.66}
+ .portal-page .site-nav{padding-block:10px 36px}
+ .home-door-label{bottom:20px}
+}

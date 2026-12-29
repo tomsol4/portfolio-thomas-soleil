@@ -1,0 +1,19 @@
+<main id="contenu">
+  <header class="concert-opening" data-theatre>
+    <figure class="concert-cover">
+      {{CONCERT_HERO}}
+    </figure>
+    <div class="concert-curtain" aria-hidden="true"><canvas></canvas></div>
+    <div class="concert-hero-copy">
+      <h1>Le concert, vu de&nbsp;l’intérieur<em>Photographe de concert à Toulouse et&nbsp;Castres</em></h1>
+      <span class="concert-hero-rule" aria-hidden="true"></span>
+      <div class="concert-hero-actions"><a class="concert-hero-cta" href="contact.html">Demander un devis</a></div>
+    </div>
+  </header>
+  <section id="reportages" class="concert-programme frame" aria-labelledby="programme-title">
+    <div class="concert-section-heading"><h2 id="programme-title">Les reportages</h2><p class="concert-section-meta">{{CONCERT_SUMMARY}}</p></div>
+    <div class="collection-grid concert-reportages">{{CONCERT_REPORTAGES}}</div>
+  </section>
+  {{CONCERT_EXTRACTS}}
+  {{PRESENTATION}}
+</main>
