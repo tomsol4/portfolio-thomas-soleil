@@ -1,8 +1,8 @@
 // Le visiteur : où il est, où il regarde, comment il marche. Et l'image : reflets, œil qui s'habitue, nuages qui
 // passent, finesse réglée sur la puissance de l'appareil.
 import * as THREE from 'three';
-import { commun, doigt, telephone, IMG } from './musee.js?v=40';
-import { Pellicule } from './pellicule.js?v=40';
+import { commun, doigt, telephone, IMG } from './musee.js?v=41';
+import { Pellicule } from './pellicule.js?v=41';
 
 export const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const MARGE = 0.36, PAS = 0.2, TAU = Math.PI * 2, HAUT_PORTE = 3.05;
@@ -576,7 +576,7 @@ export class Visite {
     if (this.reducteur === undefined) {
       this.reducteur = null; this.attentes = new Map(); this.demandes = 0;
       try {
-        if (typeof OffscreenCanvas !== 'undefined') this.reducteur = new Worker(new URL('./nette.js?v=40', import.meta.url));
+        if (typeof OffscreenCanvas !== 'undefined') this.reducteur = new Worker(new URL('./nette.js?v=41', import.meta.url));
         if (this.reducteur) { this.reducteur.onmessage = ({ data: { n, image } }) => { this.attentes.get(n)?.(image); this.attentes.delete(n); }; this.reducteur.onerror = () => { this.reducteur = null; for (const f of this.attentes.values()) f(); this.attentes.clear(); }; }
       } catch { /* vieux navigateur : il réduit lui-même */ }
     }
@@ -753,7 +753,7 @@ export class Visite {
   // ralentissement passager n'abîme pas la suite : si, à l'arrêt, l'appareil suit sans peine l'image la plus belle, il la garde
   mesurer(duree) {
     this.suite = (this.suite ?? 0) + 1;
-    if (this.suite < 12 || duree > 0.5 || document.hidden) return;
+    if (this.suite < 12 || duree > 0.5 || document.hidden || this.tremble) return;      // pendant le voyage dans le temps, la qualité ne bouge pas
     this.durees.push(duree);
     if (this.durees.length < 50) return;
     const m = this.durees.sort((a, b) => a - b)[25] / (telephone && !this.enMarche && !this.net ? 2 : 1);

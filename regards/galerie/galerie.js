@@ -5,9 +5,9 @@
 //   surprises.js  les easter eggs : les canards du bassin, le jour et la nuit      secrete.js, etages.js  la salle derrière la porte
 //   hiver.js      la neige, si l'on a voyagé dans le temps
 import * as THREE from 'three';
-import { Musee, doigt, telephone } from './musee.js?v=40';
-import { Visite, calme } from './visite.js?v=40';
-import { Interface } from './interface.js?v=40';
+import { Musee, doigt, telephone } from './musee.js?v=41';
+import { Visite, calme } from './visite.js?v=41';
+import { Interface } from './interface.js?v=41';
 
 const $ = id => document.getElementById(id);
 const attendre = ms => new Promise(r => setTimeout(r, ms));
@@ -29,7 +29,7 @@ async function ouvrir() {
   let lieu = demande?.vue === 'achat' ? 'salon' : place?.lieu ?? demande?.salle ?? 'hall';
   await musee.batir(lieu === 'secrete' ? 'porche' : lieu);
   if (lieu === 'secrete') {      // page actualisée dans la salle secrète : on y est encore ; sinon, on est devant sa porte
-    ui.secrete = new (await import('./secrete.js?v=40')).Secrete(ui);
+    ui.secrete = new (await import('./secrete.js?v=41')).Secrete(ui);
     await ui.secrete.rejoindre().catch(() => { lieu = demande.salle = 'porche'; });
   }
   // l'image d'accueil et la 3D se superposent exactement, quelle que soit la fenêtre : même champ, même décalage
@@ -41,7 +41,7 @@ async function ouvrir() {
   if (!demande) { const arriver = () => { visite.entrer('porche'); cadrer(); }; arriver(); addEventListener('resize', () => { if (!ui.pret) arriver(); }); }
   else {
     if (place?.nuit) { ui.heure(1); visite.heure = 1; musee.luminer(1); }
-    if (place?.hiver) await import('./hiver.js?v=40').then(({ saison }) => saison(ui, true)).catch(() => {});
+    if (place?.hiver) await import('./hiver.js?v=41').then(({ saison }) => saison(ui, true)).catch(() => {});
     const photo = place ? place.face : demande.photo;      // devant une photo, on se remet bien en face
     if (demande.vue === 'achat') visite.entrer('salon');
     else if (photo !== null) visite.placer(visite.devantPhoto(photo));
@@ -97,8 +97,8 @@ async function ouvrir() {
     else if (!place) ui.conseiller(demande ? (doigt ? 'Touchez une photo ou une porte' : 'Cliquez sur une photo ou une porte, glissez pour regarder autour')
       : doigt ? 'Touchez le sol pour avancer, glissez pour regarder' : 'Cliquez au sol pour avancer, glissez pour regarder autour', 14000);
   };
-  import('./surprises.js?v=40').then(({ Surprises }) => { ui.surprises = new Surprises(ui); }).catch(() => {});
-  if (!ui.secrete) import('./secrete.js?v=40').then(({ Secrete }) => { ui.secrete = new Secrete(ui); }).catch(() => {});
+  import('./surprises.js?v=41').then(({ Surprises }) => { ui.surprises = new Surprises(ui); }).catch(() => {});
+  if (!ui.secrete) import('./secrete.js?v=41').then(({ Secrete }) => { ui.secrete = new Secrete(ui); }).catch(() => {});
 
   if (!demande) try { sessionStorage.removeItem('galerie-reprise'); } catch { /* navigation privée */ }
   await commencer();      // dès que tout est prêt, sans rien demander

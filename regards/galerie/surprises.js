@@ -1,8 +1,8 @@
 // Les surprises de la galerie, à trouver soi-même. Toucher l'eau du bassin fait remonter un canard en plastique ; toucher un
 // canard en fait venir d'autres, jusqu'à remplir le bassin ; en hiver (hiver.js), il glisse sur la glace. Et qui joue trop avec le jour et la nuit se fait remarquer.
 import * as THREE from 'three';
-import { commun, doigt, telephone, SORTIE, LUMIERE } from './musee.js?v=40';
-import { calme } from './visite.js?v=40';
+import { commun, doigt, telephone, SORTIE, LUMIERE } from './musee.js?v=41';
+import { calme } from './visite.js?v=41';
 
 const $ = id => document.getElementById(id);
 const alea = (a, b) => a + Math.random() * (b - a);

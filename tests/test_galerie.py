@@ -77,11 +77,14 @@ class Gallery(unittest.TestCase):
                 self.assertTrue((GALLERY / path).is_file(), path)
         self.assertTrue((GALLERY / 'lib/LICENSE').is_file(), 'licence de three.js gardée avec le moteur')
         code = self.page
-        for file in [*GALLERY.glob('*.js'), GALLERY / 'style.css']:
+        for file in [*GALLERY.glob('*.js'), *GALLERY.glob('secrete/*.js'), GALLERY / 'style.css']:
             source = file.read_text(encoding='utf-8')
             code += source
-            for module in re.findall(r"(?:from |import\()'(\./[^'?]+)", source):
-                self.assertTrue((GALLERY / module).is_file(), f'{file.name} → {module}')
+            for module in re.findall(r"(?:from |import\()'(\.\.?/[^'?]+)", source):
+                self.assertTrue((file.parent / module).is_file(), f'{file.name} → {module}')
+            for names in re.findall(r'AJOUTS = \[(.*?)\]', source):      # ce qui s'ajoute à la salle secrète
+                for name in re.findall(r"'(\w+)'", names):
+                    self.assertTrue((GALLERY / 'secrete' / f'{name}.js').is_file(), name)
         # une seule version pour tous les modules : sinon le navigateur en mélangerait deux
         self.assertEqual(len(set(re.findall(r'\.(?:js|css)\?v=(\d+)', code))), 1, 'même numéro « ?v= » partout')
         # aucune adresse extérieure (seul l'aperçu local est proposé quand on ouvre le fichier par un double-clic)

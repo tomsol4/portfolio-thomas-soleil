@@ -3,9 +3,9 @@
 // lumière. Ici : les matières, la porte, ce qui bouge. On y marche sur trois étages :
 // etages.js. Sa console fait voyager dans le temps : hiver.js.
 import * as THREE from 'three';
-import { commun, telephone, doigt, SORTIE, REFLET } from './musee.js?v=40';
-import { calme } from './visite.js?v=40';
-import { Etages } from './etages.js?v=40';
+import { commun, telephone, doigt, SORTIE, REFLET } from './musee.js?v=41';
+import { calme } from './visite.js?v=41';
+import { Etages } from './etages.js?v=41';
 
 const $ = id => document.getElementById(id);
 const V3 = (...a) => new THREE.Vector3(...a), V4 = (...a) => new THREE.Vector4(...a);
@@ -90,13 +90,56 @@ float traine( vec3 o, vec3 d, float loin, vec3 s, float doux ) {
 	float b = dot( v, d ), h = sqrt( max( dot( v, v ) - b * b, 0.0 ) + doux );
 	return atan( loin * h, h * h - ( loin - b ) * b ) / h;      // la somme de deux arcs tangentes, en un seul
 }
+#if GENRE == 4
+uniform float flux;
+// Du plasma dans un verre, vu au travers. x : d'un bord à l'autre (-1 à 1) ; y : la hauteur au milieu, en rayons ; pente : ce qu'elle gagne
+// vers le fond ; g : sa graine ; f : un point de l'image. Rend ses filaments, sa brume et ses bulles
+vec3 plasma( float x, float y, float pente, float g, float f, float t ) {
+	float creux = sqrt( max( 1.0 - x * x, 0.0 ) ), fils = 0.0, large = max( 0.070, f * 0.8 );
+	for ( int i = 0; i < 3; i ++ ) {      // trois filaments, enroulés l'un autour de l'autre : ceux du fond glissent derrière ceux de devant
+		float k = float( i ) * 2.0944 + g * 5.0, a = y * 0.40 + k - t * 0.30 + 3.4 * ( n2( vec2( y * 0.30 - t * 0.55, k ) ) - 0.5 );
+		float ecart = 0.20 + 0.66 * n2( vec2( y * 0.45 - t * 0.8, k + 40.0 ) ), fond = ecart * sin( a ), e = ( x - ecart * cos( a + 0.40 * pente * fond ) ) / large;
+		fils += exp( - e * e ) * ( 0.75 - 0.50 * fond );
+	}
+	float brume = 0.6 * n2( vec2( x * 1.2 + g * 17.0, ( y - pente * creux * 0.7 ) * 0.50 - t * 0.7 ) ) + 0.4 * n2( vec2( g * 31.0 - x * 2.0, ( y + pente * creux * 0.7 ) * 0.85 - t * 1.1 ) );
+	float s = y * 0.45 - t, b = h1( vec2( floor( s ), g * 13.0 + 5.0 ) ), d = length( vec2( x - ( b - 0.5 ) * 1.1, ( fract( s ) - 0.5 ) / 0.45 ) ), bulle = ( d - 0.10 - 0.16 * fract( b * 7.0 ) ) / max( 0.045, f );
+	return vec3( fils * 0.070 / large, ( 0.20 + 1.5 * brume * brume ) * creux, exp( - bulle * bulle ) * step( 0.35, b ) * smoothstep( 0.22, 0.08, f ) );
+}
+// du cuivre à l'or, selon la chaleur ; pendant le voyage, le plus chaud tire vers le bleu
+vec3 braise( float l ) {
+	vec3 c = mix( mix( vec3( 0.60, 0.085, 0.006 ), vec3( 1.0, 0.27, 0.022 ), smoothstep( 0.0, 0.7, l ) ), vec3( 1.0, 0.66, 0.28 ), smoothstep( 0.7, 2.6, l ) );
+	return l * mix( c, vec3( 0.52, 0.80, 1.0 ), 0.60 * vol * smoothstep( 0.15, 1.3, l ) );
+}
+#endif
 vec3 voile( float bat ) {
 	vec3 o = cameraPosition - centre, d = vP - cameraPosition;
 	float loin = length( d );
 	d /= loin;
 	float haut = ( traine( o, d, loin, vec3( 0.0, 1.65, 0.0 ), 0.12 ) + traine( o, d, loin, vec3( 0.0, 2.55, 0.0 ), 0.12 ) ) * step( - 0.3, o.y ), bas = traine( o, d, loin, vec3( 0.0, - 1.1, 0.0 ), 0.5 );
-	return ( vec3( 1.0, 0.52, 0.20 ) * ( haut * 0.0040 + bas * 0.0050 ) * bat + vec3( 0.10, 0.16, 0.30 ) * loin * 0.00022 ) * ( 1.0 + vol * 0.8 );
+	return ( vec3( 1.0, 0.52, 0.20 ) * ( haut * 0.0040 + bas * 0.0050 ) * bat + vec3( 0.10, 0.16, 0.30 ) * loin * 0.00022 ) * ( 1.0 + vol * 0.35 );
 }
+// la lumière que l'étage du bas reçoit en plus de celle calculée d'avance
+vec3 enPlus( vec3 q, vec3 n, float bat ) {
+	if ( q.y > - 0.12 ) return vec3( 0.0 );
+	float r = max( length( q.xz ), 0.05 ), w = atan( - q.x, - q.z ) / 0.31415927, m = floor( w + 0.5 ), k = ( w - m ) * 0.31415927;
+	vec3 er = vec3( q.x, 0.0, q.z ) / r, et = vec3( er.z, 0.0, - er.x );
+	float monte = 1.0 - smoothstep( - 0.95, - 0.14, q.y ) * smoothstep( 3.9, 4.3, r );      // le mur continue jusqu'à la galerie : tout s'éteint avant
+	// le réacteur : une colonne de braise, vue de son point le plus proche
+	vec3 L = - er * max( r - 1.15, 0.10 ); L.y = clamp( q.y, - 1.55, - 0.75 ) - q.y;
+	float d2 = dot( L, L );
+	vec3 l = vec3( 1.0, 0.68, 0.42 ) * bat * 0.68 * max( dot( n, L ) / sqrt( d2 ) * 0.85 + 0.15, 0.0 ) / ( 0.40 + d2 ) * smoothstep( 1.12, 1.40, r );
+	// au pied du mur, une lampe par secteur, tournée vers le haut
+	L = er * ( 7.22 - r * cos( k ) ) - et * ( r * sin( k ) ); L.y = - 1.74 - q.y;
+	d2 = dot( L, L ); L /= sqrt( d2 );
+	l += vec3( 1.0, 0.81, 0.58 ) * 0.31 * max( dot( n, L ) * 0.8 + 0.2, 0.0 ) * ( 0.35 + 0.65 * max( - L.y, 0.0 ) ) / ( 0.12 + d2 );
+	return l * monte;
+}
+#if GENRE == 5
+uniform sampler2D tCiel, tTraits;
+uniform vec4 filante;
+uniform float tourne, eclat;
+vec2 tourner( vec2 p, float a ) { float s = sin( a ), c = cos( a ); return vec2( c * p.x - s * p.y, s * p.x + c * p.y ); }
+#endif
 void main() {
 	int k = int( vK + 0.5 );
 	vec4 vC = texelFetch( tMatieres, ivec2( k, 0 ), 0 ), vE = texelFetch( tMatieres, ivec2( k, 1 ), 0 );
@@ -111,25 +154,72 @@ void main() {
 	vec3 n = normalize( vN ), v = normalize( cameraPosition - vP ), c = vC.rgb;
 	if ( dot( n, v ) < 0.0 ) n = - n;
 	float metal = vC.a, rugueux = vE.a, nv = max( dot( n, v ), 1e-3 ), bat = 0.72 + 0.28 * souffle + vol * ( 0.95 * souffle - 0.22 ), y = vP.y - plancher;
-	vec3 A = vA, B = vB * bat, E = A + B;
+	vec3 A = vA, B = vB * bat, E = A + B + enPlus( q, n, bat );
 	#if GENRE < 0 || GENRE == 4
 	if ( vG > 4.5 && vG < 5.5 || vG > 9.5 ) {      // une lampe : plus vive de face, comme sous un verre dépoli
 		float numero = sqrt( vA.r / K.x );      // chacune a le sien
 		vec3 l = vE.rgb * ( 0.55 + 0.6 * nv );
+		float fort = max( vE.r, max( vE.g, vE.b ) );
+		if ( prise < 0.5 && miroir < 0.5 && vG < 10.5 && ( fort > 3.5 || fort > 1.05 && fort < 1.15 || vG > 9.5 ) ) {      // presque blanche au cœur ; au bord, sa couleur, plus sombre. Les écrans et les constellations gardent la leur
+			float coeur = smoothstep( 0.10, 1.0, nv ), s = atan( - q.x, - q.z ) * 3.1831, n0 = floor( s + 0.5 ), r = length( q.xz );
+			vec3 ton = vE.rgb / fort;
+			if ( r > 7.5 && q.y > 3.5 ) {      // un bandeau : des carreaux dépolis, leur lampe au milieu
+				ton = vec3( 1.0, 0.74, 0.40 ); fort = 14.0;
+				float x = ( abs( s - n0 ) - 0.22 ) / 0.168, h = ( q.y - 3.592 ) / 0.045;
+				coeur = ( 1.0 - 0.45 * h * h ) * ( 0.95 - 0.55 * x * x );
+			} else if ( r > 7.5 && fort < 1.2 ) {      // un cadran, éclairé par derrière
+				float x = ( s - n0 - ( abs( n0 - 1.0 ) < 0.5 ? - 0.09 : abs( n0 + 1.0 ) < 0.5 ? 0.09 : 0.0 ) ) * 2.39, h = q.y - 2.5;
+				coeur = 0.95 - 8.0 * min( x * x + h * h, 0.08 );
+			}
+			coeur = mix( clamp( coeur, 0.0, 1.0 ), 0.55, smoothstep( 0.30, 0.90, fwidth( nv ) ) );      // plus petite que quelques points de l'image : une seule teinte, sans grain
+			bool anneau = r > 7.5 && q.y < 1.25 && ton.r > ton.b, grille = r < 4.2 && abs( q.y ) < 0.08;      // nombreux : plus doux, pour laisser la vedette à la console
+			l = mix( pow( ton, vec3( 2.0 ) ) * 0.60, pow( ton, vec3( anneau || vG > 9.5 ? 1.0 : 0.6 ) ), coeur * coeur ) * 4.4 * fort / ( 3.0 + fort ) * ( anneau ? 0.65 : grille ? 0.60 : 1.0 );
+			// une vague fait le tour de la salle en dix secondes ; pendant le voyage, deux, qui courent
+			float w = atan( q.x, q.z ) + 0.8 * numero;
+			l *= mix( 0.86 + 0.22 * sin( w - temps * 0.63 ), 0.70 + 1.10 * pow( 0.5 + 0.5 * sin( w * 2.0 - temps * 3.2 ), 2.0 ), vol );
+		}
 		if ( vG > 10.5 ) l *= 0.55 + 0.6 * numero + 0.35 * sin( temps * ( 0.9 + 2.6 * numero ) + numero * 60.0 );      // une étoile scintille
 		else if ( vG > 9.5 ) l *= mix( 0.10, 1.15, smoothstep( - 0.62, - 0.50, sin( temps * ( 0.25 + 1.1 * numero ) * ( 1.0 + 4.0 * vol ) + numero * 80.0 ) ) );      // un voyant s'éteint, se rallume
-		else l *= 1.0 - vol * 0.35 * step( 0.6, h1( vec2( floor( temps * 14.0 ), numero * 37.0 ) ) );
 		if ( prise > 0.5 ) gl_FragColor = vec4( l, 1.0 ); else sortir( miroir > 0.5 ? l : l * autour( vP ) + voile( bat ), y );
 		return;
 	}
 	#if GENRE < 0
 	if ( vG > 6.5 && vG < 7.5 )
 	#endif
-	{      // la colonne : un verre plein de lumière, vive au cœur, ambrée sur les bords, et qui monte
+	{      // la colonne : des tubes de verre pleins de plasma
+		#if GENRE < 0
 		float monte = 0.5 + 0.5 * sin( q.y * 7.0 - temps * ( 1.6 + 5.0 * vol ) ), fil = n2( vec2( atan( q.x, q.z ) * 5.0, q.y * 3.0 - temps * ( 0.7 + 3.0 * vol ) ) );
 		float coeur = pow( nv, 2.5 );
 		vec3 l = vE.rgb * bat * ( prise > 0.5 ? 1.0 : 0.17 ) * mix( vec3( 0.80, 0.26, 0.05 ), vec3( 1.10, 0.80, 0.48 ), coeur ) * ( 0.34 + 0.90 * coeur ) * ( 0.55 + 0.50 * monte + 0.55 * fil );
 		if ( prise > 0.5 ) gl_FragColor = vec4( l, 1.0 ); else sortir( miroir > 0.5 ? l : l + voile( bat ), y );
+		#else
+		vec3 d = - v;
+		vec2 e = normalize( d.xz + 1e-5 ), aCote = vec2( - e.y, e.x );
+		bool fond = q.y < - 0.5, socle = q.y > - 0.5 && q.y < 1.0, tube = fond || vE.g > 10.0;
+		float pas = fond ? 0.349066 : 0.785398, rang = atan( q.z, q.x ) / pas, k = tube ? mod( floor( rang + 0.5 ), fond ? 18.0 : 8.0 ) : 9.0, R = fond ? 0.041 : tube ? 0.0365 : socle ? 0.393 : 0.175;
+		vec2 p = ( q.xz - ( tube ? ( fond ? 1.067 : 0.220 ) * vec2( cos( k * pas ), sin( k * pas ) ) : vec2( 0.0 ) ) ) / R;
+		float x = dot( p, aCote ), devant = dot( p, e ), pente = clamp( d.y / max( length( d.xz ), 0.25 ), - 2.0, 2.0 ) * 0.7, f = length( cameraPosition - vP ) * length( dFdx( v ) ) / R;
+		vec3 m = plasma( clamp( x / ( tube ? 0.80 : 1.0 ), - 1.0, 1.0 ), q.y / R - pente * devant, pente, k, f, flux * ( tube ? 1.0 : socle ? 0.22 : 0.45 ) );
+		float houle = 0.5 + 0.5 * sin( q.y * 2.6 - flux * 0.9 + k * 0.4 ), hauteur = socle || fond ? 0.4 : smoothstep( 1.3, 3.2, q.y );
+		houle = ( 0.62 + 0.75 * houle * houle ) * mix( 1.15, 0.72, hauteur ) * ( 0.70 + 0.30 * bat ) * ( 1.0 + 0.35 * vol );
+		vec3 l;
+		if ( tube ) {      // le cœur incandescent, puis l’épaisseur du verre : sombre, avec un liseré
+			float bord = abs( x ), filet = ( bord - 0.93 ) / max( 0.035, f * 0.7 );
+			l = braise( ( 1.45 * exp( - x * x * 9.0 ) + 2.5 * m.x + 0.75 * m.y + 1.2 * m.z ) * houle );
+			l = mix( l, vec3( 0.075, 0.014, 0.002 ), smoothstep( 0.76 - f, 0.86 + f, bord ) ) + vec3( 0.80, 0.25, 0.035 ) * exp( - filet * filet ) * min( 1.0, 0.035 / f ) * houle;
+		} else {      // entre les tubes, on voit au travers : le grand plasma du milieu et, derrière lui, les tubes d’en face
+			l = braise( ( 1.10 * m.x + 0.50 * m.y + 0.35 * m.z ) * houle * ( socle ? 1.25 : 0.42 ) );
+			if ( ! socle ) {
+				float loin = sqrt( max( 1.31 - x * x, 0.0 ) );
+				vec2 w = aCote * x + e * loin, s = vec2( cos( ( floor( rang ) + 0.5 ) * pas ), sin( ( floor( rang ) + 0.5 ) * pas ) );
+				float j = mod( floor( atan( w.y, w.x ) / pas + 0.5 ), 8.0 ), c0 = abs( x * R - 0.220 * dot( vec2( cos( j * pas ), sin( j * pas ) ), aCote ) ) / 0.0365;
+				l += braise( 0.9 * ( 1.0 - smoothstep( 0.35 - f, 0.90 + 3.0 * f, c0 ) ) * ( 0.35 + n2( vec2( j * 9.0, ( q.y + pente * ( loin - devant ) * R ) * 16.0 - flux * 0.6 ) ) ) * houle ) * 0.55;
+				l *= 0.25 + 0.75 * smoothstep( 0.054, 0.030, abs( dot( q.xz, vec2( - s.y, s.x ) ) ) );      // dans l’angle, contre le tube
+			}
+		}
+		l += autourDe( reflect( - v, n ), 3.0, false ) * ( 0.04 + 0.55 * pow( 1.0 - nv, 5.0 ) );
+		sortir( l + voile( bat ), y );
+		#endif
 		return;
 	}
 	#endif
@@ -223,15 +313,24 @@ void main() {
 	} else if ( GENRE == 3 && vG > 3.5 && vG < 4.5 ) c *= 0.80 + 0.20 * mix( 0.5, n2( vec2( u.x * 420.0, 3.0 ) ), 1.0 - smoothstep( 0.15, 0.45, ( length( dx ) + length( dy ) ) * 420.0 ) );      // les pages serrées
 	#endif
 	#if GENRE == 5
-	{      // la voûte : un graphite bleuté, et la Voie lactée peinte au pochoir
-		float w = atan( q.x, q.z ), d = acos( clamp( ( q.y + 1.0 ) / length( q + vec3( 0.0, 1.0, 0.0 ) ), - 1.0, 1.0 ) ) * 5.4, bande = exp( - pow( ( d - 3.9 - 1.7 * sin( w + 1.1 ) ) / 0.95, 2.0 ) );
-		vec2 s = vec2( cos( w ), sin( w ) ) * d;
-		float nue = 0.0, fend = 0.0, force = 0.5;
-		vec2 p = s * 1.6 + 0.7 * vec2( n2( s * 0.9 + 3.0 ), n2( s * 0.9 + 11.0 ) );
-		for ( int i = 0; i < 5; i ++ ) { nue += force * n2( p ); fend += force * n2( p.yx * 1.3 + 40.0 ); p = mat2( 1.6, 1.2, - 1.2, 1.6 ) * p + 7.0; force *= 0.52; }
-		float coeur = exp( - pow( ( d - 3.9 - 1.7 * sin( w + 1.1 ) ) / 0.42, 2.0 ) ), lait = bande * smoothstep( 0.30, 0.80, nue ) * ( 1.0 - 0.75 * coeur * smoothstep( 0.42, 0.62, fend ) );
-		c = mix( c, vec3( 0.016, 0.026, 0.058 ), 0.70 ) * ( 0.88 + 0.24 * nue );
-		sortir( c * E + lait * ( 1.0 + 2.0 * vol ) * mix( vec3( 0.016, 0.024, 0.050 ), vec3( 0.058, 0.046, 0.052 ), coeur * nue ) + voile( bat ), y );
+	{      // la voûte : une verrière un peu poussiéreuse et, derrière, très loin, le ciel (secrete/voute.js)
+		vec2 p = - v.xz / ( 1.0 + max( - v.y, - 0.2 ) ), e = tourner( p, - tourne ) / 2.2 + 0.5;
+		float fin = length( fwidth( p ) ), r = length( p );
+		vec3 l = texture2D( tCiel, e ).rgb;
+		if ( vol > 0.0 ) {      // le voyage : la pose s'allonge, les étoiles filent en arcs autour du sommet
+			vec4 pose = max( 1.0 - abs( min( vol, 1.0 ) * 4.0 - vec4( 1.0, 2.0, 3.0, 4.0 ) ), 0.0 );
+			vec3 flou = vec3( 0.0 );
+			for ( int i = 0; i < 5; i ++ ) flou += texture2D( tCiel, tourner( e - 0.5, float( i ) * 0.05 * vol ) + 0.5, 3.5 ).rgb * 0.2;
+			float onde = 0.5 + 0.5 * sin( 3.0 * atan( p.y, p.x ) + 9.0 * r - tourne * 3.0 );
+			l = mix( l, flou * ( 1.0 + 0.2 * vol ) + vec3( 0.003, 0.009, 0.028 ) * vol * onde * exp( - r * 1.6 ), smoothstep( 0.05, 0.45, vol ) );
+			l += dot( texture2D( tTraits, e ), pose ) * mix( vec3( 0.50, 0.70, 1.0 ), vec3( 1.0, 0.72, 0.42 ), smoothstep( 0.35, 0.75, n2( vec2( r * 60.0, 3.0 ) ) ) ) * 0.42;
+		}
+		if ( eclat > 0.0 ) {      // l'étoile filante : sa tête, puis sa traîne
+			vec2 a = p - filante.xy, b = filante.zw - filante.xy;
+			float t = clamp( dot( a, b ) / max( dot( b, b ), 1e-6 ), 0.0, 1.0 ), w = length( a - b * t ) / max( 0.0011 * ( 1.0 - 0.6 * t ), 0.8 * fin );
+			l += vec3( 0.80, 0.92, 1.0 ) * eclat * 0.9 * exp( - w * w ) * ( 1.0 - t ) * ( 1.0 - t );
+		}
+		sortir( l + mix( c, vec3( 0.016, 0.026, 0.058 ), 0.70 ) * E * 0.10 + voile( bat ), y );
 	}
 	#else
 	vec3 nb = normalize( n + pose * ( T * pente.x + H * pente.y ) );
@@ -282,10 +381,7 @@ void main() {
 	float tache = min( al * al / ( dd * dd ), 14.0 ) * smoothstep( 0.0, 0.25, dot( nb, normalize( L ) ) ) / ( 1.0 + d2 );
 	vec3 couleur = c * ( 1.0 - metal ) * E + F * ( rendu * mix( 1.0, bat, 0.4 ) * ombre + LAMPE * tache * 0.9 * direct * bat * clamp( dot( vB, LUMA ) * 30.0, 0.0, 1.0 ) );
 	#if GENRE == 3
-	if ( vG > 7.5 && vG < 8.5 ) {      // l'écran : une trame, et une ligne qui le parcourt
-		float ligne = fract( q.y * 1.6 - temps * 0.21 );
-		couleur += vE.rgb * ( 0.80 + 0.20 * sin( vP.y * 900.0 ) * ( 1.0 - smoothstep( 1.0, 2.4, loin ) ) ) * ( 1.0 + 2.2 * exp( - ligne * 26.0 ) );
-	}
+	if ( vG > 7.5 && vG < 8.5 ) couleur += vE.rgb;      // l'écran : son image est dans secrete/console.js ; ici, il n'en reste que la tranche
 	#endif
 	sortir( couleur * autour( vP ) + voile( bat ), y );
 	#endif
@@ -308,6 +404,10 @@ void main() {
 const ADDITIF = { transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor };
 const LUEUR = corps => new THREE.ShaderMaterial({ ...ADDITIF, uniforms: { ...commun, force: { value: 1 } }, vertexShader: 'varying vec2 vU; varying vec3 vP; void main() { vU = uv; vec4 p = modelMatrix * vec4( position, 1.0 ); vP = p.xyz; gl_Position = projectionMatrix * viewMatrix * p; }',
   fragmentShader: `${SORTIE} uniform float force; varying vec2 vU; varying vec3 vP; void main() { if ( miroir > 0.5 ) discard; float x = abs( vU.x - 0.5 ) * 2.0; ${corps} sortir( vec3( 1.0, 0.60, 0.28 ) * a * force, vP.y ); }` });
+
+// Ce qui s'ajoute au modèle, un fichier par partie (secrete/<nom>.js) : creer(secrete) rend { objet, animer(dt, vol) }, l'un ou l'autre
+// pouvant manquer. Ces fichiers n'arrivent qu'avec la salle
+const AJOUTS = ['colonne', 'voute', 'murs', 'console', 'fosse', 'voyage'];
 
 export class Secrete {
   constructor(ui) {
@@ -370,17 +470,21 @@ export class Secrete {
     await this.prete;
     [this.image, this.dessous] = [1, 2].map(k => new THREE.WebGLCubeRenderTarget((telephone ? 128 : 512) / k, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }));
     [this.imageDouce, this.dessousDoux] = [this.image, this.dessous].map(i => new THREE.WebGLCubeRenderTarget(i.width / 4, { type: THREE.HalfFloatType, depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }));
-    const uniforms = this.uniforms = { ...commun, tMatieres: { value: null }, K: { value: new THREE.Vector2() }, tDessins: { value: null }, tSalle: { value: this.image.texture }, tBas: { value: this.dessous.texture }, tSalleDoux: { value: this.imageDouce.texture }, tBasDoux: { value: this.dessousDoux.texture }, centre: { value: V3(0, 0, CENTRE) }, coin: { value: V3() }, prise: { value: 0 }, souffle: { value: 1 }, sol: { value: telephone ? 0 : 1 }, net: { value: 1 }, vol: { value: 0 }, finesse: { value: telephone ? -1 : 0.7 } };
+    const uniforms = this.uniforms = { ...commun, tMatieres: { value: null }, K: { value: new THREE.Vector2() }, tDessins: { value: null }, tSalle: { value: this.image.texture }, tBas: { value: this.dessous.texture }, tSalleDoux: { value: this.imageDouce.texture }, tBasDoux: { value: this.dessousDoux.texture }, centre: { value: V3(0, 0, CENTRE) }, coin: { value: V3() }, prise: { value: 0 }, souffle: { value: 1 }, sol: { value: telephone ? 0 : 1 }, net: { value: 1 }, vol: { value: 0 }, finesse: { value: telephone ? -1 : 0.7 },
+      tCiel: { value: null }, tTraits: { value: null }, tourne: { value: 0 }, eclat: { value: 0 }, filante: { value: V4() } };
     const peindre = (GENRE, plus) => new THREE.ShaderMaterial({ uniforms, vertexShader: SOMMETS, fragmentShader: MATIERE, defines: { GENRE }, side: THREE.DoubleSide, ...plus });
     const deuxFois = !(telephone && doigt), forme0 = new THREE.ShaderMaterial({ vertexShader: FORMES, fragmentShader: 'void main() { gl_FragColor = vec4( 0.0 ); }', side: THREE.DoubleSide, colorWrite: false });
     const matieres = [METAL, SOL, PEINT, RESTE, LUEURS, VOUTE].map(k => peindre(k)), brut = peindre(BRUT), POSE = { transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor }, verre = peindre(VERRE, POSE), verreBrut = peindre(BRUT, POSE);
+    uniforms.flux = { value: 0 };      // le chemin du plasma dans la colonne (secrete/colonne.js) : il s'emballe sans jamais sauter
     // les matières se préparent pendant que le fichier arrive : c'est ce qui prend le plus de temps
     const essai = new THREE.Group(), forme = new THREE.BufferGeometry();
     forme.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3));
     essai.add(...[...matieres, brut, verre, forme0].map(m => new THREE.Mesh(forme, m)));
     const pretes = Promise.resolve(musee.compiler?.(essai)).catch(() => {}), dessins = this.dessins();
     dessins.catch(() => {});
-    let buf = await musee.lire('secrete/salle.bin.gz?v=40').then(r => r.arrayBuffer());
+    const ajouts = Promise.all(AJOUTS.map(async nom => { const m = await import(`./secrete/${nom}.js?v=41`); await m.preparer?.(musee); return m; }));
+    ajouts.catch(() => {});
+    let buf = await musee.lire('secrete/salle.bin.gz?v=41').then(r => r.arrayBuffer());
     if (new Uint8Array(buf, 0, 2).join() === '31,139') buf = await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
     const n = new DataView(buf).getUint32(0, true), infos = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))), octets = new Uint8Array(buf, 4 + n), M = infos.matieres, [bx, by, bz, grain] = infos.boite;
     const table = new Float32Array(M.length * 12);
@@ -388,6 +492,7 @@ export class Secrete {
     const tMatieres = new THREE.DataTexture(table, M.length, 3, THREE.RGBAFormat, THREE.FloatType);
     tMatieres.needsUpdate = true;
     uniforms.tDessins.value = await dessins;
+    const modules = await ajouts;      // tout est arrivé avant de rien confier à la carte graphique
     uniforms.tMatieres.value = tMatieres; uniforms.K.value.set(...infos.K); uniforms.coin.value.set(bx, by, bz - CENTRE);
     const g = new THREE.Group();
     g.name = 'secrete';
@@ -403,7 +508,6 @@ export class Secrete {
       if (p.axe) pivot.userData.axe = V3(...p.axe);
       if (p.nom === 'verre') mesh.renderOrder = 4;
       else if (deuxFois) { const f = new THREE.Mesh(esquisse, forme0); f.scale.copy(mesh.scale); f.position.copy(mesh.position); f.renderOrder = -5; f.visible = false; pivot.add(f); this.formes.push(f); }
-      if (telephone) musee.sols.push(mesh);      // sur un téléphone, le sol ne la reflète pas
       g.add(pivot);
     }
     g.updateMatrixWorld(true);
@@ -413,6 +517,12 @@ export class Secrete {
     this.esquisser(false);
     musee.surMiroir = oui => { if (g.visible) this.esquisser(oui); };
     g.add(this.poussiere(), this.vapeur());
+    this.ajouts = modules.map(m => m.creer(this));
+    const neufs = new THREE.Group();
+    for (const { objet } of this.ajouts) if (objet) neufs.add(objet);
+    neufs.updateMatrixWorld(true);
+    await Promise.resolve(musee.compiler?.(neufs)).catch(() => {});
+    g.add(neufs);
     this.installer(octets, infos.marche);
     g.visible = false;
     musee.groupes.secrete = g; musee.salles.secrete = Promise.resolve(g);
@@ -422,7 +532,7 @@ export class Secrete {
   }
   // ses huit matières, l'une sous l'autre dans une seule image, deviennent huit couches d'une seule texture
   async dessins() {
-    const image = await createImageBitmap(await this.musee.lire('secrete/matieres.webp?v=40').then(r => r.blob()), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+    const image = await createImageBitmap(await this.musee.lire('secrete/matieres.webp?v=41').then(r => r.blob()), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
     const cote = telephone ? 512 : image.width, n = image.height / image.width, points = new Uint8Array(cote * cote * 4 * n), c = Object.assign(document.createElement('canvas'), { width: cote, height: cote }).getContext('2d', { willReadFrequently: true });
     for (let i = 0; i < n; i++) {
       c.drawImage(image, 0, i * image.width, image.width, image.width, 0, 0, cote, cote);
@@ -567,7 +677,7 @@ export class Secrete {
   decoller() {
     if (this.envol) return;
     const e = this.envol = { t: 0, vu: performance.now() };
-    import('./hiver.js?v=40').then(({ saison }) => saison(this.ui)).then(hiver => { e.dire = hiver ? 'Vous venez de voyager dans le temps. Allez voir dehors.' : 'C’est de nouveau l’été. Allez voir dehors.'; }).catch(() => {}).finally(() => { e.prete = true; if (calme) this.arriver(e); });
+    import('./hiver.js?v=41').then(({ saison }) => saison(this.ui)).then(hiver => { e.dire = hiver ? 'Vous venez de voyager dans le temps. Allez voir dehors.' : 'C’est de nouveau l’été. Allez voir dehors.'; }).catch(() => {}).finally(() => { e.prete = true; if (calme) this.arriver(e); });
   }
   arriver(e) { if (e.dire) this.ui.conseiller(e.dire, 9000); e.dire = null; if (calme || e.t > 11) this.envol = null; }
   animer(dt) {
@@ -593,6 +703,7 @@ export class Secrete {
     this.tourner('disque', - commun.temps.value * 3.49);      // trente-trois tours
     this.tourner('balancier', 0.10 * Math.sin(commun.temps.value * Math.PI));
     v.tremble = vol * 0.007;
+    for (const a of this.ajouts) a.animer?.(dt, vol);
   }
   tourner(nom, angle) { const p = this.parts[nom]; p.quaternion.setFromAxisAngle(p.userData.axe, angle); p.updateMatrixWorld(true); }
   // les deux horloges qui marchent donnent l'heure qu'il est ; pendant le voyage, une journée entière y passe
@@ -615,7 +726,7 @@ export class Secrete {
     cible.position.set(0, 1.0, CENTRE); cible.updateMatrixWorld(true);
     cible.userData = { console: true };
     this.musee.cibles.push(cible);
-    v.sol = new (Etages(v.sol.constructor))({ ...plan, passages }, octets.subarray(m.debut, m.debut + 3 * m.large * m.long), m, { centre: CENTRE, etages: PLANCHERS, escaliers: ESCALIERS });
+    v.sol = new (Etages(v.sol.constructor))({ ...plan, passages }, octets.slice(m.debut, m.debut + 3 * m.large * m.long), m, { centre: CENTRE, etages: PLANCHERS, escaliers: ESCALIERS });
   }
 
   // ---------- À chaque image ----------

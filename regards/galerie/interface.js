@@ -1,8 +1,8 @@
 // L'interface : la légende de ce que l'on a devant soi, le plan, la photo en grand ; les gestes (souris, doigt, clavier) ;
 // et le bouton « retour » du navigateur, qui recule d'un pas : photo, salle, cloître.
-import { calme } from './visite.js?v=40';
-import { doigt, telephone } from './musee.js?v=40';
-import { Achat } from './achat.js?v=40';
+import { calme } from './visite.js?v=41';
+import { doigt, telephone } from './musee.js?v=41';
+import { Achat } from './achat.js?v=41';
 
 const $ = id => document.getElementById(id);
 const IMG = '../../images/optimized/';
