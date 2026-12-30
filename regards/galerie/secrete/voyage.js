@@ -2,8 +2,8 @@
 // autour d'elle, avec quelques arcs jusqu'aux anneaux ; enfin un dernier souffle, et l'or retombe comme de la neige. Rien n'éclate ni ne
 // clignote : chaque lumière met du temps à venir et à partir. Hors du voyage, rien ne se dessine
 import * as THREE from 'three';
-import { commun, telephone } from '../musee.js?v=41';
-import { calme } from '../visite.js?v=41';
+import { commun, telephone } from '../musee.js?v=42';
+import { calme } from '../visite.js?v=42';
 
 const doux = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const hasard = x => { const s = Math.sin(x * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };

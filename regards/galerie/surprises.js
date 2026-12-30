@@ -1,13 +1,16 @@
 // Les surprises de la galerie, à trouver soi-même. Toucher l'eau du bassin fait remonter un canard en plastique ; toucher un
-// canard en fait venir d'autres, jusqu'à remplir le bassin ; en hiver (hiver.js), il glisse sur la glace. Et qui joue trop avec le jour et la nuit se fait remarquer.
+// canard en fait venir d'autres, jusqu'à remplir le bassin ; en hiver (hiver.js), il glisse sur la glace. Quand on ne joue plus avec
+// eux, ils replongent un par un. Et qui joue trop avec le jour et la nuit se fait remarquer.
 import * as THREE from 'three';
-import { commun, doigt, telephone, SORTIE, LUMIERE } from './musee.js?v=41';
-import { calme } from './visite.js?v=41';
+import { commun, doigt, telephone, SORTIE, LUMIERE } from './musee.js?v=42';
+import { calme } from './visite.js?v=42';
 
 const $ = id => document.getElementById(id);
 const alea = (a, b) => a + Math.random() * (b - a);
 const borne = (v, a, b) => Math.min(b, Math.max(a, v));
+const doux = (a, b, v) => { const t = borne((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const PLEIN = telephone ? 24 : 40, DALLE = 0.48, FOSSE = 0.66;      // les dalles et la fosse de l'arbre (scripts/galerie_3d/architecture.py)
+const REPOS = 45, PLONGEON = 0.95;      // secondes : sans que l'on y touche, avant qu'ils repartent ; pour disparaître
 const FACE = { normal: new THREE.Vector3(0, 0, 1) };
 
 // ---------- Le canard ----------
@@ -71,7 +74,7 @@ void main() {
 
 export class Surprises {
   constructor(ui) {
-    Object.assign(this, { ui, v: ui.v, musee: ui.v.musee, canards: [] });
+    Object.assign(this, { ui, v: ui.v, musee: ui.v.musee, canards: [], repos: 0 });
     this.eau = this.musee.plan.eau;
     this.fabriquer();
     this.v.surPas = dt => { this.vivre(dt); ui.secrete?.vivre(dt); ui.hiver?.vivre(); };
@@ -101,7 +104,7 @@ export class Surprises {
     // toucher un canard : une boule autour de lui, un peu plus large au doigt
     const boule = new THREE.Sphere(), point = new THREE.Vector3();
     mesh.raycast = (rayon, trouves) => this.canards.forEach((c, i) => {
-      if (c.age < 0.3) return;
+      if (c.age < 0.3 || c.part) return;
       boule.center.set(c.x, this.eau.y + c.y + 0.08 * c.k, c.z); boule.radius = (doigt ? 0.19 : 0.145) * c.k;
       if (rayon.ray.intersectSphere(boule, point)) trouves.push({ distance: point.distanceTo(rayon.ray.origin), point: point.clone(), object: mesh, instanceId: i, face: FACE });
     });
@@ -116,9 +119,11 @@ export class Surprises {
 
   // ---------- Ce que l'on touche ----------
   toucherEau(x, z) {
+    this.repos = 0;
     if (!this.canards.length) { this.naitre(x, z); $('annonce').textContent = 'Un canard en plastique remonte à la surface.'; } else this.pousser(x, z);
   }
   pousser(x, z) {
+    this.repos = 0;
     for (const c of this.canards) {      // la vague pousse ceux qui sont tout près
       const dx = c.x - x, dz = c.z - z, d = Math.hypot(dx, dz) || 1;
       if (d < 1.3) { c.vx += dx / d * 0.5 * (1 - d / 1.3); c.vz += dz / d * 0.5 * (1 - d / 1.3); }
@@ -126,7 +131,8 @@ export class Surprises {
   }
   toucher(i) {
     const c = this.canards[i], { camera } = this.v;
-    if (!c) return;
+    if (!c || c.part) return;
+    this.repos = 0;
     c.saut = calme ? 0 : 0.42;
     c.vers = Math.atan2(camera.position.x - c.x, camera.position.z - c.z);      // il se tourne vers vous
     this.dire(c);
@@ -149,7 +155,7 @@ export class Surprises {
       const serre = this.canards.reduce((s, c) => s + Math.max(0, c.r + r - Math.hypot(c.x - q.x, c.z - q.z)), 0), n = Math.hypot(q.x - x, q.z - z) + serre * 40;
       if (n < note) { note = n; mieux = q; }
     }
-    this.canards.push({ ...mieux, k, y: -0.4, vx: 0, vz: 0, cap: alea(-Math.PI, Math.PI), vers: null, tour: 0, phase: alea(0, 6.28), saut: 0, age: calme ? 1 : -retard });
+    this.canards.push({ ...mieux, k, y: -0.4, vx: 0, vz: 0, cap: alea(-Math.PI, Math.PI), vers: null, tour: 0, phase: alea(0, 6.28), saut: 0, age: calme ? 1 : -retard, part: 0 });
     this.v.salir();
   }
   // dans l'eau, et nulle part ailleurs : ni sur les dalles, ni dans la fosse de l'arbre, ni à travers le bord
@@ -166,7 +172,7 @@ export class Surprises {
     c.x += c.vx * dt; c.z += c.vz * dt; c.cap += c.vrille * dt;
     for (let j = 0; j < this.canards.length; j++) {
       const o = this.canards[j], dx = c.x - o.x, dz = c.z - o.z, d = Math.hypot(dx, dz) || 1e-3, e = c.r + o.r - d;
-      if (j === i || e <= 0 || o.age < 0) continue;
+      if (j === i || e <= 0 || o.age < 0 || o.part) continue;
       const nx = dx / d, nz = dz / d, choc = Math.min(0, (c.vx - o.vx) * nx + (c.vz - o.vz) * nz) * 0.9;
       c.x += nx * e / 2; c.z += nz * e / 2; o.x -= nx * e / 2; o.z -= nz * e / 2;
       c.vx -= nx * choc; c.vz -= nz * choc; o.vx += nx * choc; o.vz += nz * choc;
@@ -188,11 +194,26 @@ export class Surprises {
     setTimeout(() => b.remove(), 1100);
   }
 
+  // ---------- Ils repartent ----------
+  // on ne joue plus avec eux : ils s'en vont un par un, au hasard. Y toucher retient ceux qui restent ; dans la salle secrète, le temps
+  // ne compte pas, pour les retrouver sur la glace en ressortant
+  partir(dt) {
+    const l = this.canards;
+    for (let i = l.length; i--;) if (l[i].part > PLONGEON) l.splice(i, 1);
+    if (!l.length) { this.repos = 0; this.complet = false; return; }
+    if (this.v.enSecret || (this.repos += dt) < REPOS) return;
+    if (calme) { l.length = 0; this.v.salir(); return; }
+    this.repos -= alea(0.1, 0.5);
+    const la = l.filter(c => !c.part && c.age > 1);
+    if (la.length) la[Math.floor(Math.random() * la.length)].part = 1e-3;
+  }
+
   // ---------- Ils flottent ----------
   vivre(dt) {
     const l = this.canards, { mesh } = this;
+    this.partir(dt);
     const gel = !!this.ui.hiver?.la;
-    if (!l.length || calme && mesh.count === l.length && gel === this.gel) return;
+    if (!l.length && !mesh.count || calme && mesh.count === l.length && gel === this.gel) return;
     this.gel = gel;
     const t = commun.temps.value, nuit = commun.nuit.value > 0.3, frein = Math.exp(-dt * (gel ? 0.55 : 0.9));
     if (!calme) for (let i = 0; i < l.length; i++) {
@@ -200,6 +221,12 @@ export class Surprises {
       c.age += dt;
       if (avant < 0.22 && c.age >= 0.22 && !gel) this.v.onde(c.x, c.z, 0.2);      // il perce la surface
       if (c.age < 0) continue;
+      if (c.part) {      // il pique du nez et disparaît sous l'eau ; sur la glace, il s'en va en tournant
+        const d = c.part;
+        c.part += dt;
+        if (gel) c.cap += dt * 11; else if (d < 0.5 && c.part >= 0.5) this.v.onde(c.x, c.z, 0.2);
+        continue;
+      }
       if (c.saut > 0 && (c.saut -= dt) <= 0) { c.saut = 0; if (!gel) this.v.onde(c.x, c.z, 0.14); }
       if (gel) { this.glisser(c, i, dt, frein); continue; }
       // il se laisse porter, le nez au vent
@@ -209,7 +236,7 @@ export class Surprises {
       c.x += c.vx * dt; c.z += c.vz * dt;
       for (let j = 0; j < i; j++) {      // et ils se poussent
         const o = l[j], dx = c.x - o.x, dz = c.z - o.z, d = Math.hypot(dx, dz) || 1e-3, e = c.r + o.r - d;
-        if (e <= 0 || o.age < 0) continue;
+        if (e <= 0 || o.age < 0 || o.part) continue;
         const f = Math.min(e, dt * 0.6) / 2 / d;
         c.x += dx * f; c.z += dz * f; o.x -= dx * f; o.z -= dz * f;
         c.vx += dx / d * dt * 0.12; c.vz += dz / d * dt * 0.12; o.vx -= dx / d * dt * 0.12; o.vz -= dz / d * dt * 0.12;
@@ -221,8 +248,10 @@ export class Surprises {
     l.forEach((c, i) => {
       const u = borne(c.age / 0.8, 0, 1) - 1, monte = 1 + 2.7 * u * u * u + 1.7 * u * u, w = calme || gel ? 0 : 1;      // il remonte trop vite, dépasse un peu, se pose
       c.y = -0.4 * (1 - monte) + (gel ? 0.036 * c.k : 0) + w * 0.005 * Math.sin(t * 1.7 + c.phase) + 0.17 * Math.sin(Math.PI * c.saut / 0.42);
-      e.set(w * 0.05 * Math.sin(t * 1.4 + c.phase * 2), c.cap, w * 0.06 * Math.sin(t * 1.15 + c.phase));
-      mesh.setMatrixAt(i, m.compose(p.set(c.x, this.eau.y + c.y, c.z), q.setFromEuler(e), s.setScalar(c.k)));
+      const d = c.part / PLONGEON, f = gel ? 1 - doux(0.2, 1, d) : 1;
+      if (d) c.y += gel ? 0.16 * Math.sin(Math.PI * d) : 0.08 * Math.sin(Math.PI * Math.min(1, d * 2)) - 0.55 * doux(0.35, 1, d);
+      e.set((gel ? 0 : 1.9 * doux(0, 0.55, d)) + w * 0.05 * Math.sin(t * 1.4 + c.phase * 2), c.cap, w * 0.06 * Math.sin(t * 1.15 + c.phase));
+      mesh.setMatrixAt(i, m.compose(p.set(c.x, this.eau.y + c.y, c.z), q.setFromEuler(e), s.setScalar(c.k * f)));
     });
     mesh.count = l.length;
     mesh.instanceMatrix.needsUpdate = true;

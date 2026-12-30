@@ -1,7 +1,7 @@
 // La salle secrète : la colonne. Ses tubes et leur plasma sont dans MATIERE (secrete.js) ; ici, ce qui vit autour, dans le grand verre :
 // un halo derrière elle, des volutes de lumière qui montent en tournant, et des étincelles.
 import * as THREE from 'three';
-import { commun, telephone, SORTIE } from '../musee.js?v=41';
+import { commun, telephone, SORTIE } from '../musee.js?v=42';
 
 const ADDITIF = { transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor };
 const BAS = 1.30, HAUT = 3.20;      // la partie du verre que l'on voit

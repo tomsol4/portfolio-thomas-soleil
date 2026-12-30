@@ -1,7 +1,7 @@
 // Acheter un tirage : la photo s'accroche au-dessus d'un canapé, à la taille et dans le cadre choisis, et l'on tourne autour ;
 // puis une demande part par le même formulaire que le reste du site. Tailles, prix et liens de paiement : data/tirages.json.
-import { calme } from './visite.js?v=41';
-import { doigt } from './musee.js?v=41';
+import { calme } from './visite.js?v=42';
+import { doigt } from './musee.js?v=42';
 
 const $ = id => document.getElementById(id);
 // en arrivant, on regarde le mur de loin, au téléobjectif : de près, le canapé (il avance vers nous) paraîtrait un tiers trop

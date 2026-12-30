@@ -1060,7 +1060,8 @@ class GalleryInBrowser(unittest.TestCase):
 
     def test_ducks_in_the_pool(self):
         """Toucher l'eau fait remonter un canard ; toucher un canard en fait venir d'autres, jusqu'à remplir le bassin, et
-        pas plus. Ils restent dans l'eau : ni sur les dalles, ni dans l'arbre, ni les uns dans les autres."""
+        pas plus. Ils restent dans l'eau : ni sur les dalles, ni dans l'arbre, ni les uns dans les autres. Quand on n'y touche
+        plus, ils repartent tous, un par un, et l'on peut recommencer."""
         for phone in (False, True):
             with self.subTest(phone=phone):
                 page, errors = self.visit('#hall', phone=phone)
@@ -1090,6 +1091,19 @@ class GalleryInBrowser(unittest.TestCase):
                     });
                     return faux; }''')
                 self.assertEqual(wrong, [])
+                ducks = '__galerie.ui.surprises.canards.length'
+                page.evaluate('__galerie.ui.surprises.repos = 44')
+                page.wait_for_function(f'{ducks} < {(24 if phone else 40) - 2}', timeout=15000)
+                self.assertGreater(page.evaluate(ducks), 0, 'ils ne partent pas tous d’un coup')
+                page.evaluate('void __galerie.ui.surprises.toucherEau(0, 0)')
+                page.wait_for_timeout(1500)      # ceux qui plongeaient finissent de partir
+                left = page.evaluate(ducks)
+                page.wait_for_timeout(3000)
+                self.assertEqual(page.evaluate(ducks), left, 'y toucher retient ceux qui restent')
+                page.evaluate('__galerie.ui.surprises.repos = 44')
+                page.wait_for_function(f'{ducks} === 0 && __galerie.ui.surprises.mesh.count === 0', timeout=40000)
+                page.evaluate('void __galerie.ui.surprises.toucherEau(-1.6, 2.4)')
+                page.wait_for_function(f'{ducks} === 1 && __galerie.ui.surprises.mesh.count === 1', timeout=5000)
                 self.assertFalse(errors, errors)
 
     def test_day_night_day_night(self):

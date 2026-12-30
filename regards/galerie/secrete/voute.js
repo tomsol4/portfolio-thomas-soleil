@@ -2,7 +2,7 @@
 // une étoile y reste ronde partout) ; la matière de la voûte n'a plus qu'à la lire, dans la direction du regard. À côté, les mêmes étoiles
 // en longue pose, sur quatre durées : le voyage passe de l'une à l'autre
 import * as THREE from 'three';
-import { telephone } from '../musee.js?v=41';
+import { telephone } from '../musee.js?v=42';
 
 const COTE = telephone ? 1024 : 3072, BORD = 1.1;      // le bord de l'image, un peu sous l'horizon (secrete.js le connaît aussi)
 const vers = (secteur, zenith) => new THREE.Vector3(-Math.sin(secteur * Math.PI / 10) * Math.sin(zenith), Math.cos(zenith), -Math.cos(secteur * Math.PI / 10) * Math.sin(zenith));
@@ -48,7 +48,7 @@ varying float vF;
 void main() { gl_FragColor = voie * vF * exp( - vT.y * vT.y * 9.0 ) * pow( max( 1.0 - vT.x, 0.0 ), 1.3 ) * smoothstep( 0.0, 0.03, vT.x ); }`;
 
 let image;
-export async function preparer(musee) { image = await createImageBitmap(await musee.lire('secrete/ciel.webp?v=41').then(r => r.blob()), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); }
+export async function preparer(musee) { image = await createImageBitmap(await musee.lire('secrete/ciel.webp?v=42').then(r => r.blob()), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); }
 
 function peindre(renderer) {
   const fond = Object.assign(new THREE.Texture(image), { generateMipmaps: false, minFilter: THREE.LinearFilter, flipY: false, needsUpdate: true });

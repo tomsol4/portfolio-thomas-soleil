@@ -3,9 +3,9 @@
 // lumière. Ici : les matières, la porte, ce qui bouge. On y marche sur trois étages :
 // etages.js. Sa console fait voyager dans le temps : hiver.js.
 import * as THREE from 'three';
-import { commun, telephone, doigt, SORTIE, REFLET } from './musee.js?v=41';
-import { calme } from './visite.js?v=41';
-import { Etages } from './etages.js?v=41';
+import { commun, telephone, doigt, SORTIE, REFLET } from './musee.js?v=42';
+import { calme } from './visite.js?v=42';
+import { Etages } from './etages.js?v=42';
 
 const $ = id => document.getElementById(id);
 const V3 = (...a) => new THREE.Vector3(...a), V4 = (...a) => new THREE.Vector4(...a);
@@ -482,9 +482,9 @@ export class Secrete {
     essai.add(...[...matieres, brut, verre, forme0].map(m => new THREE.Mesh(forme, m)));
     const pretes = Promise.resolve(musee.compiler?.(essai)).catch(() => {}), dessins = this.dessins();
     dessins.catch(() => {});
-    const ajouts = Promise.all(AJOUTS.map(async nom => { const m = await import(`./secrete/${nom}.js?v=41`); await m.preparer?.(musee); return m; }));
+    const ajouts = Promise.all(AJOUTS.map(async nom => { const m = await import(`./secrete/${nom}.js?v=42`); await m.preparer?.(musee); return m; }));
     ajouts.catch(() => {});
-    let buf = await musee.lire('secrete/salle.bin.gz?v=41').then(r => r.arrayBuffer());
+    let buf = await musee.lire('secrete/salle.bin.gz?v=42').then(r => r.arrayBuffer());
     if (new Uint8Array(buf, 0, 2).join() === '31,139') buf = await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
     const n = new DataView(buf).getUint32(0, true), infos = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))), octets = new Uint8Array(buf, 4 + n), M = infos.matieres, [bx, by, bz, grain] = infos.boite;
     const table = new Float32Array(M.length * 12);
@@ -532,7 +532,7 @@ export class Secrete {
   }
   // ses huit matières, l'une sous l'autre dans une seule image, deviennent huit couches d'une seule texture
   async dessins() {
-    const image = await createImageBitmap(await this.musee.lire('secrete/matieres.webp?v=41').then(r => r.blob()), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+    const image = await createImageBitmap(await this.musee.lire('secrete/matieres.webp?v=42').then(r => r.blob()), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
     const cote = telephone ? 512 : image.width, n = image.height / image.width, points = new Uint8Array(cote * cote * 4 * n), c = Object.assign(document.createElement('canvas'), { width: cote, height: cote }).getContext('2d', { willReadFrequently: true });
     for (let i = 0; i < n; i++) {
       c.drawImage(image, 0, i * image.width, image.width, image.width, 0, 0, cote, cote);
@@ -677,7 +677,7 @@ export class Secrete {
   decoller() {
     if (this.envol) return;
     const e = this.envol = { t: 0, vu: performance.now() };
-    import('./hiver.js?v=41').then(({ saison }) => saison(this.ui)).then(hiver => { e.dire = hiver ? 'Vous venez de voyager dans le temps. Allez voir dehors.' : 'C’est de nouveau l’été. Allez voir dehors.'; }).catch(() => {}).finally(() => { e.prete = true; if (calme) this.arriver(e); });
+    import('./hiver.js?v=42').then(({ saison }) => saison(this.ui)).then(hiver => { e.dire = hiver ? 'Vous venez de voyager dans le temps. Allez voir dehors.' : 'C’est de nouveau l’été. Allez voir dehors.'; }).catch(() => {}).finally(() => { e.prete = true; if (calme) this.arriver(e); });
   }
   arriver(e) { if (e.dire) this.ui.conseiller(e.dire, 9000); e.dire = null; if (calme || e.t > 11) this.envol = null; }
   animer(dt) {
