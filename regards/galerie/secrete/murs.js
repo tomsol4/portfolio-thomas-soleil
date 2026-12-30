@@ -2,7 +2,7 @@
 // Deux maillages de grands plans, juste devant les murs : l'un avive ce qui est derrière lui et y ajoute une lueur, l'autre éclaire les
 // livres. Les places sont relevées dans salle.bin.gz (secteurs de 18°, rayon, hauteur)
 import * as THREE from 'three';
-import { commun, telephone, SORTIE } from '../musee.js?v=42';
+import { commun, telephone, SORTIE } from '../musee.js?v=43';
 
 const CHAUD = [1.0, 0.50, 0.17], BLEU = [0.22, 0.46, 1.0], SOMMETS = `
 attribute vec4 forme, teinte;

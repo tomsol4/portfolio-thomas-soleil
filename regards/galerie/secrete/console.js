@@ -1,7 +1,7 @@
 // La salle secrète : la console. Ses deux écrans, ses deux cartes du ciel et ses touches lumineuses remplacent les dessins figés du
 // modèle ; un petit globe de lignes flotte au-dessus de la carte dont on s'approche.
 import * as THREE from 'three';
-import { commun, SORTIE } from '../musee.js?v=42';
+import { commun, SORTIE } from '../musee.js?v=43';
 
 const V3 = (...a) => new THREE.Vector3(...a);
 // Tout est mesuré sur le modèle, depuis le milieu de la salle : six pupitres inclinés (k = 0 vers le fond, 3 vers la porte), t le long

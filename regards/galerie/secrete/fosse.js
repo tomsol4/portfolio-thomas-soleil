@@ -1,7 +1,7 @@
 // La salle secrète : l’étage du bas. Une brume au ras du sol, que le réacteur éclaire ; trois tuyaux qui soufflent, chacun son tour ; et,
 // de loin en loin, une gerbe d’étincelles entre deux rouages. Pendant le voyage, tout s’emballe
 import * as THREE from 'three';
-import { commun, telephone } from '../musee.js?v=42';
+import { commun, telephone } from '../musee.js?v=43';
 
 const SOL = -2.08, MUR = 7.42;
 const ADDITIF = { transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor };

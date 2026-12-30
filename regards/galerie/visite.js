@@ -1,8 +1,8 @@
 // Le visiteur : où il est, où il regarde, comment il marche. Et l'image : reflets, œil qui s'habitue, nuages qui
 // passent, finesse réglée sur la puissance de l'appareil.
 import * as THREE from 'three';
-import { commun, doigt, telephone, IMG } from './musee.js?v=42';
-import { Pellicule } from './pellicule.js?v=42';
+import { commun, doigt, telephone, IMG } from './musee.js?v=43';
+import { Pellicule } from './pellicule.js?v=43';
 
 export const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const MARGE = 0.36, PAS = 0.2, TAU = Math.PI * 2, HAUT_PORTE = 3.05;
@@ -576,7 +576,7 @@ export class Visite {
     if (this.reducteur === undefined) {
       this.reducteur = null; this.attentes = new Map(); this.demandes = 0;
       try {
-        if (typeof OffscreenCanvas !== 'undefined') this.reducteur = new Worker(new URL('./nette.js?v=42', import.meta.url));
+        if (typeof OffscreenCanvas !== 'undefined') this.reducteur = new Worker(new URL('./nette.js?v=43', import.meta.url));
         if (this.reducteur) { this.reducteur.onmessage = ({ data: { n, image } }) => { this.attentes.get(n)?.(image); this.attentes.delete(n); }; this.reducteur.onerror = () => { this.reducteur = null; for (const f of this.attentes.values()) f(); this.attentes.clear(); }; }
       } catch { /* vieux navigateur : il réduit lui-même */ }
     }

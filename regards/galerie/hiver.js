@@ -2,8 +2,8 @@
 // La toucher encore ramène l'été. Rien n'est chargé avant. Chaque matière concernée reçoit une seconde tenue : la même, où
 // des bouts de shader prennent la place des repères « //@… » de musee.js. Couvent, La Garde et Messe ne changent pas.
 import * as THREE from 'three';
-import { commun, telephone, SORTIE } from './musee.js?v=42';
-import { calme } from './visite.js?v=42';
+import { commun, telephone, SORTIE } from './musee.js?v=43';
+import { calme } from './visite.js?v=43';
 
 const borne = (v, a, b) => Math.min(b, Math.max(a, v));
 const PAS = telephone ? 70 : 140, FOULEE = 0.42;

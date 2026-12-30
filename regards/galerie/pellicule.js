@@ -2,7 +2,7 @@
 // puis un léger halo autour de ce qui éblouit, et le développement (courbe AgX, douce dans les hautes lumières).
 // Les photos (alpha = 1) ne passent pas par la courbe : leurs couleurs sont celles du fichier.
 import * as THREE from 'three';
-import { commun } from './musee.js?v=42';
+import { commun } from './musee.js?v=43';
 
 const PLEIN = 'varying vec2 vU; void main() { vU = position.xy * 0.5 + 0.5; gl_Position = vec4( position.xy, 0.0, 1.0 ); }';
 // l'inverse de « ranger » (musee.js)
